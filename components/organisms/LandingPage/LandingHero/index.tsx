@@ -15,12 +15,13 @@ const TRUST_CHIPS = [
 export function LandingHero() {
   return (
     <section className={style.hero}>
-      <motion.div
-        className={style.content}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-      >
+      {/*
+        No entrance animation here on purpose. The headline is the page's
+        largest text, and starting it at opacity 0 kept it from counting as
+        painted until JavaScript hydrated and faded it in, which is what made
+        the landing page's LCP slow. The graph preview still animates.
+      */}
+      <div className={style.content}>
         <span className={style.eyebrow}>
           Branching dialogue, forged in your browser.
         </span>
@@ -55,7 +56,7 @@ export function LandingHero() {
             </li>
           ))}
         </ul>
-      </motion.div>
+      </div>
 
       <motion.div
         className={style.preview}

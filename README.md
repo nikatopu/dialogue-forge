@@ -429,6 +429,8 @@ track("export_clicked", { engine: "json", trigger: "menu", node_count: 12 });
 
 Event names come from the `AnalyticsEventName` union and props are typed per event, so an unknown event name or a misspelled prop is a compile error rather than a silent gap in a dashboard.
 
+Events tracked before PostHog has finished loading (the landing page and editor both fire on mount) are held in memory and sent with their original timestamps once it has. The PostHog dashboards built on these events are created by [`scripts/posthog-dashboards.mjs`](scripts/posthog-dashboards.mjs).
+
 This runs **alongside** the older consent-gated Google Analytics / Clarity setup in [`lib/analytics/analyticsService.ts`](lib/analytics/analyticsService.ts), which still owns its own broader event catalogue. The two are independent; new funnel work belongs in `lib/analytics.ts`.
 
 ### Privacy properties
@@ -439,7 +441,7 @@ This runs **alongside** the older consent-gated Google Analytics / Clarity setup
 | **Do-Not-Track honoured** | DNT and Global Privacy Control are both checked before the SDK is imported. If either is set, the script is never downloaded. |
 | **Production only** | The transport requires `NEXT_PUBLIC_ANALYTICS_KEY` **and** a production build. Set `NEXT_PUBLIC_ANALYTICS_DEBUG=1` to override locally. |
 | **No PII** | Props are typed as counts and fixed enums, then sanitised again at runtime: keys matching `email`, `name`, `dialogue`, `text`, `content`, … are dropped, as are non-primitives and strings over 64 characters. |
-| **No IP, no geo** | `$ip` is nulled in a `before_send` hook and sits in the `property_denylist`. |
+| **No IP, no geo** | `$ip` is nulled in a `before_send` hook and sits in the `property_denylist`. The same hook sets `$geoip_disable: true`, because PostHog otherwise geolocates from the request's IP. |
 | **No autocapture** | Autocapture, session recording, surveys and automatic pageviews are all off — autocapture in particular would collect the text of clicked elements, which here is the user's dialogue. |
 | **Anonymous identity** | A random UUID in `localStorage` (`dialogue-forge-aid`). No `identify()` call is ever made, so the profile is never linked to an account. |
 
@@ -451,9 +453,9 @@ This runs **alongside** the older consent-gated Google Analytics / Clarity setup
 | `demo_loaded` | The editor is reached for the first time in a session, from `/editor` or a cloud project. Once per session. | [`EditorLayout/useActivationTracking.ts`](components/organisms/EditorLayout/useActivationTracking.ts) | `surface` — `"local"` or `"cloud"`<br />`node_count` — nodes already on the canvas |
 | `project_created` | A new, non-demo graph is started. Loading the demo project never fires it. | Cloud: [`store/useProjectStore.ts`](store/useProjectStore.ts) · Import: [`TopBar/useTopBarActions.ts`](components/organisms/TopBar/useTopBarActions.ts) · Local: [`lib/analytics/funnel.ts`](lib/analytics/funnel.ts) | `source` — `"cloud"`, `"local"` or `"import"` |
 | `first_node_added` | The visitor's very first node, on any project. Once per visitor, ever. | [`lib/analytics/funnel.ts`](lib/analytics/funnel.ts), called from the canvas drop handler and the mobile node sheet | `node_type` — `"character"`, `"action"` or `"start"` |
-| `first_branch_created` | A Branch action node first has **two or more** outgoing edges. Derived from the graph, so a drag, a paste, an undo or an import all count. Once per visitor, ever. | [`EditorLayout/useActivationTracking.ts`](components/organisms/EditorLayout/useActivationTracking.ts) via `widestBranch()` | `outgoing_edges` — choices on the branch when it qualified |
+| `first_branch_created` | A Branch action node **the visitor built** first has **two or more** outgoing edges. Derived from the graph, so a drag, a paste or an undo all count; branches already on the canvas when the editor opens, or loaded with the demo, a template, an import or a cloud project, don't. Once per visitor, ever. | [`EditorLayout/useActivationTracking.ts`](components/organisms/EditorLayout/useActivationTracking.ts) via `qualifyingBranches()` | `outgoing_edges` — choices on the branch when it qualified |
 | `preview_run` | The in-editor preview is opened. | [`TopBar`](components/organisms/TopBar/index.tsx) and [`MobileToolbar`](components/organisms/MobileToolbar/index.tsx) | `surface` — `"toolbar"` or `"mobile"`<br />`node_count` |
-| `export_clicked` | A JSON export is triggered. | [`TopBar/useTopBarActions.ts`](components/organisms/TopBar/useTopBarActions.ts) | `engine` — always `"json"` today; the prop exists so the shape survives engine-specific exports<br />`trigger` — `"menu"` or `"toolbar_save"`<br />`node_count` |
+| `export_clicked` | A save or JSON export is triggered. | [`TopBar/useTopBarActions.ts`](components/organisms/TopBar/useTopBarActions.ts) | `engine` — the target picked in the engine popup: `"unity"`, `"godot"`, `"unreal"`, `"gamemaker"`, `"renpy"`, `"rpgmaker"`, `"defold"`, `"web"`, `"custom"` or `"other"` (before v1.4.5, `"other"` covered everything past Unreal)<br />`trigger` — `"menu"` or `"toolbar_save"`<br />`node_count` |
 | `return_visit` | A page load starts a new session (30+ minutes since the last activity) for a visitor who has been here before. | [`lib/analytics.ts`](lib/analytics.ts) → `initAnalytics()` | `days_since_last` — whole days since the previous session<br />`visit_count` — 2 on the first return |
 
 ### Attribution

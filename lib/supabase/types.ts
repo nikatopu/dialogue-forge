@@ -49,6 +49,25 @@ export interface Database {
         };
         Relationships: [];
       };
+      email_preferences: {
+        Row: {
+          user_id: string;
+          opted_in: boolean;
+          /** Stamped by a trigger from the server clock. */
+          opted_in_at: string | null;
+          /** Stamped by a trigger from the server clock. */
+          opted_out_at: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          opted_in?: boolean;
+        };
+        Update: {
+          opted_in?: boolean;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

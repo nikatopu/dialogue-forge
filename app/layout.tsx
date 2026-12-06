@@ -7,6 +7,7 @@ import { PageTransition } from "@/components/organisms/PageTransition";
 import { Toaster } from "@/components/organisms/Toaster";
 import { AuthErrorNotice } from "@/components/organisms/AuthErrorNotice";
 import { CookieConsent } from "@/components/organisms/CookieConsent";
+import { EmailOptInPrompt } from "@/components/organisms/EmailOptInPrompt";
 import { AnalyticsScripts } from "@/components/organisms/AnalyticsScripts";
 import { AnalyticsProvider } from "@/components/organisms/AnalyticsProvider";
 
@@ -116,6 +117,7 @@ export default function RootLayout({
         <Toaster />
         <AuthErrorNotice />
         <CookieConsent />
+        <EmailOptInPrompt />
         <AnalyticsScripts />
         <AnalyticsProvider />
       </body>

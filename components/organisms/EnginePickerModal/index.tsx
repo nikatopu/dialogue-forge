@@ -19,7 +19,13 @@ const ENGINE_OPTIONS: { value: ExportEngine; label: string }[] = [
   { value: "unity", label: "Unity" },
   { value: "godot", label: "Godot" },
   { value: "unreal", label: "Unreal" },
-  { value: "other", label: "Other / custom" },
+  { value: "gamemaker", label: "GameMaker" },
+  { value: "renpy", label: "Ren'Py" },
+  { value: "rpgmaker", label: "RPG Maker" },
+  { value: "defold", label: "Defold" },
+  { value: "web", label: "Web / JavaScript" },
+  { value: "custom", label: "My own engine" },
+  { value: "other", label: "Something else" },
 ];
 
 export function EnginePickerModal({ open, initialEngine, onConfirm, onCancel }: EnginePickerModalProps) {

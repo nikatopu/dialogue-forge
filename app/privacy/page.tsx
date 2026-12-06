@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const LAST_UPDATED = "August 7, 2026";
+const LAST_UPDATED = "December 6, 2026";
 
 export default function PrivacyPage() {
   return (
@@ -80,8 +80,23 @@ export default function PrivacyPage() {
               <li>OAuth provider identifier</li>
             </ul>
             <p>
-              This information is stored in Supabase and is used solely to
-              identify your account and display your profile in the app.
+              This information is stored in Supabase and used to identify your
+              account and display your profile in the app. We may also use your
+              email address to contact you about your own account when we need
+              to — for example, a problem affecting your saved projects. Anything
+              else is sent only if you opt in to product emails (below).
+            </p>
+          </Subsection>
+
+          <Subsection title="Product emails (only if you opt in)">
+            <p>
+              Signed-in users can choose to get an email when a new release
+              ships, and now and then a request for feedback — a few a year at
+              most. It is <strong>off unless you turn it on</strong>, either when
+              the app asks you once or in <strong>Settings → Account</strong>,
+              where you can turn it off again at any time. Every product email
+              has an unsubscribe link. We store your choice and when you made it.
+              We never sell, rent or share email addresses.
             </p>
           </Subsection>
 
@@ -152,6 +167,10 @@ export default function PrivacyPage() {
               To authenticate you and associate cloud projects with your account
             </li>
             <li>To display your profile in the app (name, avatar)</li>
+            <li>
+              To email you about your own account when needed, and to send
+              product emails if you opted in
+            </li>
             <li>
               To understand how Dialogue Forge is used so we can improve it
             </li>

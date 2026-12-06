@@ -11,6 +11,8 @@ import { useProjectStore } from "@/store/useProjectStore";
 import { projectService, FREE_PLAN_CLOUD_LIMIT } from "@/lib/services/projectService";
 import { serializeGraph, downloadJson } from "@/lib/exportGraph";
 import { SignInModal } from "@/components/organisms/SignInModal";
+import { useEmailPreference } from "@/hooks/useEmailPreference";
+import { toast } from "@/lib/toast";
 import type { Json } from "@/lib/supabase/types";
 import sections from "../sections.module.scss";
 import style from "./AccountSection.module.scss";
@@ -23,6 +25,13 @@ export function AccountSection() {
   const [signInOpen, setSignInOpen] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
   const isLocalDraft = !currentProjectId && nodes.length > 0;
+  const emailPreference = useEmailPreference();
+  const emailOptedIn = emailPreference.status === "in";
+
+  async function toggleProductEmails() {
+    const saved = await emailPreference.choose(!emailOptedIn);
+    if (!saved) toast.error("Couldn't save your email preference. Try again.");
+  }
 
   function handleExportLocal() {
     const { nodes: n, edges: e } = useGraphStore.getState();
@@ -77,6 +86,30 @@ export function AccountSection() {
               <div className={cn(style.usageFill, cloudProjectCount >= FREE_PLAN_CLOUD_LIMIT && style.usageFillLimit)} style={{ width: `${Math.min(100, (cloudProjectCount / FREE_PLAN_CLOUD_LIMIT) * 100)}%` }} />
             </div>
           </div>
+          {emailPreference.status !== "unavailable" && (
+            <div className={style.settingCard}>
+              <div className={style.settingRow}>
+                <div>
+                  <p className={style.settingTitle}>Product emails</p>
+                  <p className={style.settingDesc}>
+                    An email when a release ships, and now and then a request for feedback.
+                    A few a year at most. Off unless you turn it on.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={emailOptedIn}
+                  aria-label="Product emails"
+                  disabled={emailPreference.status === "unknown" || emailPreference.saving}
+                  onClick={toggleProductEmails}
+                  className={cn(style.toggle, emailOptedIn && style.toggleOn)}
+                >
+                  <span className={style.toggleKnob} />
+                </button>
+              </div>
+            </div>
+          )}
           <div className={style.actionList}>
             {isLocalDraft && canCreateCloudProject() && (
               <button type="button" onClick={handleSaveDraftToCloud} disabled={savingDraft} className={style.actionBtn}>

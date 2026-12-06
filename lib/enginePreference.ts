@@ -18,7 +18,21 @@ const ENGINE_PREFERENCE_KEY = "dialogue-forge-engine-preference";
 /** How long a "don't show again" answer is honored before asking again. */
 const DONT_SHOW_AGAIN_MS = 7 * 24 * 60 * 60 * 1000;
 
-export type ExportEngine = "unity" | "godot" | "unreal" | "other";
+/**
+ * "other" predates the longer list: until v1.4.5 it also covered every engine
+ * below Unreal, so read older "other" answers with that in mind.
+ */
+export type ExportEngine =
+  | "unity"
+  | "godot"
+  | "unreal"
+  | "gamemaker"
+  | "renpy"
+  | "rpgmaker"
+  | "defold"
+  | "web"
+  | "custom"
+  | "other";
 
 interface EnginePreference {
   engine: ExportEngine;

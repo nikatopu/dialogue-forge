@@ -182,12 +182,49 @@ function warnDropped(key: string, event: AnalyticsEventName, reason: string): vo
 
 /* ─── Public API ──────────────────────────────────────────── */
 
+/* ─── Events tracked before the transport is ready ────────── */
+
+/**
+ * Where the transport stands for this page load. Events fired while it is
+ * `loading` are held and sent once it is `live`, because the earliest funnel
+ * steps (`landing_view`, `demo_loaded`) fire on mount — before the PostHog
+ * import resolves, and even before `initAnalytics` runs, since child effects
+ * run before the root layout's. Dropping them lost most of both events.
+ */
+let transportState: "loading" | "live" | "off" = "loading";
+
+interface PendingEvent {
+  event: AnalyticsEventName;
+  props: TrackedProps;
+  at: Date;
+}
+
+/** Bounded so a transport that never loads cannot grow memory. */
+const MAX_PENDING = 50;
+const pending: PendingEvent[] = [];
+
+/** Sends (or, with no transport, only records) everything held so far. */
+function flushPending(): void {
+  const posthog = transportState === "live" ? getPostHog() : null;
+  for (const { event, props, at } of pending.splice(0)) {
+    if (posthog) posthog.capture(event, props, { timestamp: at });
+    recordEvent(event, props, Boolean(posthog));
+  }
+}
+
+/** The transport will never run for this page load. */
+function transportOff(): void {
+  transportState = "off";
+  flushPending();
+}
+
 /**
  * Records a funnel event.
  *
  * Always safe to call: on the server, before init, with the transport disabled,
- * or for a visitor who opted out. In every one of those cases the call is a
- * no-op for the network and still shows up in the dev capture view.
+ * or for a visitor who opted out. Before the transport has loaded, the event is
+ * held and sent with its original timestamp once it has. With no transport, the
+ * call is a no-op for the network and still shows up in the dev capture view.
  */
 export function track<E extends AnalyticsEventName>(
   event: E,
@@ -196,15 +233,22 @@ export function track<E extends AnalyticsEventName>(
   if (typeof window === "undefined") return;
 
   const safeProps = sanitize(event, props as Record<string, unknown>);
-  const posthog = getPostHog();
 
-  if (posthog && !hasOptOutSignal()) {
+  if (transportState === "off" || !isTransportConfigured() || hasOptOutSignal()) {
+    recordEvent(event, safeProps, false);
+    return;
+  }
+
+  const posthog = getPostHog();
+  if (transportState === "live" && posthog) {
     posthog.capture(event, safeProps);
     recordEvent(event, safeProps, true);
     return;
   }
 
-  recordEvent(event, safeProps, false);
+  if (pending.length < MAX_PENDING) {
+    pending.push({ event, props: safeProps, at: new Date() });
+  }
 }
 
 /**
@@ -275,12 +319,22 @@ export function initAnalytics(): void {
   const anonymousId = getAnonymousId();
 
   if (!isTransportConfigured() || hasOptOutSignal() || !anonymousId) {
+    transportOff();
     emitReturnVisit();
     return;
   }
 
-  ensurePostHog(anonymousId).then(() => {
+  ensurePostHog(anonymousId).then((posthog) => {
+    if (!posthog) {
+      transportOff();
+      emitReturnVisit();
+      return;
+    }
+
+    // Attribution first, so the held events carry it as super properties.
     if (attribution) setAttributionProperties(attribution);
+    transportState = "live";
+    flushPending();
     emitReturnVisit();
   });
 }

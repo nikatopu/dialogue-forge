@@ -140,6 +140,68 @@ CREATE TRIGGER projects_enforce_cloud_limit
 --   BEFORE INSERT OR UPDATE ON public.projects
 --   FOR EACH ROW EXECUTE FUNCTION public.enforce_cloud_project_limit();
 
+-- ── Email preferences (v1.4.5) ───────────────────────────────────────────────
+-- Product email (release news, occasional feedback requests) goes only to users
+-- who opted in from the app. A row exists once a user has answered; no row
+-- means they haven't been asked yet and get no product email. Service messages
+-- about a user's own account don't depend on this table.
+--
+-- opted_in_at / opted_out_at are stamped by the trigger below from the server
+-- clock, so a client can't backdate or forge the consent record.
+--
+-- ── v1.4.5 migration: run this whole section on existing databases. ─────────
+--
+-- To list the addresses that may receive product email (service role, e.g. the
+-- Supabase SQL editor):
+--   SELECT u.email, p.opted_in_at
+--     FROM public.email_preferences p JOIN auth.users u ON u.id = p.user_id
+--    WHERE p.opted_in;
+
+CREATE TABLE IF NOT EXISTS public.email_preferences (
+  user_id       UUID        PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  opted_in      BOOLEAN     NOT NULL DEFAULT false,
+  opted_in_at   TIMESTAMPTZ,
+  opted_out_at  TIMESTAMPTZ,
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.email_preferences ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "select_own_email_preferences"
+  ON public.email_preferences FOR SELECT
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "insert_own_email_preferences"
+  ON public.email_preferences FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "update_own_email_preferences"
+  ON public.email_preferences FOR UPDATE
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE OR REPLACE FUNCTION public.stamp_email_consent()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW.opted_in_at  := CASE WHEN NEW.opted_in THEN now() END;
+    NEW.opted_out_at := CASE WHEN NEW.opted_in THEN NULL ELSE now() END;
+  ELSIF NEW.opted_in IS DISTINCT FROM OLD.opted_in THEN
+    NEW.opted_in_at  := CASE WHEN NEW.opted_in THEN now() ELSE OLD.opted_in_at END;
+    NEW.opted_out_at := CASE WHEN NEW.opted_in THEN OLD.opted_out_at ELSE now() END;
+  ELSE
+    NEW.opted_in_at  := OLD.opted_in_at;
+    NEW.opted_out_at := OLD.opted_out_at;
+  END IF;
+  NEW.updated_at := now();
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER email_preferences_stamp_consent
+  BEFORE INSERT OR UPDATE ON public.email_preferences
+  FOR EACH ROW EXECUTE FUNCTION public.stamp_email_consent();
+
 -- ── Indexes ───────────────────────────────────────────────────────────────────
 
 CREATE INDEX IF NOT EXISTS projects_user_id_idx

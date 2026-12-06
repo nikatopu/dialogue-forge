@@ -30,7 +30,13 @@ export function useCloudSync() {
     function scheduleSync() {
       if (timerRef.current) clearTimeout(timerRef.current);
 
-      setAutosaveStatus("saving");
+      // This runs on every frame of a node drag. Setting the status when it is
+      // already "saving" still notifies every component that reads the whole
+      // editor store, and those re-renders made clicks on cloud project pages
+      // slow (p75 INP 440 ms vs 160 ms on /editor). Only set it when it changes.
+      if (useEditorStore.getState().autosaveStatus !== "saving") {
+        setAutosaveStatus("saving");
+      }
 
       timerRef.current = setTimeout(async () => {
         if (pendingSave) return; // prevent duplicate in-flight writes
@@ -72,7 +78,10 @@ export function useCloudSync() {
       }, DEBOUNCE_MS);
     }
 
-    const unsubGraph = useGraphStore.subscribe(scheduleSync);
+    // Only graph content is saved; clipboard and undo-history changes aren't.
+    const unsubGraph = useGraphStore.subscribe((state, prev) => {
+      if (state.nodes !== prev.nodes || state.edges !== prev.edges) scheduleSync();
+    });
 
     let prevName = useEditorStore.getState().projectName;
     const unsubEditor = useEditorStore.subscribe((state) => {

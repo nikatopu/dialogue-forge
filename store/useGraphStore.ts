@@ -72,6 +72,13 @@ interface GraphStore {
   nodes: ForgeNode[];
   edges: DialogueEdge[];
 
+  /**
+   * Bumped by every bulk load (`loadGraph`, `insertGraph`) and never persisted.
+   * Lets activation tracking tell a branch the user built from one that
+   * arrived with the demo, a template, an import or a cloud project.
+   */
+  graphLoads: number;
+
   /* Undo/redo */
   past: GraphSnapshot[];
   future: GraphSnapshot[];
@@ -164,6 +171,7 @@ export const useGraphStore = create<GraphStore>()(
     (set, get) => ({
       nodes: [],
       edges: [],
+      graphLoads: 0,
       past: [],
       future: [],
       clipboard: null,
@@ -483,7 +491,8 @@ export const useGraphStore = create<GraphStore>()(
       /* ── Bulk ── */
 
       loadGraph: (nodes, edges) =>
-        set({
+        set((s) => ({
+          graphLoads: s.graphLoads + 1,
           nodes: nodes.map((n) =>
             n.type === "character"
               ? ({ ...n, data: n.data as CharacterNodeData } as ForgeNode)
@@ -494,7 +503,7 @@ export const useGraphStore = create<GraphStore>()(
           edges: edges.map((e) => ({ ...e }) as DialogueEdge),
           past: [],
           future: [],
-        }),
+        })),
 
       clearGraph: () =>
         set((s) => ({
@@ -535,6 +544,7 @@ export const useGraphStore = create<GraphStore>()(
 
           return {
             ...snap(s.nodes, s.edges, s.past),
+            graphLoads: s.graphLoads + 1,
             nodes: [...s.nodes, ...mapped],
             edges: [...s.edges, ...mappedEdges],
           };

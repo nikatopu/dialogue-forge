@@ -7,7 +7,7 @@ export const FUNNEL_STEPS: { event: AnalyticsEventName; how: string }[] = [
   { event: "demo_loaded",          how: "Open /editor, or follow “Open the editor”." },
   { event: "project_created",      how: "Drop the first node on an empty canvas, import a file, or create a cloud project." },
   { event: "first_node_added",     how: "Drag any node from the sidebar onto the canvas." },
-  { event: "first_branch_created", how: "Add a Branch action node and connect two outgoing edges to it." },
+  { event: "first_branch_created", how: "Add a Branch action node and connect two outgoing edges to it. Loading the demo or a template doesn't count." },
   { event: "preview_run",          how: "Press Preview in the toolbar." },
   { event: "export_clicked",       how: "Use More › Export JSON, or the Save button." },
 ];

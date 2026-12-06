@@ -19,6 +19,53 @@ export interface ChangelogRelease {
 /** Every shipped release, newest first. Mirrors the GitHub release notes. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    version: "v1.4.5",
+    previousVersion: "v1.4.4",
+    title: "Sign-in & Tracking Fixes",
+    date: "Dec 6, 2026",
+    summary:
+      "Sign-in works reliably again, you can choose to hear about new releases by email, and the landing page and cloud projects respond faster. Under the hood, the usage numbers we plan with are now counted correctly, and more privately.",
+    sections: [
+      {
+        heading: "Sign-in fix",
+        items: [
+          "Fixed an error that could stop Google and GitHub sign-in from completing (live since Nov 1, now in the changelog)",
+        ],
+      },
+      {
+        heading: "Release emails, only if you want them",
+        items: [
+          "Signed-in users can choose to get an email when a release ships, plus the occasional request for feedback. It's off unless you turn it on",
+          "You're asked once in the app, and can change your answer any time in Settings → Account",
+          "The Privacy Policy now describes it",
+        ],
+      },
+      {
+        heading: "More engines in the export popup",
+        items: [
+          "“Which engine is this for?” now lists GameMaker, Ren'Py, RPG Maker, Defold, Web / JavaScript and “My own engine”, so we can see which engine guides and runtimes to build first",
+        ],
+      },
+      {
+        heading: "Faster pages",
+        items: [
+          "The landing page headline shows straight away instead of fading in once the page has loaded",
+          "Dragging nodes in a cloud project no longer re-renders the editor on every frame, so clicks respond faster",
+        ],
+      },
+      {
+        heading: "Under the hood: analytics fixes",
+        items: [
+          "Usage events fired before analytics finished loading were being lost; they're now held and sent once it's ready",
+          "Loading the demo or a template no longer counts as building your first branch",
+          "Analytics no longer works out an approximate location from your IP address, as the Privacy Policy promises",
+          "The harmless “ResizeObserver loop” browser warning is no longer reported as an error",
+        ],
+      },
+    ],
+  },
+
+  {
     version: "v1.4.4",
     previousVersion: "v1.4.3",
     title: "Easier Node Placement & Smoother First Steps",

@@ -40,22 +40,21 @@ export function trackNodeAdded(options: {
  * A branch is "created" once a Branch action node has somewhere to branch to:
  * two or more outgoing edges. One outgoing edge is just a link.
  *
- * Returns the highest outgoing-edge count among qualifying branch nodes, or 0
- * when the graph has none.
+ * Returns each qualifying branch node's id with its outgoing-edge count.
  */
-export function widestBranch(nodes: ForgeNode[], edges: DialogueEdge[]): number {
+export function qualifyingBranches(nodes: ForgeNode[], edges: DialogueEdge[]): Map<string, number> {
   const outgoing = new Map<string, number>();
   for (const edge of edges) {
     outgoing.set(edge.source, (outgoing.get(edge.source) ?? 0) + 1);
   }
 
-  let widest = 0;
+  const branches = new Map<string, number>();
   for (const node of nodes) {
     if (node.type !== "action") continue;
     if ((node.data as ActionNodeData).actionType !== "branch") continue;
     const count = outgoing.get(node.id) ?? 0;
-    if (count >= 2 && count > widest) widest = count;
+    if (count >= 2) branches.set(node.id, count);
   }
 
-  return widest;
+  return branches;
 }

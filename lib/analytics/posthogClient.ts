@@ -99,7 +99,11 @@ async function load(anonymousId: string): Promise<PostHog | null> {
     before_send: (event) => {
       if (!event) return null;
       const properties = { ...event.properties };
-      properties.$ip = null; // suppress server-side IP capture and geolocation
+      properties.$ip = null; // don't send an IP from the browser
+      // Nulling $ip isn't enough: PostHog falls back to the request's IP for
+      // its GeoIP lookup. This flag skips the lookup, so no city, coordinates
+      // or postcode are derived — as the privacy page promises.
+      properties.$geoip_disable = true;
       properties.$current_url = stripQuery(properties.$current_url);
       properties.$referrer = stripQuery(properties.$referrer);
       delete properties.$initial_current_url;
