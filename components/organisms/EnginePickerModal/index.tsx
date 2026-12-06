@@ -1,17 +1,23 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Gamepad2 } from "lucide-react";
 import cn from "classnames";
 import { Button } from "@/components/atoms/Button";
-import type { ExportEngine } from "@/lib/enginePreference";
+import { Input } from "@/components/atoms/Input";
+import {
+  cleanOtherEngine,
+  OTHER_ENGINE_MAX_LENGTH,
+  type EngineChoice,
+  type ExportEngine,
+} from "@/lib/enginePreference";
 import style from "./EnginePickerModal.module.scss";
 
 interface EnginePickerModalProps {
   open: boolean;
-  initialEngine: ExportEngine;
-  onConfirm: (engine: ExportEngine, dontShowAgain: boolean) => void;
+  initialChoice: EngineChoice;
+  onConfirm: (choice: EngineChoice, dontShowAgain: boolean) => void;
   onCancel: () => void;
 }
 
@@ -28,9 +34,15 @@ const ENGINE_OPTIONS: { value: ExportEngine; label: string }[] = [
   { value: "other", label: "Something else" },
 ];
 
-export function EnginePickerModal({ open, initialEngine, onConfirm, onCancel }: EnginePickerModalProps) {
-  const [engine, setEngine] = useState<ExportEngine>(initialEngine);
+export function EnginePickerModal({ open, initialChoice, onConfirm, onCancel }: EnginePickerModalProps) {
+  const [engine, setEngine] = useState<ExportEngine>(initialChoice.engine);
+  const [otherEngine, setOtherEngine] = useState(initialChoice.otherEngine ?? "");
   const [dontShowAgain, setDontShowAgain] = useState(false);
+
+  // Focus the "which engine?" box when "Something else" is clicked, but not
+  // when the popup merely opens with it preselected — on a phone that would
+  // throw the keyboard up before the user has done anything.
+  const focusOtherOnMount = useRef(false);
 
   // Reset the picker's choices whenever it transitions from closed to open,
   // so a prior pick doesn't linger visually into the next save/export prompt.
@@ -40,9 +52,17 @@ export function EnginePickerModal({ open, initialEngine, onConfirm, onCancel }: 
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setEngine(initialEngine);
+      setEngine(initialChoice.engine);
+      setOtherEngine(initialChoice.otherEngine ?? "");
       setDontShowAgain(false);
     }
+  }
+
+  function confirm() {
+    onConfirm(
+      { engine, otherEngine: engine === "other" ? cleanOtherEngine(otherEngine) : undefined },
+      dontShowAgain,
+    );
   }
 
   useEffect(() => {
@@ -83,12 +103,41 @@ export function EnginePickerModal({ open, initialEngine, onConfirm, onCancel }: 
                     role="radio"
                     aria-checked={engine === opt.value}
                     className={cn(style.option, engine === opt.value && style.optionSelected)}
-                    onClick={() => setEngine(opt.value)}
+                    onClick={() => {
+                      if (opt.value === "other" && engine !== "other") focusOtherOnMount.current = true;
+                      setEngine(opt.value);
+                    }}
                   >
                     {opt.label}
                   </button>
                 ))}
               </div>
+
+              {engine === "other" && (
+                <label className={style.otherField}>
+                  <span className={style.otherLabel}>
+                    Tell us which engine <span className={style.optional}>(optional)</span>
+                  </span>
+                  <Input
+                    ref={(el) => {
+                      if (el && focusOtherOnMount.current) {
+                        focusOtherOnMount.current = false;
+                        el.focus();
+                      }
+                    }}
+                    value={otherEngine}
+                    onChange={(e) => setOtherEngine(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") confirm();
+                    }}
+                    maxLength={OTHER_ENGINE_MAX_LENGTH}
+                    placeholder="e.g. Construct, Bevy, Twine"
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                  <span className={style.otherHint}>Just the name. It&apos;s sent anonymously.</span>
+                </label>
+              )}
 
               <button type="button" onClick={() => setDontShowAgain((v) => !v)} className={style.dontShowBtn}>
                 <div className={cn(style.checkbox, dontShowAgain && style.checkboxChecked)}>
@@ -103,7 +152,7 @@ export function EnginePickerModal({ open, initialEngine, onConfirm, onCancel }: 
 
               <div className={style.actions}>
                 <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
-                <Button size="sm" onClick={() => onConfirm(engine, dontShowAgain)}>Continue</Button>
+                <Button size="sm" onClick={confirm}>Continue</Button>
               </div>
             </div>
           </motion.div>

@@ -44,6 +44,7 @@ export const CHANGELOG: ChangelogRelease[] = [
         heading: "More engines in the export popup",
         items: [
           "“Which engine is this for?” now lists GameMaker, Ren'Py, RPG Maker, Defold, Web / JavaScript and “My own engine”, so we can see which engine guides and runtimes to build first",
+          "Pick “Something else” and you can type which engine you use, if you want to",
         ],
       },
       {

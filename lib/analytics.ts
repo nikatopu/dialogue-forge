@@ -53,7 +53,11 @@ export type AnalyticsEventName =
   | "export_clicked"
   | "return_visit";
 
-/** Props are counts, enums and flags only — never anything a user typed. */
+/**
+ * Props are counts, enums and flags only — never anything a user typed. The one
+ * exception is `export_clicked.other_engine`: an engine name the user chose to
+ * give, cleaned by `cleanOtherEngine()` and disclosed on the privacy page.
+ */
 export interface AnalyticsEventProps {
   /** Marketing page mounted. Attribution rides along as person properties. */
   landing_view: {
@@ -91,6 +95,8 @@ export interface AnalyticsEventProps {
   export_clicked: {
     /** Target engine picked in the engine popup (or remembered from a prior pick). */
     engine: ExportEngine;
+    /** Only with engine "other": the name typed in the optional box, if any. */
+    other_engine?: string;
     trigger: "menu" | "toolbar_save";
     node_count: number;
   };

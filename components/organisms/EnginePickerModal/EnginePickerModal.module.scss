@@ -151,3 +151,25 @@
   justify-content: flex-end;
   gap: 0.5rem;
 }
+
+.otherField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.otherLabel {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+
+.otherHint {
+  font-size: 0.6875rem;
+  color: var(--muted-foreground);
+}

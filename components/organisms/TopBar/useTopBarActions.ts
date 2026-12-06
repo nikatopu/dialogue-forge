@@ -6,10 +6,10 @@ import { serializeGraph, downloadJson } from "@/lib/exportGraph";
 import { parseGraphJson, readFileAsText } from "@/lib/importGraph";
 import { track } from "@/lib/analytics";
 import {
-  getLastEngine,
+  getLastEngineChoice,
   setEnginePreference,
   shouldShowEnginePopup,
-  type ExportEngine,
+  type EngineChoice,
 } from "@/lib/enginePreference";
 import type { ProjectVariable } from "@/types";
 
@@ -34,19 +34,29 @@ export function useTopBarActions() {
   const [confirmClear, setConfirmClear] = useState(false);
 
   const [enginePickerOpen, setEnginePickerOpen] = useState(false);
-  const [initialEngine, setInitialEngine] = useState<ExportEngine>("unity");
+  const [initialEngineChoice, setInitialEngineChoice] = useState<EngineChoice>({ engine: "unity" });
   const [pendingEngineAction, setPendingEngineAction] = useState<PendingEngineAction>(null);
 
-  const doExport = useCallback((engine: ExportEngine) => {
+  const doExport = useCallback((choice: EngineChoice) => {
     downloadJson(serializeGraph(nodes, edges, projectName, variables));
-    track("export_clicked", { engine, trigger: "menu", node_count: nodes.length });
+    track("export_clicked", {
+      engine: choice.engine,
+      other_engine: choice.otherEngine,
+      trigger: "menu",
+      node_count: nodes.length,
+    });
   }, [nodes, edges, projectName, variables]);
 
-  const doSave = useCallback((engine: ExportEngine) => {
+  const doSave = useCallback((choice: EngineChoice) => {
     try {
       downloadJson(serializeGraph(nodes, edges, projectName, variables));
       setSaveFlash("saved");
-      track("export_clicked", { engine, trigger: "toolbar_save", node_count: nodes.length });
+      track("export_clicked", {
+        engine: choice.engine,
+        other_engine: choice.otherEngine,
+        trigger: "toolbar_save",
+        node_count: nodes.length,
+      });
     } catch {
       setSaveFlash("error");
     } finally {
@@ -55,26 +65,26 @@ export function useTopBarActions() {
   }, [nodes, edges, projectName, variables]);
 
   const openEnginePicker = useCallback((action: Exclude<PendingEngineAction, null>) => {
-    setInitialEngine(getLastEngine() ?? "unity");
+    setInitialEngineChoice(getLastEngineChoice() ?? { engine: "unity" });
     setPendingEngineAction(action);
     setEnginePickerOpen(true);
   }, []);
 
   const handleExport = useCallback(() => {
     if (shouldShowEnginePopup()) { openEnginePicker("export"); return; }
-    doExport(getLastEngine() ?? "other");
+    doExport(getLastEngineChoice() ?? { engine: "other" });
   }, [doExport, openEnginePicker]);
 
   const handleSave = useCallback(() => {
     if (shouldShowEnginePopup()) { openEnginePicker("save"); return; }
-    doSave(getLastEngine() ?? "other");
+    doSave(getLastEngineChoice() ?? { engine: "other" });
   }, [doSave, openEnginePicker]);
 
-  const confirmEnginePicker = useCallback((engine: ExportEngine, dontShowAgain: boolean) => {
-    setEnginePreference(engine, dontShowAgain);
+  const confirmEnginePicker = useCallback((choice: EngineChoice, dontShowAgain: boolean) => {
+    setEnginePreference(choice, dontShowAgain);
     setEnginePickerOpen(false);
-    if (pendingEngineAction === "export") doExport(engine);
-    else if (pendingEngineAction === "save") doSave(engine);
+    if (pendingEngineAction === "export") doExport(choice);
+    else if (pendingEngineAction === "save") doSave(choice);
     setPendingEngineAction(null);
   }, [pendingEngineAction, doExport, doSave]);
 
@@ -121,6 +131,6 @@ export function useTopBarActions() {
     pendingImport, setPendingImport, confirmImport,
     confirmClear, setConfirmClear,
     handleExport, handleSave, handleImportFile,
-    enginePickerOpen, initialEngine, confirmEnginePicker, cancelEnginePicker,
+    enginePickerOpen, initialEngineChoice, confirmEnginePicker, cancelEnginePicker,
   };
 }

@@ -120,8 +120,11 @@ export default function PrivacyPage() {
             <p>
               Each event carries only counts and fixed labels — how many nodes are
               on the canvas, which export format, whether a visit is a return
-              visit. If you arrive from a marketing link, its campaign parameters
-              (<code>utm_source</code> and friends) are recorded against that
+              visit. The one exception is up to you: if you pick &ldquo;Something
+              else&rdquo; in the export popup and type which engine you use, that
+              engine name is sent too. If you arrive from a marketing link, its
+              campaign parameters (<code>utm_source</code> and friends) are
+              recorded against that
               anonymous ID so we can tell which channels bring people who actually
               use the editor.
             </p>

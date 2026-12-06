@@ -188,6 +188,22 @@ ORDER BY week`,
           trendsFilter: { display: "ActionsBarValue" },
         }),
       },
+      {
+        name: "Engines typed under “Something else” (people, 90 days)",
+        description: "The optional box in the engine popup. A name that keeps appearing is a candidate for the list.",
+        query: sql(
+          `SELECT lower(trim(properties.other_engine)) AS engine, count(DISTINCT person_id) AS people
+FROM events
+WHERE event = 'export_clicked'
+  AND properties.engine = 'other'
+  AND coalesce(properties.other_engine, '') != ''
+  AND timestamp >= now() - INTERVAL 90 DAY
+GROUP BY engine
+ORDER BY people DESC
+LIMIT 50`,
+          "ActionsTable",
+        ),
+      },
     ],
   },
   {

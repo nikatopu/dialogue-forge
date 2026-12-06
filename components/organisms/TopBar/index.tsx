@@ -51,7 +51,7 @@ export function TopBar() {
     handleSave,
     handleImportFile,
     enginePickerOpen,
-    initialEngine,
+    initialEngineChoice,
     confirmEnginePicker,
     cancelEnginePicker,
   } = useTopBarActions();
@@ -215,7 +215,7 @@ export function TopBar() {
       />
       <EnginePickerModal
         open={enginePickerOpen}
-        initialEngine={initialEngine}
+        initialChoice={initialEngineChoice}
         onConfirm={confirmEnginePicker}
         onCancel={cancelEnginePicker}
       />
