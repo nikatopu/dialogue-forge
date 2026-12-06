@@ -23,6 +23,8 @@
 # misc
 .DS_Store
 *.pem
+# Office lock files (a workbook open in Excel)
+~$*
 
 # debug
 npm-debug.log*
