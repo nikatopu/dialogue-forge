@@ -36,6 +36,15 @@ interface EditorStore {
   selectedEdgeId: string | null;
   /** Whether the Variables panel overlay is open */
   variablesPanelOpen: boolean;
+  /** Whether the Character Library panel is open */
+  charactersPanelOpen: boolean;
+  /** The character open in the library's editor; null shows the list. */
+  editingCharacterId: string | null;
+  /**
+   * One-shot request to select a node and bring it into view, from outside the
+   * canvas (the validation bar). The canvas consumes and clears it.
+   */
+  focusNodeId: string | null;
   /**
    * One-shot request from outside the canvas (the sidebar's "+" button) to
    * add a node. The canvas owns the React Flow viewport, so it consumes the
@@ -64,6 +73,11 @@ interface EditorStore {
   setAutosaveStatus: (status: AutosaveStatus) => void;
   setSelectedEdgeId: (id: string | null) => void;
   setVariablesPanelOpen: (open: boolean) => void;
+  setCharactersPanelOpen: (open: boolean) => void;
+  /** Open the library at this character's editor (from a node or a validation issue). */
+  openCharacter: (id: string) => void;
+  setEditingCharacterId: (id: string | null) => void;
+  setFocusNodeId: (id: string | null) => void;
   setPendingNodeAdd: (type: ForgeNodeType | null) => void;
 }
 
@@ -87,6 +101,9 @@ export const useEditorStore = create<EditorStore>()(
       autosaveStatus: "idle",
       selectedEdgeId: null,
       variablesPanelOpen: false,
+      charactersPanelOpen: false,
+      editingCharacterId: null,
+      focusNodeId: null,
       pendingNodeAdd: null,
 
       setSidebarOpen: (open) => set({ sidebarOpen: open }),
@@ -109,6 +126,12 @@ export const useEditorStore = create<EditorStore>()(
       setAutosaveStatus: (status) => set({ autosaveStatus: status }),
       setSelectedEdgeId: (id) => set({ selectedEdgeId: id }),
       setVariablesPanelOpen: (open) => set({ variablesPanelOpen: open }),
+      setCharactersPanelOpen: (open) => set({ charactersPanelOpen: open }),
+      // On mobile the inspector is a full-height sheet: close it so the library shows.
+      openCharacter: (id) =>
+        set({ charactersPanelOpen: true, editingCharacterId: id, mobileInspectorOpen: false }),
+      setEditingCharacterId: (id) => set({ editingCharacterId: id }),
+      setFocusNodeId: (id) => set({ focusNodeId: id }),
       setPendingNodeAdd: (type) => set({ pendingNodeAdd: type }),
     }),
     {

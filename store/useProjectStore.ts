@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
 import { projectService, FREE_PLAN_CLOUD_LIMIT } from "@/lib/services/projectService";
+import { portraitService } from "@/lib/services/portraitService";
 import { analyticsService } from "@/lib/analytics/analyticsService";
 import { track } from "@/lib/analytics";
 import { toast } from "@/lib/toast";
@@ -187,6 +188,8 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
 
   async deleteProject(id) {
     await projectService.delete(id);
+    // Its uploaded portraits go too; a failure only leaves orphaned files.
+    portraitService.removeProjectFolder(id).catch(() => {});
     set((s) => ({
       projects: s.projects.filter((p) => p.id !== id),
       cloudProjectCount: Math.max(0, s.cloudProjectCount - 1),

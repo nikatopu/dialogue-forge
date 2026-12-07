@@ -7,7 +7,8 @@ import { Button } from "@/components/atoms/Button";
 import { EditorLayout } from "@/components/organisms/EditorLayout";
 import { projectService } from "@/lib/services/projectService";
 import { analyticsService } from "@/lib/analytics/analyticsService";
-import { useGraphStore } from "@/store/useGraphStore";
+import { portraitService } from "@/lib/services/portraitService";
+import { applyProjectContent } from "@/store/projectContent";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useProjectStore } from "@/store/useProjectStore";
 import style from "./ProjectEditorPage.module.scss";
@@ -16,7 +17,6 @@ export default function ProjectEditorPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const { loadGraph } = useGraphStore();
   const { setProjectName, setCurrentProjectId } = useEditorStore();
   const { user } = useProjectStore();
 
@@ -28,12 +28,26 @@ export default function ProjectEditorPage() {
       try {
         const project = await projectService.get(id);
         if (!project) { setStatus("error"); return; }
-        loadGraph(project.graph.nodes, project.graph.edges);
+        applyProjectContent({
+          nodes: project.graph.nodes,
+          edges: project.graph.edges,
+          variables: project.graph.variables,
+          characters: project.graph.characters,
+          settings: project.graph.settings,
+        });
         setProjectName(project.name);
         setCurrentProjectId(project.id);
         analyticsService.setProject(project.id);
         analyticsService.track("project_opened");
         setStatus("ready");
+        // Undo history is empty right after opening, so uploads nothing
+        // references any more (replaced portraits) can be deleted safely.
+        portraitService
+          .removeUnreferenced(project.id, {
+            characters: project.graph.characters ?? [],
+            nodes: project.graph.nodes,
+          })
+          .catch(() => {});
       } catch {
         setStatus("error");
       }
@@ -45,7 +59,7 @@ export default function ProjectEditorPage() {
       setCurrentProjectId(null);
       analyticsService.setProject(null);
     };
-  }, [id, loadGraph, setProjectName, setCurrentProjectId]);
+  }, [id, setProjectName, setCurrentProjectId]);
 
   if (status === "loading") {
     return (

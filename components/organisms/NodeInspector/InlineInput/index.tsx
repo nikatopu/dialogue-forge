@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useId, useRef } from "react";
 import fields from "../fields.module.scss";
 
 type InlineInputProps = {
@@ -13,7 +13,7 @@ type InlineInputProps = {
 export function InlineInput({ value, placeholder, suggestions, onCommit }: InlineInputProps) {
   const [local, setLocal] = useState(value);
   const dirty = useRef(false);
-  const listId = useRef(`dl-${Math.random().toString(36).slice(2)}`).current;
+  const listId = useId();
 
   useEffect(() => { if (!dirty.current) setLocal(value); }, [value]);
 

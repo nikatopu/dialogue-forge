@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 import { useGraphStore } from "@/store/useGraphStore";
 import { useEditorStore } from "@/store/useEditorStore";
-import { useVariableStore } from "@/store/useVariableStore";
-import { DEMO_EDGES, DEMO_NODES, DEMO_PROJECT_NAME, DEMO_VARIABLES } from "@/lib/demoProject";
+import { applyProjectContent } from "@/store/projectContent";
+import { DEMO_PROJECT_CONTENT, DEMO_PROJECT_NAME } from "@/lib/demoProject";
 
 /**
  * Honours the landing page's "Load the demo project" call to action, which
@@ -20,9 +20,8 @@ export function useDemoLaunch() {
     if (params.get("demo") !== "1") return;
 
     if (useGraphStore.getState().nodes.length === 0) {
-      useGraphStore.getState().loadGraph(DEMO_NODES, DEMO_EDGES);
+      applyProjectContent(DEMO_PROJECT_CONTENT);
       useEditorStore.getState().setProjectName(DEMO_PROJECT_NAME);
-      useVariableStore.getState().setVariables(DEMO_VARIABLES);
     }
 
     params.delete("demo");

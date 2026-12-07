@@ -5,12 +5,13 @@ import cn from "classnames";
 import { Button } from "@/components/atoms/Button";
 import { ConfirmModal } from "@/components/organisms/ConfirmModal";
 import { useGraphStore } from "@/store/useGraphStore";
+import { clearProjectContent } from "@/store/projectContent";
 import { getLaunchMode, setLaunchMode, subscribeToLaunchMode } from "@/lib/launchPreference";
 import sections from "../sections.module.scss";
 import style from "./GeneralSection.module.scss";
 
 export function GeneralSection({ onClose }: { onClose: () => void }) {
-  const { nodes, clearGraph } = useGraphStore();
+  const nodes = useGraphStore((s) => s.nodes);
   const [confirmClear, setConfirmClear] = useState(false);
 
   /*
@@ -69,9 +70,9 @@ export function GeneralSection({ onClose }: { onClose: () => void }) {
       <ConfirmModal
         open={confirmClear}
         title="Clear workspace?"
-        message="This will permanently delete all nodes, edges, and undo history. This action cannot be undone."
+        message="This will permanently delete all nodes, edges, characters, variables and undo history. This action cannot be undone."
         confirmLabel="Delete everything"
-        onConfirm={() => { clearGraph(); setConfirmClear(false); onClose(); }}
+        onConfirm={() => { clearProjectContent(); setConfirmClear(false); onClose(); }}
         onCancel={() => setConfirmClear(false)}
       />
     </div>

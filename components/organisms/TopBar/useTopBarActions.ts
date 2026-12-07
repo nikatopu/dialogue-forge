@@ -1,9 +1,11 @@
 import { useState, useRef, useCallback } from "react";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useGraphStore } from "@/store/useGraphStore";
-import { useVariableStore } from "@/store/useVariableStore";
-import { serializeGraph, downloadJson } from "@/lib/exportGraph";
+import { applyProjectContent, readProjectContent } from "@/store/projectContent";
+import { downloadProjectFile } from "@/lib/exportGraph";
 import { parseGraphJson, readFileAsText } from "@/lib/importGraph";
+import { storePortraitsLocally } from "@/lib/characters/portraits";
+import { toast } from "@/lib/toast";
 import { track } from "@/lib/analytics";
 import {
   getLastEngineChoice,
@@ -11,22 +13,16 @@ import {
   shouldShowEnginePopup,
   type EngineChoice,
 } from "@/lib/enginePreference";
-import type { ProjectVariable } from "@/types";
+import type { ProjectContent } from "@/types";
 
-type PendingImport = {
-  nodes: Parameters<ReturnType<typeof useGraphStore.getState>["loadGraph"]>[0];
-  edges: Parameters<ReturnType<typeof useGraphStore.getState>["loadGraph"]>[1];
-  variables?: ProjectVariable[];
-  name?: string;
-} | null;
+type PendingImport = (ProjectContent & { name?: string }) | null;
 
 /** Which toolbar action the engine picker is currently gating. */
 type PendingEngineAction = "export" | "save" | null;
 
 export function useTopBarActions() {
   const { projectName, setProjectName } = useEditorStore();
-  const { nodes, edges, loadGraph } = useGraphStore();
-  const { variables, setVariables } = useVariableStore();
+  const nodeCount = useGraphStore((s) => s.nodes.length);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [saveFlash, setSaveFlash] = useState<"idle" | "saved" | "error">("idle");
@@ -38,31 +34,33 @@ export function useTopBarActions() {
   const [pendingEngineAction, setPendingEngineAction] = useState<PendingEngineAction>(null);
 
   const doExport = useCallback((choice: EngineChoice) => {
-    downloadJson(serializeGraph(nodes, edges, projectName, variables));
+    const content = readProjectContent();
+    downloadProjectFile(content, projectName).catch(() => toast.error("Export failed. Please try again."));
     track("export_clicked", {
       engine: choice.engine,
       other_engine: choice.otherEngine,
       trigger: "menu",
-      node_count: nodes.length,
+      node_count: content.nodes.length,
     });
-  }, [nodes, edges, projectName, variables]);
+  }, [projectName]);
 
-  const doSave = useCallback((choice: EngineChoice) => {
+  const doSave = useCallback(async (choice: EngineChoice) => {
     try {
-      downloadJson(serializeGraph(nodes, edges, projectName, variables));
+      const content = readProjectContent();
+      await downloadProjectFile(content, projectName);
       setSaveFlash("saved");
       track("export_clicked", {
         engine: choice.engine,
         other_engine: choice.otherEngine,
         trigger: "toolbar_save",
-        node_count: nodes.length,
+        node_count: content.nodes.length,
       });
     } catch {
       setSaveFlash("error");
     } finally {
       setTimeout(() => setSaveFlash("idle"), 2000);
     }
-  }, [nodes, edges, projectName, variables]);
+  }, [projectName]);
 
   const openEnginePicker = useCallback((action: Exclude<PendingEngineAction, null>) => {
     setInitialEngineChoice(getLastEngineChoice() ?? { engine: "unity" });
@@ -102,11 +100,25 @@ export function useTopBarActions() {
         const text = await readFileAsText(file);
         const result = parseGraphJson(text);
         if (!result.ok) { alert(`Import failed: ${result.error}`); return; }
-        if (nodes.length > 0) {
-          setPendingImport({ nodes: result.nodes, edges: result.edges, variables: result.variables, name: result.name });
+
+        // Exports embed browser-only portraits as data URLs. A local project
+        // moves them back into this browser's image storage (localStorage is
+        // too small for them); a cloud project uploads them on its next save.
+        const imported: ProjectContent = {
+          nodes: result.nodes,
+          edges: result.edges,
+          variables: result.variables,
+          characters: result.characters,
+          settings: result.settings,
+        };
+        const content = useEditorStore.getState().currentProjectId
+          ? imported
+          : await storePortraitsLocally(imported);
+
+        if (nodeCount > 0) {
+          setPendingImport({ ...content, name: result.name });
         } else {
-          loadGraph(result.nodes, result.edges);
-          setVariables(result.variables);
+          applyProjectContent(content);
           if (result.name) setProjectName(result.name);
           track("project_created", { source: "import" });
         }
@@ -114,17 +126,17 @@ export function useTopBarActions() {
         alert("Failed to read the file.");
       }
     },
-    [loadGraph, setProjectName, setVariables, nodes.length],
+    [setProjectName, nodeCount],
   );
 
   const confirmImport = useCallback(() => {
     if (!pendingImport) return;
-    loadGraph(pendingImport.nodes, pendingImport.edges);
-    if (pendingImport.variables) setVariables(pendingImport.variables);
-    if (pendingImport.name) setProjectName(pendingImport.name);
+    const { name, ...content } = pendingImport;
+    applyProjectContent(content);
+    if (name) setProjectName(name);
     setPendingImport(null);
     track("project_created", { source: "import" });
-  }, [pendingImport, loadGraph, setVariables, setProjectName]);
+  }, [pendingImport, setProjectName]);
 
   return {
     fileInputRef, saveFlash,

@@ -22,7 +22,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.25rem;
-  /* Seven slots have to fit a 360px phone, so share the row evenly. */
+  /* Eight slots have to fit a 360px phone, so share the row evenly. */
   flex: 1 1 0;
   min-width: 0;
   padding: 0.375rem 0.25rem;
@@ -57,7 +57,16 @@
 }
 
 .label {
+  max-width: 100%;
   font-size: 0.625rem;
   font-weight: 500;
   line-height: 1;
+  white-space: nowrap;
+}
+
+/* Narrow phones: ~44px a slot, so "Inspector" needs the smaller label. */
+@media (max-width: 400px) {
+  .content { padding: 0.375rem 0.25rem; }
+  .btn { padding: 0.375rem 0; }
+  .label { font-size: 0.5625rem; letter-spacing: -0.01em; }
 }

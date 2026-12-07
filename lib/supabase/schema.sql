@@ -206,3 +206,61 @@ CREATE TRIGGER email_preferences_stamp_consent
 
 CREATE INDEX IF NOT EXISTS projects_user_id_idx
   ON public.projects (user_id, updated_at DESC);
+
+-- ── Character portraits (v1.5.0) ─────────────────────────────────────────────
+-- Portraits uploaded to cloud projects live in the Storage bucket `portraits`,
+-- at <user id>/<project id>/<uuid>.<ext>. The bucket is public for reading, so
+-- a portrait URL works in exports and game engines (the file names are random
+-- UUIDs, so they can't be guessed). Only the owner can upload, list or delete
+-- files in their own folder. Local projects keep their portraits in the
+-- browser (IndexedDB) and never touch this bucket.
+--
+-- Limits: 1 MB per file (the app resizes to 512 px WebP first, usually
+-- 20–80 KB) and 100 MB per user on the Free plan. Keep the 100 MB in sync
+-- with FREE_PORTRAIT_STORAGE_BYTES in lib/services/portraitService.ts and the
+-- Pricing sheet ("Cloud storage for portraits and other assets").
+--
+-- ── v1.5.0 migration: run this whole section on existing databases. ─────────
+-- It is safe to run more than once.
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('portraits', 'portraits', true, 1048576, ARRAY['image/webp', 'image/png', 'image/jpeg'])
+ON CONFLICT (id) DO UPDATE
+  SET public             = EXCLUDED.public,
+      file_size_limit    = EXCLUDED.file_size_limit,
+      allowed_mime_types = EXCLUDED.allowed_mime_types;
+
+-- Bytes of portraits stored by the calling user. SECURITY DEFINER so the
+-- upload policy below can sum storage.objects without recursing into its own
+-- row-level security; it only ever reports on auth.uid()'s own folder.
+CREATE OR REPLACE FUNCTION public.portrait_storage_used()
+RETURNS BIGINT
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT COALESCE(SUM((o.metadata->>'size')::BIGINT), 0)
+    FROM storage.objects o
+   WHERE o.bucket_id = 'portraits'
+     AND (storage.foldername(o.name))[1] = auth.uid()::TEXT;
+$$;
+
+REVOKE ALL ON FUNCTION public.portrait_storage_used() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.portrait_storage_used() TO authenticated;
+
+DROP POLICY IF EXISTS "portraits_insert_own" ON storage.objects;
+CREATE POLICY "portraits_insert_own"
+  ON storage.objects FOR INSERT TO authenticated
+  WITH CHECK (
+    bucket_id = 'portraits'
+    AND (storage.foldername(name))[1] = auth.uid()::TEXT
+    AND public.portrait_storage_used() < 100 * 1024 * 1024
+  );
+
+DROP POLICY IF EXISTS "portraits_select_own" ON storage.objects;
+CREATE POLICY "portraits_select_own"
+  ON storage.objects FOR SELECT TO authenticated
+  USING (bucket_id = 'portraits' AND (storage.foldername(name))[1] = auth.uid()::TEXT);
+
+DROP POLICY IF EXISTS "portraits_delete_own" ON storage.objects;
+CREATE POLICY "portraits_delete_own"
+  ON storage.objects FOR DELETE TO authenticated
+  USING (bucket_id = 'portraits' AND (storage.foldername(name))[1] = auth.uid()::TEXT);

@@ -2,10 +2,9 @@
 
 import { Network, Mouse, Sparkles } from "lucide-react";
 import { useReactFlow } from "@xyflow/react";
-import { useGraphStore } from "@/store/useGraphStore";
 import { useEditorStore } from "@/store/useEditorStore";
-import { useVariableStore } from "@/store/useVariableStore";
-import { DEMO_NODES, DEMO_EDGES, DEMO_PROJECT_NAME, DEMO_VARIABLES } from "@/lib/demoProject";
+import { applyProjectContent } from "@/store/projectContent";
+import { DEMO_PROJECT_CONTENT, DEMO_PROJECT_NAME } from "@/lib/demoProject";
 import style from "./EmptyCanvasState.module.scss";
 
 function KbdHint({ keys, label }: { keys: string[]; label: string }) {
@@ -18,15 +17,12 @@ function KbdHint({ keys, label }: { keys: string[]; label: string }) {
 }
 
 export function EmptyCanvasState() {
-  const { loadGraph } = useGraphStore();
   const { setProjectName } = useEditorStore();
-  const { setVariables } = useVariableStore();
   const { fitView } = useReactFlow();
 
   function loadDemo() {
-    loadGraph(DEMO_NODES, DEMO_EDGES);
+    applyProjectContent(DEMO_PROJECT_CONTENT);
     setProjectName(DEMO_PROJECT_NAME);
-    setVariables(DEMO_VARIABLES);
     // The canvas only auto-fits on mount, and the demo's coordinates sit off
     // the default viewport — without this the empty state vanishes and the
     // canvas still looks empty. Wait a tick for React Flow to measure nodes.

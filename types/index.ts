@@ -89,6 +89,40 @@ export interface AttributeDefinition {
   defaultValue?: unknown;
 }
 
+/* ─── Character library (v1.5) ────────────────────────── */
+
+/**
+ * A member of the project's cast. Character nodes point at one of these by
+ * `characterId`, so a name, colour or portrait is defined once and every line
+ * follows it.
+ *
+ * Portrait values are image references, in one of three forms:
+ *   - an `https://` URL (typed by the user, or a cloud upload's public URL);
+ *   - `asset:<id>`, an image kept in this browser's IndexedDB (local projects);
+ *   - a `data:image/…` URL, the self-contained form used inside exports.
+ */
+export interface ProjectCharacter {
+  id: string;
+  name: string;
+  /** Accent colour, `#rrggbb`. Used for the portrait ring and initials. */
+  color: string;
+  description: string;
+  /** Default portrait. Empty string when there is none. */
+  portrait: string;
+  /** Portrait per emotion, keyed by the lower-cased, trimmed emotion name. */
+  emotionPortraits: Record<string, string>;
+  tags: string[];
+  /** Voice-over metadata. */
+  voiceActor: string;
+  voiceNotes: string;
+}
+
+/** Project-wide switches that aren't tied to one node. */
+export interface ProjectSettings {
+  /** Validation: flag character lines that have no VO line ID. Off by default. */
+  requireVoLineIds?: boolean;
+}
+
 /* ─── Node data payloads ──────────────────────────────── */
 
 export interface StartNodeData {
@@ -97,10 +131,25 @@ export interface StartNodeData {
 }
 
 export interface CharacterNodeData {
+  /** The speaking character in the project library. Absent on an unassigned line. */
+  characterId?: string;
+  /**
+   * The speaker's name. Kept in step with the library entry (renaming a
+   * character rewrites it), so exports stay readable by importers that
+   * predate `characterId`.
+   */
   name: string;
+  /**
+   * Per-line portrait override. Usually empty: the portrait comes from the
+   * character, by emotion. See `resolvePortrait` in lib/characters.
+   */
   portrait?: string;
   dialogue: string;
   emotion?: string;
+  /** Voice-over line ID, e.g. `GUARD_014`. */
+  voLineId?: string;
+  /** Recorded audio for this line: a file name or path in the game project. */
+  audioFile?: string;
   attributeSchema: AttributeDefinition[];
   attributes: Record<string, unknown>;
   [key: string]: unknown;
@@ -153,7 +202,22 @@ export interface GraphSnapshot {
   nodes: SerialNode[];
   edges: SerialEdge[];
   variables?: ProjectVariable[];
+  characters?: ProjectCharacter[];
+  settings?: ProjectSettings;
   metadata?: Record<string, unknown>;
+}
+
+/**
+ * Everything that makes up one project's content, as saved to the cloud,
+ * exported, or loaded into the editor. Variables are optional because cloud
+ * projects saved before v1.5 never stored them (see store/projectContent.ts).
+ */
+export interface ProjectContent {
+  nodes: SerialNode[];
+  edges: SerialEdge[];
+  variables?: ProjectVariable[];
+  characters: ProjectCharacter[];
+  settings: ProjectSettings;
 }
 
 export interface SerialNode {
@@ -181,7 +245,16 @@ export interface CloudProject {
   id: string;
   userId: string;
   name: string;
-  graph: { version?: string; nodes: SerialNode[]; edges: SerialEdge[]; metadata?: Record<string, unknown> };
+  graph: {
+    version?: string;
+    nodes: SerialNode[];
+    edges: SerialEdge[];
+    /** Absent on projects saved before v1.5, which never stored their variables. */
+    variables?: ProjectVariable[];
+    characters?: ProjectCharacter[];
+    settings?: ProjectSettings;
+    metadata?: Record<string, unknown>;
+  };
   /** Node count for list views — always accurate, even when `graph` is a placeholder (see projectService.list). */
   nodeCount: number;
   previewImage: string | null;

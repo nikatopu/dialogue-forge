@@ -2,9 +2,13 @@
 
 import { memo, useState } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
-import { User, MessageSquare, ChevronDown } from "lucide-react";
+import { MessageSquare, ChevronDown, Mic } from "lucide-react";
 import { Badge } from "@/components/atoms/Badge";
+import { CharacterAvatar } from "@/components/atoms/CharacterAvatar";
 import { useValidationStore } from "@/store/useValidationStore";
+import { useGraphStore } from "@/store/useGraphStore";
+import { usePortraitSrc } from "@/hooks/usePortraitSrc";
+import { resolvePortrait } from "@/lib/characters/library";
 import cn from "classnames";
 import type { CharacterFlowNode } from "@/types";
 import style from "./CharacterNode.module.scss";
@@ -22,6 +26,12 @@ function CharacterNodeComponent({ id, data, selected }: NodeProps<CharacterFlowN
   const attrCount = (data.attributeSchema ?? []).length;
   const issueLevel = useValidationStore((s) => s.nodeLevels[id] ?? null);
   const emotionClass = data.emotion ? (EMOTION_COLORS[data.emotion.toLowerCase()] ?? EMOTION_COLORS.neutral) : null;
+  // Re-renders only when this line's own character changes.
+  const character = useGraphStore((s) =>
+    data.characterId ? s.characters.find((c) => c.id === data.characterId) : undefined,
+  );
+  const name = character?.name ?? data.name;
+  const portraitSrc = usePortraitSrc(resolvePortrait(character, data));
 
   return (
     <div
@@ -36,19 +46,14 @@ function CharacterNodeComponent({ id, data, selected }: NodeProps<CharacterFlowN
 
       <div className={style.header}>
         <div className={style.portrait}>
-          <div className={style.portraitCircle}>
-            {data.portrait
-              ? <img src={data.portrait} alt={data.name} className={style.portraitImg} />
-              : <User size={16} style={{ color: "var(--accent-indigo)" }} />
-            }
-          </div>
+          <CharacterAvatar name={name} color={character?.color} src={portraitSrc} size="md" />
           <div className={cn(
             style.statusDot,
             issueLevel === "error" ? style.statusDotError : issueLevel === "warning" ? style.statusDotWarning : style.statusDotOk,
           )} />
         </div>
         <div className={style.meta}>
-          <p className={style.name}>{data.name || "Unnamed"}</p>
+          <p className={style.name}>{name || "No character"}</p>
           <span className={style.typeLabel}>Character</span>
         </div>
       </div>
@@ -70,7 +75,15 @@ function CharacterNodeComponent({ id, data, selected }: NodeProps<CharacterFlowN
           ? <Badge variant="outline" className={cn("text-[9px] font-medium border", emotionClass)} style={{ height: "1rem", padding: "0 0.375rem" }}>{data.emotion}</Badge>
           : <span style={{ fontSize: "0.625rem", color: "color-mix(in oklch, var(--muted-foreground) 30%, transparent)", fontStyle: "italic" }}>no emotion</span>
         }
-        {attrCount > 0 && <span className={style.attrCount}>{attrCount} attr</span>}
+        <span className={style.footerRight}>
+          {data.voLineId && (
+            <span className={style.voTag} title={`VO line ${data.voLineId}`}>
+              <Mic size={9} />
+              {data.voLineId}
+            </span>
+          )}
+          {attrCount > 0 && <span className={style.attrCount}>{attrCount} attr</span>}
+        </span>
       </div>
 
       <Handle type="source" position={Position.Bottom} className="w-2.5! h-2.5! -bottom-1.25!" />

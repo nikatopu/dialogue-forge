@@ -26,7 +26,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
         id: "where-stored",
         question: "Where are my projects stored?",
         answer: [
-          "Local projects live in your browser's local storage, tied to that browser on that device. Clearing site data removes them.",
+          "Local projects live in your browser's local storage, tied to that browser on that device; their character portraits are kept in the same browser. Clearing site data removes them.",
           "Cloud projects are stored against your account and sync automatically as you edit. You can move a local project to the cloud at any time from the project dashboard.",
         ],
       },
@@ -34,7 +34,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
         id: "node-types",
         question: "What is each node type for?",
         answer: [
-          "Start marks an entry point — you can have several in one file, one per quest, NPC, or scene. Character holds a spoken line with a name, emotion, and portrait.",
+          "Start marks an entry point — you can have several in one file, one per quest, NPC, or scene. Character holds a spoken line: the speaker, picked from your character library, plus the dialogue, an emotion and optional voice-over details.",
           "Action covers the rest: Branch turns outgoing edges into player choices, Trigger emits a single named event to your engine, Set Variable changes project state, Jump redirects the flow, and End closes the conversation.",
         ],
       },
@@ -49,6 +49,14 @@ export const FAQ_GROUPS: FaqGroup[] = [
         answer: [
           "A Trigger has one job: emit a single named event to your game engine, then auto-advance. You choose the event name — Dialogue Forge never interprets it, it just passes it through on export.",
           "You can attach an optional key=value parameter payload and pick when it fires: immediately, before the next line, or after it. Anything that changes project state belongs on a Set Variable node instead.",
+        ],
+      },
+      {
+        id: "characters",
+        question: "How do characters and portraits work?",
+        answer: [
+          "Each project has a character library: open it from the Characters tab on the right (Cast on mobile). A character has a name, colour, description, tags, a default portrait, a portrait per emotion, and voice notes. Every Character node picks its speaker from the library, so renaming a character renames all of its lines.",
+          "A line shows its own portrait if you set one, otherwise the character's portrait for the line's emotion, otherwise the default. In a cloud project, uploaded portraits are stored with the project; in a local project they stay in your browser and are embedded in the file when you save it.",
         ],
       },
       {

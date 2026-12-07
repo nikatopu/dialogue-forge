@@ -9,6 +9,7 @@ import { Separator } from "@/components/atoms/Separator";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useGraphStore } from "@/store/useGraphStore";
 import { useVariableStore } from "@/store/useVariableStore";
+import { applyProjectContent } from "@/store/projectContent";
 import { useIsMobile } from "@/hooks/useBreakpoint";
 import { PROJECT_TEMPLATES } from "@/lib/templates";
 import cn from "classnames";
@@ -22,8 +23,7 @@ import style from "./Sidebar.module.scss";
 
 export function Sidebar() {
   const { sidebarOpen, setSidebarOpen, setProjectName } = useEditorStore();
-  const { nodes, loadGraph, insertGraph } = useGraphStore();
-  const { setVariables } = useVariableStore();
+  const { nodes, insertGraph } = useGraphStore();
   const isMobile = useIsMobile();
   const [search, setSearch] = useState("");
   const [openSections, setOpenSections] = useState({ nodes: true, templates: false });
@@ -32,27 +32,37 @@ export function Sidebar() {
   const toggle = (key: keyof typeof openSections) =>
     setOpenSections((s) => ({ ...s, [key]: !s[key] }));
 
+  function openTemplate(t: ProjectTemplate) {
+    applyProjectContent({
+      nodes: t.nodes,
+      edges: t.edges,
+      // A template without variables still replaces the previous project's.
+      variables: t.variables ?? [],
+      characters: t.characters,
+    });
+    setProjectName(t.name);
+  }
+
   function handleTemplateClick(t: ProjectTemplate) {
     if (nodes.length > 0) setPendingTemplate(t);
-    else {
-      loadGraph(t.nodes, t.edges);
-      if (t.variables) setVariables(t.variables);
-      setProjectName(t.name);
-    }
+    else openTemplate(t);
   }
 
   function handleInsert() {
     if (!pendingTemplate) return;
-    insertGraph(pendingTemplate.nodes, pendingTemplate.edges);
-    // Variables are merged (not replaced) on insert so they don't clobber existing ones
+    // Characters are matched by name or added; variables the project lacks
+    // (by name) are added. Neither replaces what's already there.
+    insertGraph(pendingTemplate.nodes, pendingTemplate.edges, pendingTemplate.characters);
+    const { variables, setVariables } = useVariableStore.getState();
+    const existing = new Set(variables.map((v) => v.name));
+    const missing = (pendingTemplate.variables ?? []).filter((v) => !existing.has(v.name));
+    if (missing.length > 0) setVariables([...variables, ...missing]);
     setPendingTemplate(null);
   }
 
   function handleReplace() {
     if (!pendingTemplate) return;
-    loadGraph(pendingTemplate.nodes, pendingTemplate.edges);
-    if (pendingTemplate.variables) setVariables(pendingTemplate.variables);
-    setProjectName(pendingTemplate.name);
+    openTemplate(pendingTemplate);
     setPendingTemplate(null);
   }
 

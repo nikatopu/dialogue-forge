@@ -70,7 +70,13 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      /** Bytes of portrait storage used by the calling user (v1.5.0). */
+      portrait_storage_used: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+    };
     Enums: Record<string, never>;
   };
 }

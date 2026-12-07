@@ -1,0 +1,39 @@
+.avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: color-mix(in oklch, var(--avatar-color) 16%, var(--card));
+  border: 1px solid color-mix(in oklch, var(--avatar-color) 45%, transparent);
+  color: var(--avatar-color);
+}
+
+.initials {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  user-select: none;
+}
+
+.icon {
+  width: 55%;
+  height: 55%;
+}
+
+/* Sits above the initials; hidden on load error so they show through. */
+.img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.xs { width: 1.25rem; height: 1.25rem; font-size: 0.5rem; }
+.sm { width: 1.75rem; height: 1.75rem; font-size: 0.625rem; }
+.md { width: 2.25rem; height: 2.25rem; font-size: 0.75rem; }
+.lg { width: 2.75rem; height: 2.75rem; font-size: 0.875rem; }
+.xl { width: 4rem; height: 4rem; font-size: 1.125rem; }

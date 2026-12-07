@@ -16,6 +16,7 @@ import { PreviewModal } from "@/components/organisms/PreviewModal";
 import { SettingsPanel } from "@/components/organisms/SettingsPanel";
 import { WhatsNewModal } from "@/components/organisms/WhatsNewModal";
 import { VariablesPanel } from "@/components/organisms/VariablesPanel";
+import { CharacterLibraryPanel } from "@/components/organisms/CharacterLibraryPanel";
 import { useGraphStore } from "@/store/useGraphStore";
 import { useValidationStore } from "@/store/useValidationStore";
 import { useEditorStore } from "@/store/useEditorStore";
@@ -43,6 +44,8 @@ export function EditorLayout() {
     setInspectorOpen,
     variablesPanelOpen,
     setVariablesPanelOpen,
+    charactersPanelOpen,
+    setCharactersPanelOpen,
   } = useEditorStore();
   const variables = useVariableStore((s) => s.variables);
   const isMobile = useIsMobile();
@@ -57,11 +60,10 @@ export function EditorLayout() {
   useActivationTracking();
 
   useEffect(() => {
-    const { nodes, edges } = useGraphStore.getState();
-    setIssues(validateGraph(nodes, edges, variables));
-    return useGraphStore.subscribe((state) => {
-      setIssues(validateGraph(state.nodes, state.edges, variables));
-    });
+    const run = ({ nodes, edges, characters, settings }: ReturnType<typeof useGraphStore.getState>) =>
+      setIssues(validateGraph(nodes, edges, variables, { characters, settings }));
+    run(useGraphStore.getState());
+    return useGraphStore.subscribe(run);
   }, [setIssues, variables]);
 
   useEffect(() => {
@@ -124,6 +126,12 @@ export function EditorLayout() {
             />
             <PanelRail
               side="right"
+              open={charactersPanelOpen}
+              onToggle={() => setCharactersPanelOpen(!charactersPanelOpen)}
+              label="Characters"
+            />
+            <PanelRail
+              side="right"
               open={variablesPanelOpen}
               onToggle={() => setVariablesPanelOpen(!variablesPanelOpen)}
               label="Variables"
@@ -134,16 +142,18 @@ export function EditorLayout() {
         {isMobile ? (
           <>
             <InspectorPanel />
+            <CharacterLibraryPanel />
             <VariablesPanel />
           </>
         ) : (
           <motion.div
             className={style.rightDock}
             initial={false}
-            animate={{ width: inspectorOpen || variablesPanelOpen ? 300 : 0 }}
+            animate={{ width: inspectorOpen || charactersPanelOpen || variablesPanelOpen ? 300 : 0 }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
           >
             <InspectorPanel />
+            <CharacterLibraryPanel />
             <VariablesPanel />
           </motion.div>
         )}

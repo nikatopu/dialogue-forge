@@ -3,6 +3,7 @@ import type {
   ConditionGroup,
 } from "@/types";
 import type { VersionedGraph, MigrationReport } from "@/types/migrations";
+import { normalizeCharacters } from "@/lib/characters/library";
 
 const VALID_EXECUTION_MODES = new Set<string>([
   "immediate", "beforeNext", "afterNext",
@@ -100,11 +101,35 @@ export function repairGraph(
     });
   }
 
+  const rawCharacters = Array.isArray(graph.characters) ? graph.characters : [];
+  const characters = normalizeCharacters(rawCharacters);
+  if (characters.length !== rawCharacters.length) {
+    localRepairs.push(
+      `Removed ${rawCharacters.length - characters.length} invalid or duplicate character(s)`,
+    );
+  }
+
   report.repairs.push(...localRepairs);
   report.removedNodes += removedNodes;
   report.removedEdges += removedEdges;
 
-  return { ...graph, nodes: repairedNodes, edges: repairedEdges };
+  return {
+    ...graph,
+    nodes: repairedNodes,
+    edges: repairedEdges,
+    characters,
+    settings: repairSettings(graph.settings),
+  };
+}
+
+function repairSettings(raw: unknown): NonNullable<VersionedGraph["settings"]> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const s = raw as Record<string, unknown>;
+  return typeof s.requireVoLineIds === "boolean" ? { requireVoLineIds: s.requireVoLineIds } : {};
+}
+
+function optionalString(v: unknown): string | undefined {
+  return typeof v === "string" && v !== "" ? v : undefined;
 }
 
 function isValidPosition(p: unknown): p is { x: number; y: number } {
@@ -117,12 +142,16 @@ function repairNodeData(node: SerialNode, repairs: string[]): SerialNode["data"]
   const d = (node.data ?? {}) as Record<string, unknown>;
 
   if (node.type === "character") {
-    if (!d.name) repairs.push(`Repaired character node ${node.id}: missing name`);
+    // An empty name is a normal state (a fresh, unassigned line), not damage.
+    if (typeof d.name !== "string") repairs.push(`Repaired character node ${node.id}: missing name`);
     return {
+      characterId: optionalString(d.characterId),
       name: typeof d.name === "string" ? d.name : "",
       dialogue: typeof d.dialogue === "string" ? d.dialogue : "",
       emotion: typeof d.emotion === "string" ? d.emotion : undefined,
       portrait: typeof d.portrait === "string" ? d.portrait : undefined,
+      voLineId: optionalString(d.voLineId),
+      audioFile: optionalString(d.audioFile),
       attributeSchema: Array.isArray(d.attributeSchema) ? d.attributeSchema : [],
       attributes:
         d.attributes && typeof d.attributes === "object"

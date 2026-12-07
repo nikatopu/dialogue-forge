@@ -12,12 +12,13 @@ import { Separator } from "@/components/atoms/Separator";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useGraphStore } from "@/store/useGraphStore";
 import { useProjectStore } from "@/store/useProjectStore";
-import { projectService, FREE_PLAN_CLOUD_LIMIT } from "@/lib/services/projectService";
-import { serializeGraph, downloadJson } from "@/lib/exportGraph";
+import { FREE_PLAN_CLOUD_LIMIT } from "@/lib/services/projectService";
+import { saveContentToCloud } from "@/lib/services/cloudDraft";
+import { downloadProjectFile } from "@/lib/exportGraph";
+import { readProjectContent } from "@/store/projectContent";
 import { SignInModal } from "@/components/organisms/SignInModal";
 import { ConfirmModal } from "@/components/organisms/ConfirmModal";
 import cn from "classnames";
-import type { Json } from "@/lib/supabase/types";
 import style from "./SettingsModal.module.scss";
 
 const SHORTCUTS = [
@@ -46,19 +47,17 @@ export function SettingsModal() {
   }, [settingsOpen, confirmClear, setSettingsOpen]);
 
   function handleExportLocal() {
-    const { nodes: n, edges: e } = useGraphStore.getState();
     const { projectName } = useEditorStore.getState();
-    downloadJson(serializeGraph(n, e, projectName));
+    void downloadProjectFile(readProjectContent(), projectName);
   }
 
   async function handleSaveDraftToCloud() {
     if (!user || !canCreateCloudProject()) return;
     setSavingDraft(true);
     try {
-      const { nodes: n, edges: e } = useGraphStore.getState();
       const { projectName } = useEditorStore.getState();
-      const serialized = serializeGraph(n, e, projectName);
-      const project = await projectService.create({ name: projectName, graph: { nodes: serialized.nodes, edges: serialized.edges } as unknown as Json, mode: "cloud" });
+      const { project, changed } = await saveContentToCloud(readProjectContent(), projectName);
+      useGraphStore.getState().replacePortraitRefs(changed);
       useEditorStore.getState().setCurrentProjectId(project.id);
       await loadProjects();
     } finally { setSavingDraft(false); }

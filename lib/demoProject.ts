@@ -1,4 +1,7 @@
-import type { SerialNode, SerialEdge, ProjectVariable, VariableType } from "@/types";
+import type {
+  SerialNode, SerialEdge, ProjectVariable, VariableType, ProjectCharacter, ProjectContent,
+} from "@/types";
+import { createCharacter, linkCharactersByName } from "@/lib/characters/library";
 
 export const DEMO_PROJECT_NAME = "Visual Novel Example";
 
@@ -33,7 +36,7 @@ export const DEMO_VARIABLES: ProjectVariable[] = [
   },
 ];
 
-export const DEMO_NODES: SerialNode[] = [
+const RAW_DEMO_NODES: SerialNode[] = [
   /* ── Main Story entry ── */
   {
     id: "start-main",
@@ -304,3 +307,45 @@ export const DEMO_EDGES: SerialEdge[] = [
   { id: "e-anim-end", source: "act-attack-anim", target: "act-combat-end", type: "dialogue", data: { optionText: "", conditions: {}, metadata: {} } },
   { id: "e-surrender-end", source: "char-surrender", target: "act-retreat-end", type: "dialogue", data: { optionText: "", conditions: {}, metadata: {} } },
 ];
+
+/** The demo's cast. Character nodes link to these by name below. */
+const DEMO_CAST: ProjectCharacter[] = [
+  createCharacter({
+    id: "char-demo-hero",
+    name: "Hero",
+    color: "#6366f1",
+    description: "The player character: a wanderer searching the ruins for the Shard of Dawn.",
+    tags: ["player"],
+    voiceNotes: "Young and restless. Bold with strangers, unsure underneath.",
+  }),
+  createCharacter({
+    id: "char-demo-elder-voss",
+    name: "Elder Voss",
+    color: "#f59e0b",
+    description: "Keeper of the ruins. Knows more about the Shard than he lets on.",
+    tags: ["npc", "quest"],
+    voiceNotes: "Old, slow and warm, with a hint of warning.",
+  }),
+  createCharacter({
+    id: "char-demo-guard",
+    name: "Guard",
+    color: "#f43f5e",
+    description: "Blocks the way into the restricted wing.",
+    tags: ["enemy"],
+    voiceNotes: "Clipped and loud. Barks orders.",
+  }),
+];
+
+const DEMO_LINKED = linkCharactersByName(RAW_DEMO_NODES, DEMO_CAST);
+
+export const DEMO_NODES: SerialNode[] = DEMO_LINKED.nodes;
+export const DEMO_CHARACTERS: ProjectCharacter[] = DEMO_LINKED.characters;
+
+/** Everything needed to open the demo in the editor. */
+export const DEMO_PROJECT_CONTENT: ProjectContent = {
+  nodes: DEMO_NODES,
+  edges: DEMO_EDGES,
+  variables: DEMO_VARIABLES,
+  characters: DEMO_CHARACTERS,
+  settings: {},
+};

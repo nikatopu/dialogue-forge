@@ -5,6 +5,8 @@ import type {
   ActionNodeData,
   StartNodeData,
   ProjectVariable,
+  ProjectCharacter,
+  ProjectSettings,
   ConditionGroup,
   Condition,
   VariableType,
@@ -21,12 +23,21 @@ export interface ValidationIssue {
   message: string;
   nodeId?: string;
   edgeId?: string;
+  /** For character-library issues: the character to open in the library. */
+  characterId?: string;
+}
+
+/** The project's character library, for the character rules. */
+export interface CharacterContext {
+  characters: ProjectCharacter[];
+  settings: ProjectSettings;
 }
 
 export function validateGraph(
   nodes: ForgeNode[],
   edges: DialogueEdge[],
   variables: ProjectVariable[] = [],
+  library?: CharacterContext,
 ): ValidationIssue[] {
   if (nodes.length === 0) return [];
 
@@ -256,6 +267,11 @@ export function validateGraph(
     }
   }
 
+  /* ── Character library and voice-over ── */
+  if (library) {
+    for (const issue of validateCharacters(nodes, library)) push(issue);
+  }
+
   /* ── Cycle detection (DFS) ── */
   if (hasCycle(nodes, edges)) {
     push({
@@ -340,6 +356,97 @@ function validateConditionGroup(
         });
       }
     }
+  }
+
+  return issues;
+}
+
+/**
+ * Character rules (v1.5): every line's speaker is in the library, library
+ * names are unique, and voice-over line IDs are unique (and, when the project
+ * asks for it, present on every line).
+ */
+function validateCharacters(
+  nodes: ForgeNode[],
+  { characters, settings }: CharacterContext,
+): Omit<ValidationIssue, "id">[] {
+  const issues: Omit<ValidationIssue, "id">[] = [];
+  const byId = new Map(characters.map((c) => [c.id, c]));
+  const lines = nodes.filter((n) => n.type === "character");
+  const voIds = new Map<string, { label: string; nodeIds: string[] }>();
+
+  for (const node of lines) {
+    const d = node.data as CharacterNodeData;
+    const name = d.name?.trim();
+
+    if (d.characterId && !byId.has(d.characterId)) {
+      issues.push({
+        level: "error",
+        code: "character_missing",
+        message: name
+          ? `"${name}" was deleted from the character library but still has lines`
+          : "A line's character was deleted from the library",
+        nodeId: node.id,
+      });
+    } else if (!d.characterId && name) {
+      issues.push({
+        level: "warning",
+        code: "character_unlinked",
+        message: `"${name}" isn't in the character library`,
+        nodeId: node.id,
+      });
+    } else if (!d.characterId) {
+      issues.push({
+        level: "warning",
+        code: "character_unassigned",
+        message: "A line has no character",
+        nodeId: node.id,
+      });
+    }
+
+    const vo = d.voLineId?.trim();
+    if (vo) {
+      const key = vo.toUpperCase();
+      const entry = voIds.get(key) ?? { label: vo, nodeIds: [] };
+      entry.nodeIds.push(node.id);
+      voIds.set(key, entry);
+    } else if (settings.requireVoLineIds) {
+      issues.push({
+        level: "warning",
+        code: "vo_line_missing",
+        message: `Line by "${name || "Unnamed"}" has no VO line ID`,
+        nodeId: node.id,
+      });
+    }
+  }
+
+  for (const { label, nodeIds } of voIds.values()) {
+    if (nodeIds.length < 2) continue;
+    for (const nodeId of nodeIds) {
+      issues.push({
+        level: "warning",
+        code: "vo_line_duplicate",
+        message: `VO line ID "${label}" is used by ${nodeIds.length} lines`,
+        nodeId,
+      });
+    }
+  }
+
+  // One issue per extra character sharing a name, pointing at its first line.
+  const seen = new Map<string, ProjectCharacter>();
+  for (const c of characters) {
+    const key = c.name.trim().toLowerCase();
+    if (!key) continue;
+    const first = seen.get(key);
+    if (!first) { seen.set(key, c); continue; }
+    const line = lines.find((n) => (n.data as CharacterNodeData).characterId === c.id);
+    issues.push({
+      level: "warning",
+      code: "character_duplicate_name",
+      message: `Two characters are named "${c.name.trim()}"`,
+      characterId: c.id,
+      nodeId: line?.id,
+    });
   }
 
   return issues;

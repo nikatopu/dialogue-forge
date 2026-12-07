@@ -1,0 +1,105 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  border-radius: var(--radius-md);
+  transition: box-shadow 0.15s;
+}
+
+.dragging {
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary) 55%, transparent);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.preview {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.busy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: color-mix(in oklch, var(--card) 70%, transparent);
+  color: var(--foreground);
+}
+
+.spin { animation: spin 0.9s linear infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.625rem;
+  padding: 0 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--foreground);
+  background-color: color-mix(in oklch, var(--background) 40%, transparent);
+  border: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+
+  &:hover:not(:disabled) { border-color: var(--border); background-color: var(--muted); }
+  &:disabled { opacity: 0.5; cursor: default; }
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 50%, transparent);
+  }
+}
+
+.remove {
+  color: var(--muted-foreground);
+
+  &:hover:not(:disabled) { color: var(--destructive); }
+}
+
+.status {
+  font-size: 0.625rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+}
+
+.error { color: var(--destructive); }
+
+.linkInput {
+  height: 1.75rem;
+  width: 100%;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  background-color: color-mix(in oklch, var(--background) 40%, transparent);
+  border: 1px solid var(--ring);
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 50%, transparent);
+
+  &::placeholder { color: var(--muted-foreground); }
+}
+
+.file { display: none; }

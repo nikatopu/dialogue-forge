@@ -70,7 +70,7 @@ Conversations are graphs. Dialogue Forge treats them that way.
 | Node          | Purpose                                                    |
 | ------------- | ---------------------------------------------------------- |
 | **Start**     | Entry points — one per story branch, quest, NPC, or scene  |
-| **Character** | Speaker line with name, emotion, portrait, and metadata    |
+| **Character** | A line spoken by a character from the library, with emotion and voice metadata |
 | **Action**    | Branch choices, Jump links, Trigger events, or End markers |
 
 Every connection is a potential story path. Every branch is a traversable flow.
@@ -84,6 +84,20 @@ Drag & drop canvas      Auto layout (Ctrl+L)      Live validation
 Search nodes (Ctrl+F)   Copy / paste subgraphs    Undo / redo history
 Multi-select editing    Import / Export JSON       Context menus
 ```
+
+<br />
+
+### Character Library
+
+Build your cast once, use it everywhere. Each project keeps a library of characters: name, colour, description, tags, a default portrait plus one per emotion, voice actor and voice notes.
+
+- Pick a line's speaker from the library, or create one inline
+- Rename a character once and every line it speaks follows
+- Portraits resolve per line: the line's own override, else the emotion portrait, else the default
+- Voice-over line IDs and audio file references per line, with an optional "every line needs an ID" rule
+- Validation flags deleted, unlinked or duplicate characters and repeated VO line IDs
+
+Older projects convert automatically: every speaker name becomes a library entry.
 
 <br />
 
@@ -136,6 +150,7 @@ Anything that changes project state belongs on a **Set Variable** node instead �
 Test every branch without leaving Dialogue Forge.
 
 - Select any entry point and walk through the entire flow
+- See each speaker's portrait, colour and VO line ID
 - Traverse all branch choices interactively
 - Inspect trigger event names, parameters, and execution timing
 - Follow Jump links across the graph
@@ -396,7 +411,8 @@ dialogue-forge/
 Dialogue Forge autosaves to the browser on every change.
 
 ```
-dialogue-forge-graph          →  All nodes and edges
+dialogue-forge-graph          →  All nodes, edges and the character library
+dialogue-forge-variables      →  The project's variables
 dialogue-forge-ui             →  Theme, sidebar state, project name
 dialogue-forge-launch-mode    →  Whether / opens the landing page or the editor
 dialogue-forge-aid            →  Random anonymous analytics ID
@@ -404,6 +420,8 @@ dialogue-forge-attribution    →  First-touch UTM parameters
 dialogue-forge-visits         →  Visit timestamps behind return_visit
 dialogue-forge-analytics-*    →  Which funnel milestones have fired
 ```
+
+Portraits uploaded to a local project are kept in the browser's IndexedDB (`dialogue-forge-assets`), since localStorage can't hold images; saving a `.forge.json` embeds them. Cloud projects store portraits in Supabase Storage.
 
 Closing and reopening the browser restores your last session exactly. Use `Ctrl + S` to export a portable `.forge.json` backup.
 

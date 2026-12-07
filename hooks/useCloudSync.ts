@@ -2,9 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import { projectService } from "@/lib/services/projectService";
+import { ensureProjectPortraits } from "@/lib/services/portraitService";
 import { analyticsService } from "@/lib/analytics/analyticsService";
 import { useGraphStore } from "@/store/useGraphStore";
+import { useVariableStore } from "@/store/useVariableStore";
 import { useEditorStore } from "@/store/useEditorStore";
+import { readProjectContent } from "@/store/projectContent";
 import { useProjectStore } from "@/store/useProjectStore";
 import { toast } from "@/lib/toast";
 
@@ -42,7 +45,6 @@ export function useCloudSync() {
         if (pendingSave) return; // prevent duplicate in-flight writes
         pendingSave = true;
 
-        const { nodes, edges } = useGraphStore.getState();
         const { projectName } = useEditorStore.getState();
 
         try {
@@ -52,11 +54,12 @@ export function useCloudSync() {
             return;
           }
 
-          await projectService.saveGraph(
-            projectId,
-            { nodes, edges } as unknown as import("@/types").CloudProject["graph"],
-            projectName,
-          );
+          // Portraits that only exist in this browser (or inline, from an
+          // import) are uploaded first, so the saved project works anywhere.
+          const { content, changed } = await ensureProjectPortraits(readProjectContent(), projectId);
+          if (changed.size > 0) useGraphStore.getState().replacePortraitRefs(changed);
+
+          await projectService.saveGraph(projectId, content, projectName);
 
           setAutosaveStatus("saved");
           analyticsService.track("project_cloud_saved");
@@ -78,9 +81,20 @@ export function useCloudSync() {
       }, DEBOUNCE_MS);
     }
 
-    // Only graph content is saved; clipboard and undo-history changes aren't.
+    // Only project content is saved; clipboard and undo-history changes aren't.
     const unsubGraph = useGraphStore.subscribe((state, prev) => {
-      if (state.nodes !== prev.nodes || state.edges !== prev.edges) scheduleSync();
+      if (
+        state.nodes !== prev.nodes ||
+        state.edges !== prev.edges ||
+        state.characters !== prev.characters ||
+        state.settings !== prev.settings
+      ) {
+        scheduleSync();
+      }
+    });
+    // Variables belong to the project too (before v1.5 they were never saved).
+    const unsubVariables = useVariableStore.subscribe((state, prev) => {
+      if (state.variables !== prev.variables) scheduleSync();
     });
 
     let prevName = useEditorStore.getState().projectName;
@@ -93,6 +107,7 @@ export function useCloudSync() {
 
     return () => {
       unsubGraph();
+      unsubVariables();
       unsubEditor();
       if (timerRef.current) clearTimeout(timerRef.current);
     };

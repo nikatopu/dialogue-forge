@@ -29,6 +29,14 @@ function normalizeRaw(raw: unknown): VersionedGraph {
     variables: Array.isArray(g.variables)
       ? (g.variables as VersionedGraph["variables"])
       : [],
+    // Validated by repairGraph; passed through untouched here.
+    characters: Array.isArray(g.characters)
+      ? (g.characters as VersionedGraph["characters"])
+      : [],
+    settings:
+      g.settings && typeof g.settings === "object" && !Array.isArray(g.settings)
+        ? (g.settings as VersionedGraph["settings"])
+        : {},
     metadata:
       g.metadata && typeof g.metadata === "object"
         ? (g.metadata as Record<string, unknown>)

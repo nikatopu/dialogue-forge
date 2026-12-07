@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const LAST_UPDATED = "December 6, 2026";
+const LAST_UPDATED = "December 7, 2026";
 
 export default function PrivacyPage() {
   return (
@@ -63,8 +63,9 @@ export default function PrivacyPage() {
         <Section title="Information we collect">
           <Subsection title="When you use the editor (no account)">
             <p>
-              Nothing. Your dialogue projects are stored only in your
-              browser&#39;s local storage and never transmitted to our servers.
+              Nothing. Your dialogue projects, including any character
+              portraits you add, are stored only in your browser and never
+              transmitted to our servers.
             </p>
           </Subsection>
 
@@ -201,7 +202,18 @@ export default function PrivacyPage() {
             <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
               localStorage
             </code>
-            . Clearing your browser data will delete them permanently.
+            . Portraits you add to a local project are kept in your
+            browser&#39;s IndexedDB instead, because localStorage can&#39;t hold
+            images. Clearing your browser data will delete them permanently.
+          </p>
+          <p>
+            Portraits you upload to a cloud project are stored in Supabase
+            Storage, in a folder for your account. To make them work in
+            exported files and game engines, anyone who has a portrait&#39;s
+            link can view that image; the links are random and not listed
+            anywhere. Only you can upload or delete them. They are deleted when
+            you delete the project, and ones you replaced or removed are
+            cleaned up the next time you open it. Don&#39;t upload images you need to keep private.
           </p>
         </Section>
 
@@ -299,7 +311,7 @@ export default function PrivacyPage() {
         </Section>
 
         <Section title="Cookies & local storage">
-          <p>We use browser storage in two ways:</p>
+          <p>We use browser storage in these ways:</p>
           <ul>
             <li>
               <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
@@ -307,6 +319,12 @@ export default function PrivacyPage() {
               </code>{" "}
               — to save your local project and editor preferences (theme, panel
               state).
+            </li>
+            <li>
+              <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
+                IndexedDB
+              </code>{" "}
+              — to keep portrait images for your local projects.
             </li>
             <li>
               Supabase session cookies — to keep you signed in across page

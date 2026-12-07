@@ -1,14 +1,18 @@
-import type { SerialNode, SerialEdge, ProjectVariable } from "@/types";
+import type {
+  SerialNode, SerialEdge, ProjectVariable, ProjectCharacter, ProjectSettings,
+} from "@/types";
 
 export type ProjectVersion = string;
 
-export const CURRENT_VERSION: ProjectVersion = "1.4.2";
+export const CURRENT_VERSION: ProjectVersion = "1.5.0";
 
 export interface VersionedGraph {
   version: ProjectVersion;
   nodes: SerialNode[];
   edges: SerialEdge[];
   variables?: ProjectVariable[];
+  characters?: ProjectCharacter[];
+  settings?: ProjectSettings;
   metadata?: Record<string, unknown>;
 }
 

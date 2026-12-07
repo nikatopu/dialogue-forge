@@ -1,5 +1,6 @@
 import type { Migration, VersionedGraph } from "@/types/migrations";
 import type { SerialNode } from "@/types";
+import { linkCharactersByName, normalizeCharacters } from "@/lib/characters/library";
 
 /**
  * Migration chain. Each entry transforms a graph from one version to the next.
@@ -39,7 +40,7 @@ export const migrations: Migration[] = [
   {
     // Migrate old trigger action nodes: add event + executionMode.
     // (This step also used to seed a `category`; that field was retired in
-    // v1.5.0, so it is no longer written here.)
+    // v1.4.2, so it is no longer written here.)
     from: "1.1.0",
     to: "1.2.0",
     up(graph): VersionedGraph {
@@ -210,6 +211,28 @@ export const migrations: Migration[] = [
             },
           } as SerialNode;
         }),
+      };
+    },
+  },
+  {
+    // v1.5.0: the character library. Every distinct speaker name becomes a
+    // project-level character, and character lines link to it by
+    // `characterId` (keeping `name` for older importers). Per-line portrait
+    // URLs move onto the character as a default portrait plus one per emotion;
+    // a line keeps its own portrait only where that would otherwise change.
+    from: "1.4.2",
+    to: "1.5.0",
+    up(graph): VersionedGraph {
+      const { nodes, characters } = linkCharactersByName(
+        graph.nodes,
+        normalizeCharacters(graph.characters),
+      );
+      return {
+        ...graph,
+        version: "1.5.0",
+        nodes,
+        characters,
+        settings: graph.settings ?? {},
       };
     },
   },

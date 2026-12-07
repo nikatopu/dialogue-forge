@@ -11,7 +11,7 @@ import type { ForgeNodeType, ForgeNode } from "@/types";
 const NEW_NODE_SIZE = { width: 220, height: 120 };
 
 export function useCanvasInteractions() {
-  const { screenToFlowPosition, fitView } = useReactFlow();
+  const { screenToFlowPosition, fitView, setCenter, getZoom } = useReactFlow();
   const isMobile = useIsMobile();
   const {
     setSelectedNodeId, setContextMenu, setSearchOpen, setPickingJumpFor, setMobileInspectorOpen,
@@ -74,6 +74,19 @@ export function useCanvasInteractions() {
     }
     placeNode(pendingNodeAdd, position);
   }, [pendingNodeAdd, screenToFlowPosition, placeNode]);
+
+  /* A request from outside the canvas (the validation bar) to show a node. */
+  const focusNodeId = useEditorStore((s) => s.focusNodeId);
+  useEffect(() => {
+    if (!focusNodeId) return;
+    useEditorStore.getState().setFocusNodeId(null);
+    const node = useGraphStore.getState().nodes.find((n) => n.id === focusNodeId);
+    if (!node) return;
+    setSelectedNodeId(node.id);
+    const w = node.measured?.width ?? NEW_NODE_SIZE.width;
+    const h = node.measured?.height ?? NEW_NODE_SIZE.height;
+    setCenter(node.position.x + w / 2, node.position.y + h / 2, { zoom: Math.max(getZoom(), 1), duration: 400 });
+  }, [focusNodeId, setCenter, getZoom, setSelectedNodeId]);
 
   const onNodeClick = useCallback<NodeMouseHandler>((_, node) => {
     const { pickingJumpFor: picking } = useEditorStore.getState();

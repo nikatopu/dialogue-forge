@@ -3,14 +3,13 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Cloud, HardDrive, Upload, Loader2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
-import { projectService } from "@/lib/services/projectService";
+import { saveContentToCloud } from "@/lib/services/cloudDraft";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useGraphStore } from "@/store/useGraphStore";
 import { useProjectStore } from "@/store/useProjectStore";
-import { serializeGraph } from "@/lib/exportGraph";
+import { clearProjectContent, readProjectContent } from "@/store/projectContent";
 import { toast } from "@/lib/toast";
 import cn from "classnames";
-import type { Json } from "@/lib/supabase/types";
 import style from "./CloudMigrationModal.module.scss";
 
 interface CloudMigrationModalProps {
@@ -22,10 +21,9 @@ interface CloudMigrationModalProps {
 export function CloudMigrationModal({ open, onClose, onSuccess }: CloudMigrationModalProps) {
   const [keepLocal, setKeepLocal] = useState(true);
   const [phase, setPhase] = useState<"idle" | "saving" | "done">("idle");
-  const { nodes, edges, clearGraph } = useGraphStore();
+  const nodeCount = useGraphStore((s) => s.nodes.length);
   const { projectName, setCurrentProjectId } = useEditorStore();
   const { canCreateCloudProject, cloudProjectCount, loadProjects } = useProjectStore();
-  const nodeCount = nodes.length;
   const atLimit = !canCreateCloudProject();
 
   async function handleImport() {
@@ -33,11 +31,11 @@ export function CloudMigrationModal({ open, onClose, onSuccess }: CloudMigration
     setPhase("saving");
     try {
       const { theme } = useEditorStore.getState();
-      const serialized = serializeGraph(nodes as Parameters<typeof serializeGraph>[0], edges as Parameters<typeof serializeGraph>[1], projectName);
-      const project = await projectService.create({ name: projectName, graph: { nodes: serialized.nodes, edges: serialized.edges } as unknown as Json, mode: "cloud", theme });
+      // The local draft keeps its browser-stored portraits; the cloud copy gets uploads.
+      const { project } = await saveContentToCloud(readProjectContent(), projectName, theme);
       setCurrentProjectId(project.id);
       await loadProjects();
-      if (!keepLocal) clearGraph();
+      if (!keepLocal) clearProjectContent();
       setPhase("done");
       toast.success(`"${project.name}" saved to cloud`);
       setTimeout(() => { setPhase("idle"); onSuccess?.(project.id); onClose(); }, 900);

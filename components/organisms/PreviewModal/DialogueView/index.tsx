@@ -1,8 +1,12 @@
 "use client";
 
-import { User, Zap, Flag, ChevronRight, RotateCcw, AlertTriangle, SlidersHorizontal } from "lucide-react";
+import { Zap, Flag, ChevronRight, RotateCcw, AlertTriangle, SlidersHorizontal, Mic } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { Badge } from "@/components/atoms/Badge";
+import { CharacterAvatar } from "@/components/atoms/CharacterAvatar";
+import { useGraphStore } from "@/store/useGraphStore";
+import { usePortraitSrc } from "@/hooks/usePortraitSrc";
+import { resolvePortrait } from "@/lib/characters/library";
 import { interpolateText } from "@/lib/interpolation";
 import type { VarState } from "@/lib/simulateVariables";
 import type {
@@ -57,17 +61,21 @@ function CharacterStep({ data, varState, variables, choiceProps }: {
 }) {
   const runtimeState: RuntimeState = Object.fromEntries(variables.map((v) => [v.name, varState[v.id] ?? v.defaultValue]));
   const displayDialogue = data.dialogue ? interpolateText(data.dialogue, runtimeState) : "";
+  const character = useGraphStore((s) => (data.characterId ? s.characters.find((c) => c.id === data.characterId) : undefined));
+  const portrait = usePortraitSrc(resolvePortrait(character, data));
+  const name = character?.name ?? data.name;
   return (
     <div className={style.stack}>
       <div className={style.characterHeader}>
-        <div className={style.characterAvatar}>
-          {data.portrait
-            ? <img src={data.portrait} alt={data.name} className={style.characterAvatarImg} />
-            : <User size={18} className={style.charUserIcon} />}
-        </div>
+        <CharacterAvatar name={name} color={character?.color} src={portrait} size="lg" />
         <div>
-          <p className={style.characterName}>{data.name || <span className={style.charUnnamed}>Unnamed</span>}</p>
-          {data.emotion && <span className={style.characterEmotion}>{data.emotion}</span>}
+          <p className={style.characterName} style={character ? { color: character.color } : undefined}>
+            {name || <span className={style.charUnnamed}>Unnamed</span>}
+          </p>
+          <div className={style.characterMeta}>
+            {data.emotion && <span className={style.characterEmotion}>{data.emotion}</span>}
+            {data.voLineId && <span className={style.voLine}><Mic size={9} />{data.voLineId}</span>}
+          </div>
         </div>
       </div>
       <div className={style.dialogueBubble}>

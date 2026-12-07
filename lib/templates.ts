@@ -1,4 +1,7 @@
-import type { SerialNode, SerialEdge, ProjectVariable, VariableType } from "@/types";
+import type {
+  SerialNode, SerialEdge, ProjectVariable, VariableType, ProjectCharacter,
+} from "@/types";
+import { createCharacter, linkCharactersByName } from "@/lib/characters/library";
 
 export interface ProjectTemplate {
   id: string;
@@ -8,9 +11,56 @@ export interface ProjectTemplate {
   nodes: SerialNode[];
   edges: SerialEdge[];
   variables?: ProjectVariable[];
+  /** The template's cast. Every character node links to one of these. */
+  characters: ProjectCharacter[];
 }
 
-export const PROJECT_TEMPLATES: ProjectTemplate[] = [
+type CastEntry = Pick<ProjectCharacter, "name" | "description"> & Partial<ProjectCharacter>;
+
+/** Each template's character library, keyed by template id. */
+const TEMPLATE_CASTS: Record<string, CastEntry[]> = {
+  "npc-conversation": [
+    { name: "Innkeeper", description: "Runs the roadside inn. Warm, chatty and always busy.", tags: ["npc", "town"] },
+  ],
+  "quest-giver": [
+    { name: "Elder Maren", description: "Village elder. Asks the player to deal with the wolves.", tags: ["npc", "quest"] },
+  ],
+  merchant: [
+    { name: "Torvin the Trader", description: "Travelling merchant. Haggles hard and never gives credit.", tags: ["npc", "shop"] },
+  ],
+  "combat-encounter": [
+    { name: "Bandit Captain", description: "Leads the ambush. Proud, but knows when a fight is lost.", tags: ["enemy"] },
+  ],
+  "companion-dialogue": [
+    { name: "Lyra", description: "Travelling companion. Loyal, and remembers what the player said.", tags: ["companion"] },
+  ],
+  tutorial: [
+    { name: "Guide", description: "Walks the player through movement, interaction and combat.", tags: ["tutorial"] },
+  ],
+  cutscene: [
+    { name: "Narrator", description: "Off-screen voice that frames the scene.", tags: ["narration"] },
+    { name: "Seline", description: "Waited three years for the player to return.", tags: ["npc"] },
+    { name: "Player", description: "The player character.", tags: ["player"] },
+  ],
+  "multi-entry-rpg": [
+    { name: "Herald", description: "Opens chapter one with news from the provinces.", tags: ["npc"] },
+    { name: "General", description: "Opens chapter two after the battle.", tags: ["npc"] },
+    { name: "Oracle", description: "Guards the final trial in chapter three.", tags: ["npc"] },
+  ],
+};
+
+/** Build a template's cast and link its character nodes to it by name. */
+function withCast(template: Omit<ProjectTemplate, "characters">): ProjectTemplate {
+  const characters: ProjectCharacter[] = [];
+  for (const entry of TEMPLATE_CASTS[template.id] ?? []) {
+    const slug = entry.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    characters.push(createCharacter({ ...entry, id: `char-${template.id}-${slug}` }, characters));
+  }
+  const linked = linkCharactersByName(template.nodes, characters);
+  return { ...template, nodes: linked.nodes, characters: linked.characters };
+}
+
+const RAW_TEMPLATES: Omit<ProjectTemplate, "characters">[] = [
   /* ── NPC Conversation ──────────────────────────────────── */
   {
     id: "npc-conversation",
@@ -1009,3 +1059,5 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
     ] as SerialEdge[],
   },
 ];
+
+export const PROJECT_TEMPLATES: ProjectTemplate[] = RAW_TEMPLATES.map(withCast);

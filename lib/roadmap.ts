@@ -19,6 +19,70 @@ export interface ChangelogRelease {
 /** Every shipped release, newest first. Mirrors the GitHub release notes. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    version: "v1.5.0",
+    previousVersion: "v1.4.5",
+    title: "Character Library",
+    date: "Dec 7, 2026",
+    summary:
+      "Build your cast once and use it everywhere. Each project now has a character library with portraits per emotion and voice-over details, every line picks its speaker from it, and new checks keep names and VO line IDs consistent.",
+    sections: [
+      {
+        heading: "Character library",
+        items: [
+          "A Characters panel (Cast on mobile) for each project: name, colour, description, tags and voice notes for every character",
+          "Search by name, tag or description. Deleting asks first and tells you how many lines it affects, and every change can be undone",
+        ],
+      },
+      {
+        heading: "Pick who speaks",
+        items: [
+          "Character nodes pick their speaker from the library, or create a new character without leaving the inspector",
+          "Rename a character once and every line it speaks follows",
+        ],
+      },
+      {
+        heading: "Portraits",
+        items: [
+          "A default portrait per character, plus one per emotion. A single line can still use its own",
+          "Upload an image (resized to 512 px) or paste a link. Cloud projects store uploads with the project; local projects keep them in your browser and embed them when you save the file",
+          "Portraits show on the canvas and in Preview",
+        ],
+      },
+      {
+        heading: "Voice-over",
+        items: [
+          "Voice actor and notes per character; a VO line ID and audio file per line, with a Suggest button for the next free ID",
+          "Optional rule: require a VO line ID on every line",
+        ],
+      },
+      {
+        heading: "New checks",
+        items: [
+          "The validation bar flags lines whose character was deleted, names missing from the library, lines with no character, duplicate names and repeated VO line IDs",
+          "Clicking an issue now jumps to the line on the canvas",
+        ],
+      },
+      {
+        heading: "Templates, export & older projects",
+        items: [
+          "Every template and the demo project come with a ready-made cast",
+          "Exports gain a characters array, and lines keep their name, so existing importers still work. The How to Use guide documents the new fields",
+          "Projects made before v1.5 convert automatically: each speaker name becomes a character, and per-line portraits move onto it",
+        ],
+      },
+      {
+        heading: "Fixes",
+        items: [
+          "Cloud projects now save their variables. Before, a cloud project showed whatever variables your browser last had",
+          "Inserting a template into a project now brings its variables along",
+          "Clearing the workspace from Settings now clears variables too",
+          "Local drafts saved by an older version now upgrade correctly when they open",
+        ],
+      },
+    ],
+  },
+
+  {
     version: "v1.4.5",
     previousVersion: "v1.4.4",
     title: "Sign-in & Tracking Fixes",
@@ -475,7 +539,6 @@ export interface RoadmapItem {
 }
 
 export const ROADMAP: RoadmapItem[] = [
-  { version: "v1.5", title: "Narrative Database", status: "planned" },
   { version: "v1.6", title: "Quest & Narrative Systems", status: "planned" },
   { version: "v1.7", title: "Collaboration Workspace", status: "planned" },
   { version: "v1.8", title: "Runtime Ecosystem", status: "planned" },

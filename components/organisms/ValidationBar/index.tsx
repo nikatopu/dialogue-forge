@@ -19,7 +19,13 @@ const LEVEL_CONFIG: Record<IssueLevel, { icon: React.ElementType; colorClass: st
 export function ValidationBar() {
   const [open, setOpen] = useState(false);
   const { issues } = useValidationStore();
-  const { setSelectedNodeId } = useEditorStore();
+  const { setFocusNodeId, openCharacter } = useEditorStore();
+
+  // Jump to the node; a character issue also opens that character in the library.
+  function show(issue: ValidationIssue) {
+    if (issue.nodeId) setFocusNodeId(issue.nodeId);
+    if (issue.characterId) openCharacter(issue.characterId);
+  }
 
   const errors = issues.filter((i) => i.level === "error");
   const warnings = issues.filter((i) => i.level === "warning");
@@ -47,7 +53,7 @@ export function ValidationBar() {
                     <button
                       key={issue.id}
                       type="button"
-                      onClick={() => issue.nodeId && setSelectedNodeId(issue.nodeId)}
+                      onClick={() => show(issue)}
                       className={style.issueItem}
                     >
                       <Icon size={14} className={cn(style.issueLevelTag, cfg.colorClass)} style={{ flexShrink: 0, marginTop: "0.125rem" }} />

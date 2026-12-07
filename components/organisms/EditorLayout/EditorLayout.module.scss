@@ -22,7 +22,7 @@
   flex-shrink: 0;
 }
 
-/* Inspector on top, Variables beneath; each panel sizes itself via flex-grow. */
+/* Inspector on top, then Characters, then Variables; each panel sizes itself via flex-grow. */
 .rightDock {
   display: flex;
   flex-direction: column;

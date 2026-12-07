@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { CloudProject } from "@/types";
 import type { Json, ProjectInsert, ProjectUpdate } from "@/lib/supabase/types";
 import { migrateProject, CURRENT_VERSION } from "@/lib/migrations";
+import { ensureProjectPortraits } from "@/lib/services/portraitService";
 
 /* ─── Helpers ─────────────────────────────────────────────── */
 
@@ -19,7 +20,7 @@ function toCloudProject(row: {
   created_at: string;
   updated_at: string;
 }): CloudProject {
-  const graph = (row.graph as { nodes?: unknown[]; edges?: unknown[] }) ?? {};
+  const graph = (row.graph as Partial<CloudProject["graph"]>) ?? {};
   const nodes = (graph.nodes ?? []) as CloudProject["graph"]["nodes"];
   return {
     id: row.id,
@@ -28,6 +29,9 @@ function toCloudProject(row: {
     graph: {
       nodes,
       edges: (graph.edges ?? []) as CloudProject["graph"]["edges"],
+      variables: Array.isArray(graph.variables) ? graph.variables : undefined,
+      characters: Array.isArray(graph.characters) ? graph.characters : undefined,
+      settings: graph.settings,
     },
     nodeCount: nodes.length,
     previewImage: row.preview_image,
@@ -91,16 +95,27 @@ function assertGraphSize(graph: unknown): void {
 /**
  * Run the migration pipeline on a raw graph from the database.
  * Returns the migrated graph and whether it was modified (needs re-saving).
+ *
+ * `variables` stays undefined when the stored graph never had any: projects
+ * saved before v1.5 kept their variables only in the browser, and the editor
+ * must not mistake that for "this project has no variables".
  */
 function migrateGraph(
   projectId: string,
   raw: unknown,
-): { nodes: CloudProject["graph"]["nodes"]; edges: CloudProject["graph"]["edges"]; version: string; wasModified: boolean } {
+): { graph: CloudProject["graph"]; wasModified: boolean } {
+  const hadVariables =
+    !!raw && typeof raw === "object" && Array.isArray((raw as Record<string, unknown>).variables);
   const { graph, report } = migrateProject(raw, projectId);
   return {
-    nodes: graph.nodes as CloudProject["graph"]["nodes"],
-    edges: graph.edges as CloudProject["graph"]["edges"],
-    version: graph.version,
+    graph: {
+      version: graph.version,
+      nodes: graph.nodes,
+      edges: graph.edges,
+      variables: hadVariables ? graph.variables : undefined,
+      characters: graph.characters ?? [],
+      settings: graph.settings ?? {},
+    },
     wasModified: report.wasModified,
   };
 }
@@ -141,9 +156,9 @@ export const projectService = {
     if (error) return null;
 
     const project = toCloudProject(data);
-    const { nodes, edges, version, wasModified } = migrateGraph(id, data.graph);
+    const { graph, wasModified } = migrateGraph(id, data.graph);
 
-    project.graph = { version, nodes, edges };
+    project.graph = graph;
 
     // Silently persist the repaired/migrated graph back to the cloud
     if (wasModified) {
@@ -203,7 +218,10 @@ export const projectService = {
     return toCloudProject(data);
   },
 
-  /** Save graph data (used by autosave) — always includes version */
+  /**
+   * Save project content (used by autosave): nodes, edges, variables,
+   * characters and settings. Always stamps the current graph version.
+   */
   async saveGraph(
     id: string,
     graph: CloudProject["graph"],
@@ -236,11 +254,28 @@ export const projectService = {
     const original = await projectService.get(id);
     if (!original) throw new Error("Project not found");
 
-    return projectService.create({
+    const copy = await projectService.create({
       name: `${original.name} (copy)`,
       graph: original.graph as unknown as ProjectInsert["graph"],
       mode: "cloud",
     });
+
+    // Give the copy its own portrait files, so deleting the original can't break it.
+    const g = original.graph;
+    const content = {
+      nodes: g.nodes,
+      edges: g.edges,
+      variables: g.variables,
+      characters: g.characters ?? [],
+      settings: g.settings ?? {},
+    };
+    try {
+      const { content: copied, changed } = await ensureProjectPortraits(content, copy.id);
+      if (changed.size > 0) await projectService.saveGraph(copy.id, copied, copy.name);
+    } catch {
+      // Non-fatal: the copy still points at the original's portraits.
+    }
+    return copy;
   },
 
   /** Count cloud projects for the current user (for plan limits) */

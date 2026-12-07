@@ -21,6 +21,11 @@ import {
   Copy,
   ChevronDown,
   BookOpen,
+  Users,
+  Mic,
+  Image as ImageIcon,
+  ShieldCheck,
+  History,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -32,6 +37,7 @@ import { childVariant } from "@/lib/motionVariants";
 const TOC = [
   { id: "interface", title: "The Interface" },
   { id: "node-types", title: "Node Types" },
+  { id: "characters", title: "Characters" },
   { id: "building", title: "Building a Graph" },
   { id: "selection", title: "Selection & Multi-Select" },
   { id: "shortcuts", title: "Keyboard Shortcuts" },
@@ -284,7 +290,7 @@ export function HowToUseContent() {
                   color="indigo"
                   icon={User}
                   title="Character node"
-                  desc="Represents a speaker delivering a line of dialogue. Fill in the character name, dialogue text, and optional emotion. Add custom attributes (numbers, dropdowns, flags) to track game state — e.g. Courage: 7 or Faction: Rebel."
+                  desc="Represents a speaker delivering a line of dialogue. Pick the speaker from your character library, then write the dialogue text and an optional emotion. Add custom attributes (numbers, dropdowns, flags) to track game state — e.g. Courage: 7 or Faction: Rebel."
                 />
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground pt-1">
                   Action node types
@@ -313,6 +319,81 @@ export function HowToUseContent() {
                   title="End"
                   desc="Terminates the conversation. Connect the final node in every path to an End node so your runtime knows when to close the dialogue window."
                 />
+              </div>
+            </motion.section>
+
+            {/* 2b. Characters */}
+            <motion.section
+              id="characters"
+              aria-labelledby="heading-characters"
+              variants={childVariant}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+            >
+              <SectionHeading
+                id="heading-characters"
+                icon={Users}
+                title="Characters"
+              />
+              <p className="text-sm text-muted-foreground mt-2 mb-4">
+                Build your cast once and use it everywhere. Each project has a{" "}
+                <strong className="text-foreground">character library</strong>:
+                name, colour, description, tags, portraits and voice notes live
+                on the character, and every line points to it.
+              </p>
+              <div className="space-y-3 mt-4">
+                <InfoRow icon={Users} label="The library">
+                  Open it from the{" "}
+                  <strong className="text-foreground">Characters</strong> tab on
+                  the right of the editor, or{" "}
+                  <strong className="text-foreground">Cast</strong> in the mobile
+                  toolbar. Add a character with{" "}
+                  <strong className="text-foreground">New</strong>, click one to
+                  edit it, and search by name, tag or description. Every field
+                  saves on its own and can be undone.
+                </InfoRow>
+                <InfoRow icon={User} label="Choosing who speaks">
+                  Select a Character node and use the{" "}
+                  <strong className="text-foreground">Character</strong> picker
+                  in the inspector. Type to search; if the name is new, choose{" "}
+                  <strong className="text-foreground">Create</strong> to add it to
+                  the library and assign it in one step. Renaming a character
+                  in the library renames every line it speaks.
+                </InfoRow>
+                <InfoRow icon={ImageIcon} label="Portraits">
+                  Give a character a default portrait, plus one per emotion
+                  (for example <em>angry</em> or <em>happy</em>). A line shows,
+                  in order: its own portrait if you set one, else the
+                  character&apos;s portrait for the line&apos;s emotion, else the
+                  default. Upload an image (it&apos;s resized to 512&nbsp;px) or
+                  paste a link. In a cloud project, uploads are stored with the
+                  project; in a local project they stay in this browser and are
+                  embedded in the file when you save it.
+                </InfoRow>
+                <InfoRow icon={Mic} label="Voice-over">
+                  Characters have a voice actor and voice notes. Each line has
+                  a <strong className="text-foreground">VO line ID</strong>{" "}
+                  (<strong className="text-foreground">Suggest</strong> fills the
+                  next free one, e.g.{" "}
+                  <code className="text-[11px] bg-muted/60 px-1 rounded">ELDER_VOSS_004</code>) and an audio
+                  file path. Turn on{" "}
+                  <em>Require a VO line ID on every line</em> at the bottom of
+                  the library to have missing IDs flagged.
+                </InfoRow>
+                <InfoRow icon={ShieldCheck} label="Validation">
+                  The validation bar flags lines whose character was deleted
+                  (pick another or click <em>Re-add</em>), names that
+                  aren&apos;t in the library, lines with no character, two
+                  characters with the same name, and VO line IDs used twice.
+                  Click an issue to jump to the line.
+                </InfoRow>
+                <InfoRow icon={History} label="Older projects">
+                  Projects made before v1.5 are converted the first time you
+                  open them: every speaker name becomes a library character
+                  (names that differ only in capitals merge), and per-line
+                  portraits move onto the character. A backup is kept first.
+                </InfoRow>
               </div>
             </motion.section>
 
@@ -915,11 +996,32 @@ export function HowToUseContent() {
                 top-level shape:
               </p>
               <CodeBlock>{`{
-  "version": 1.4.2,
+  "version": "1.5.0",                  // file format version (a string)
   "name": "My Dialogue",
   "exportedAt": "2025-01-01T00:00:00.000Z",
+  "variables": [ ...variable objects... ],
+  "characters": [ ...character objects... ],   // new in 1.5.0
+  "settings": { "requireVoLineIds": false },   // new in 1.5.0
   "nodes": [ ...node objects... ],
   "edges": [ ...edge objects... ]
+}`}</CodeBlock>
+
+              <p className="text-sm text-muted-foreground mt-6 mb-3">
+                A <strong className="text-foreground">character</strong> in the
+                library:
+              </p>
+              <CodeBlock>{`{
+  "id": "char-guard",
+  "name": "Guard",
+  "color": "#f43f5e",
+  "description": "Gruff, by the book, secretly kind.",
+  "portrait": "https://…/guard.webp",          // default portrait ("" if none)
+  "emotionPortraits": {                         // keys are lower-case emotions
+    "angry": "https://…/guard-angry.webp"
+  },
+  "tags": ["city", "act 1"],
+  "voiceActor": "Sam Rivera",
+  "voiceNotes": "Low, clipped, regional accent."
 }`}</CodeBlock>
 
               <p className="text-sm text-muted-foreground mt-6 mb-3">
@@ -930,16 +1032,34 @@ export function HowToUseContent() {
   "type": "character",
   "position": { "x": 0, "y": 0 },        // editor layout only — ignore at runtime
   "data": {
-    "name": "Guard",
+    "characterId": "char-guard",          // the speaker, in "characters"
+    "name": "Guard",                      // copy of the character's name, for older importers
     "dialogue": "Halt! Who goes there?",
     "emotion": "angry",                   // free-form string
-    "portrait": "",                       // URL or asset path
+    "portrait": "",                       // optional override for this line only
+    "voLineId": "GUARD_001",              // optional voice-over line ID
+    "audioFile": "vo/guard_001.wav",      // optional audio file reference
     "attributeSchema": [
       { "id": "attr-hp", "name": "HP", "type": "number", "defaultValue": 100 }
     ],
     "attributes": { "attr-hp": 100 }      // current values, keyed by schema id
   }
 }`}</CodeBlock>
+              <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
+                To show a line&apos;s portrait, use its own{" "}
+                <code className="text-[11px] bg-muted/60 px-1 rounded">portrait</code>{" "}
+                if set, else the character&apos;s{" "}
+                <code className="text-[11px] bg-muted/60 px-1 rounded">emotionPortraits</code>{" "}
+                entry for the line&apos;s emotion (lower-cased), else the
+                character&apos;s{" "}
+                <code className="text-[11px] bg-muted/60 px-1 rounded">portrait</code>.
+                Portraits are https URLs, or{" "}
+                <code className="text-[11px] bg-muted/60 px-1 rounded">data:image/…</code>{" "}
+                URLs for images saved from a local project. Older importers
+                that read only{" "}
+                <code className="text-[11px] bg-muted/60 px-1 rounded">name</code>{" "}
+                keep working.
+              </p>
 
               <p className="text-sm text-muted-foreground mt-6 mb-3">
                 An <strong className="text-foreground">action node</strong>:
@@ -1013,11 +1133,28 @@ export function HowToUseContent() {
               </p>
 
               <Label>Step 1 — TypeScript types</Label>
-              <CodeBlock>{`interface NodeData {
+              <CodeBlock>{`interface Character {
+  id: string;
+  name: string;
+  color: string;
+  description: string;
+  portrait: string;
+  emotionPortraits: Record<string, string>;
+  tags: string[];
+  voiceActor: string;
+  voiceNotes: string;
+}
+
+interface NodeData {
+  /** Character lines — the speaker's id in graph.characters */
+  characterId?: string;
   name?: string;
   dialogue?: string;
   emotion?: string;
+  /** Character lines — overrides the character's portrait for this line */
   portrait?: string;
+  voLineId?: string;
+  audioFile?: string;
   actionType?: "branch" | "trigger" | "jump" | "end" | "setVariable";
   label?: string;
   /** Trigger only — the single event name emitted to your engine */
@@ -1043,8 +1180,9 @@ interface DialogueEdge {
 }
 
 interface DialogueGraph {
-  version: number;
+  version: string;
   name: string;
+  characters?: Character[];   // absent in files saved before 1.5.0
   nodes: DialogueNode[];
   edges: DialogueEdge[];
 }`}</CodeBlock>
@@ -1056,6 +1194,18 @@ const graph = graphJson as DialogueGraph;
 
 // O(1) lookups by id
 const nodeById = new Map(graph.nodes.map((n) => [n.id, n]));
+const characterById = new Map((graph.characters ?? []).map((c) => [c.id, c]));
+
+/** The speaker and portrait for a character line. */
+function speakerOf(node: DialogueNode) {
+  const c = node.data.characterId ? characterById.get(node.data.characterId) : undefined;
+  const emotion = (node.data.emotion ?? "").trim().toLowerCase();
+  return {
+    name: c?.name ?? node.data.name ?? "",
+    color: c?.color,
+    portrait: node.data.portrait || c?.emotionPortraits[emotion] || c?.portrait || "",
+  };
+}
 
 // Outgoing edges grouped by source node
 const edgesFrom = new Map<string, DialogueEdge[]>();
@@ -1103,7 +1253,9 @@ while (!runner.isEnded) {
   const node = runner.current;
 
   if (node.type === "character") {
-    console.log(\`\${node.data.name}: \${node.data.dialogue}\`);
+    const speaker = speakerOf(node);
+    console.log(\`\${speaker.name}: \${node.data.dialogue}\`);
+    if (node.data.audioFile) playVoiceOver(node.data.audioFile);
     runner.advance();                    // auto-advance (single outgoing edge)
 
   } else if (node.data.actionType === "branch") {
@@ -1192,7 +1344,7 @@ while (!runner.isEnded) {
                   <li>
                     Files are versioned (
                     <code className="bg-muted/60 px-1 rounded">
-                      &quot;version&quot;: 1
+                      &quot;version&quot;: &quot;1.5.0&quot;
                     </code>
                     ) so you can handle format migrations as the tool evolves.
                   </li>

@@ -8,6 +8,7 @@ import {
   Layers,
   Settings,
   SlidersHorizontal,
+  Users,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useEditorStore } from "@/store/useEditorStore";
@@ -38,6 +39,8 @@ export function MobileToolbar() {
     selectedNodeId,
     variablesPanelOpen,
     setVariablesPanelOpen,
+    charactersPanelOpen,
+    setCharactersPanelOpen,
   } = useEditorStore();
 
   const buttons: ToolBtn[] = [
@@ -76,9 +79,16 @@ export function MobileToolbar() {
       active: mobileInspectorOpen && !!selectedNodeId,
     },
     {
+      icon: Users,
+      label: "Cast",
+      // One overlay at a time on a phone.
+      onClick: () => { setVariablesPanelOpen(false); setCharactersPanelOpen(!charactersPanelOpen); },
+      active: charactersPanelOpen,
+    },
+    {
       icon: SlidersHorizontal,
       label: "Vars",
-      onClick: () => setVariablesPanelOpen(!variablesPanelOpen),
+      onClick: () => { setCharactersPanelOpen(false); setVariablesPanelOpen(!variablesPanelOpen); },
       active: variablesPanelOpen,
     },
     { icon: Settings, label: "Settings", onClick: () => setSettingsOpen(true) },
