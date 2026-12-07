@@ -77,18 +77,35 @@ function toCloudProjectSummary(row: {
 }
 
 /* ─── Graph size guard ────────────────────────────────────────────────────
- * Backstops the DB-level `projects_graph_size_check` constraint with a
- * fast, friendly client-side error instead of a round-trip that ends in a
- * raw Postgres constraint-violation message.
+ * Fails fast, before uploading, when the database would refuse the save.
+ * The database decides (projects_graph_size_check and the
+ * enforce_project_size trigger); this mirrors its rule so an oversized
+ * project isn't re-uploaded on every autosave just to be rejected.
  */
-const MAX_GRAPH_BYTES = 5 * 1024 * 1024; // keep in sync with schema.sql
 
-function assertGraphSize(graph: unknown): void {
-  if (graph == null) return;
-  const bytes = new TextEncoder().encode(JSON.stringify(graph)).length;
-  if (bytes > MAX_GRAPH_BYTES) {
+/** The largest project any plan allows: the database's absolute ceiling. */
+const MAX_GRAPH_BYTES = Math.max(...Object.values(PLANS).map((p) => p.limits.projectBytes));
+
+/**
+ * Size of each project as last loaded or saved here. A project over the
+ * plan's limit (after a downgrade) can still be saved as long as it doesn't
+ * grow, the same rule as the database's.
+ */
+const lastSavedBytes = new Map<string, number>();
+
+function graphBytes(graph: unknown): number {
+  return graph == null ? 0 : new TextEncoder().encode(JSON.stringify(graph)).length;
+}
+
+/**
+ * `limitBytes` is the user's plan limit. Without one only the absolute
+ * ceiling is checked here, and the database applies the plan.
+ */
+function assertGraphSize(bytes: number, limitBytes = MAX_GRAPH_BYTES, previousBytes = 0): void {
+  const limit = Math.min(limitBytes, MAX_GRAPH_BYTES);
+  if (bytes > limit && bytes > previousBytes) {
     throw new Error(
-      `This project is too large to save (${(bytes / 1024 / 1024).toFixed(1)}MB, limit ${MAX_GRAPH_BYTES / 1024 / 1024}MB). Split it into smaller projects.`,
+      `This project is too large to save (${(bytes / 1024 / 1024).toFixed(1)} MB; your plan allows ${limit / 1024 / 1024} MB). Split it into smaller projects.`,
     );
   }
 }
@@ -158,6 +175,7 @@ export const projectService = {
     if (error) return null;
 
     const project = toCloudProject(data);
+    lastSavedBytes.set(id, graphBytes(data.graph));
     const { graph, wasModified } = migrateGraph(id, data.graph);
 
     project.graph = graph;
@@ -181,6 +199,7 @@ export const projectService = {
   /** Create a new project */
   async create(
     payload: Omit<ProjectInsert, "user_id">,
+    limitBytes?: number,
   ): Promise<CloudProject> {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -193,7 +212,8 @@ export const projectService = {
     const stampedGraph = graph
       ? { ...graph, version: CURRENT_VERSION }
       : { nodes: [], edges: [], version: CURRENT_VERSION };
-    assertGraphSize(stampedGraph);
+    const bytes = graphBytes(stampedGraph);
+    assertGraphSize(bytes, limitBytes);
 
     const { data, error } = await supabase
       .from("projects")
@@ -202,12 +222,14 @@ export const projectService = {
       .single();
 
     if (error) throw error;
+    lastSavedBytes.set(data.id, bytes);
     return toCloudProject(data);
   },
 
   /** Update an existing project */
   async update(id: string, patch: ProjectUpdate): Promise<CloudProject> {
-    if ("graph" in patch) assertGraphSize(patch.graph);
+    const bytes = "graph" in patch ? graphBytes(patch.graph) : null;
+    if (bytes !== null) assertGraphSize(bytes, undefined, lastSavedBytes.get(id));
     const supabase = createClient();
     const { data, error } = await supabase
       .from("projects")
@@ -217,6 +239,7 @@ export const projectService = {
       .single();
 
     if (error) throw error;
+    if (bytes !== null) lastSavedBytes.set(id, bytes);
     return toCloudProject(data);
   },
 
@@ -228,16 +251,19 @@ export const projectService = {
     id: string,
     graph: CloudProject["graph"],
     name: string,
+    limitBytes?: number,
   ): Promise<void> {
     const supabase = createClient();
     const versionedGraph = { ...graph, version: CURRENT_VERSION };
-    assertGraphSize(versionedGraph);
+    const bytes = graphBytes(versionedGraph);
+    assertGraphSize(bytes, limitBytes, lastSavedBytes.get(id));
     const { error } = await supabase
       .from("projects")
       .update({ graph: versionedGraph as unknown as Json, name })
       .eq("id", id);
 
     if (error) throw error;
+    lastSavedBytes.set(id, bytes);
   },
 
   /** Delete a project */

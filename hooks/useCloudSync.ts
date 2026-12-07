@@ -9,6 +9,7 @@ import { useVariableStore } from "@/store/useVariableStore";
 import { useEditorStore } from "@/store/useEditorStore";
 import { readProjectContent } from "@/store/projectContent";
 import { useProjectStore } from "@/store/useProjectStore";
+import { PLANS } from "@/lib/billing/plans";
 import { toast } from "@/lib/toast";
 
 const DEBOUNCE_MS = 3000;
@@ -59,7 +60,8 @@ export function useCloudSync() {
           const { content, changed } = await ensureProjectPortraits(readProjectContent(), projectId);
           if (changed.size > 0) useGraphStore.getState().replacePortraitRefs(changed);
 
-          await projectService.saveGraph(projectId, content, projectName);
+          const { plan } = useProjectStore.getState();
+          await projectService.saveGraph(projectId, content, projectName, PLANS[plan].limits.projectBytes);
 
           setAutosaveStatus("saved");
           analyticsService.track("project_cloud_saved");
@@ -70,6 +72,9 @@ export function useCloudSync() {
           const msg = err instanceof Error ? err.message : "";
           if (!navigator.onLine) {
             toast.warning("Offline — changes will sync when reconnected.");
+          } else if (/too large/i.test(msg)) {
+            // From our size check or the database's; both say what the limit is.
+            toast.error(msg);
           } else if (msg.toLowerCase().includes("auth") || msg.toLowerCase().includes("jwt")) {
             toast.error("Session expired. Sign in again to continue saving.");
           } else {
