@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import { PLANS } from "@/lib/billing/plans";
 import type { CloudProject } from "@/types";
 import type { Json, ProjectInsert, ProjectUpdate } from "@/lib/supabase/types";
 import { migrateProject, CURRENT_VERSION } from "@/lib/migrations";
@@ -122,7 +123,8 @@ function migrateGraph(
 
 /* ─── Plan limits ─────────────────────────────────────────── */
 
-export const FREE_PLAN_CLOUD_LIMIT = 5;
+/** Free plan's cloud projects. Plan-aware code uses useProjectStore's cloudProjectLimit(). */
+export const FREE_PLAN_CLOUD_LIMIT = PLANS.free.limits.cloudProjects ?? 5;
 
 /* ─── CRUD ────────────────────────────────────────────────── */
 

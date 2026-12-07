@@ -4,14 +4,16 @@ import Link from "next/link";
 import { BottomSheet } from "@/components/atoms/BottomSheet";
 import { Button } from "@/components/atoms/Button";
 import { useProjectStore } from "@/store/useProjectStore";
-import { FREE_PLAN_CLOUD_LIMIT } from "@/lib/services/projectService";
+import { usePlanUsage } from "@/hooks/usePlanUsage";
+import { BILLING_ENABLED } from "@/lib/billing/config";
 import cn from "classnames";
 import style from "./ProfileSheet.module.scss";
 
 interface ProfileSheetProps { open: boolean; onClose: () => void; onSettings: () => void; onSignIn: () => void; }
 
 export function ProfileSheet({ open, onClose, onSettings, onSignIn }: ProfileSheetProps) {
-  const { user, signOut, cloudProjectCount } = useProjectStore();
+  const { user, signOut } = useProjectStore();
+  const usage = usePlanUsage();
   if (!user) {
     return (
       <BottomSheet open={open} onClose={onClose} title="Account">
@@ -42,10 +44,15 @@ export function ProfileSheet({ open, onClose, onSettings, onSignIn }: ProfileShe
         <div className={style.usageSection}>
           <div className={style.usageHeader}>
             <div className={style.usageLeft}><Cloud size={14} style={{ color: "color-mix(in oklch, var(--muted-foreground) 70%, transparent)" }} /><span className={style.usageLabel}>Cloud projects</span></div>
-            <span className={style.usageCount}>{cloudProjectCount} / {FREE_PLAN_CLOUD_LIMIT}</span>
+            <span className={style.usageCount}>{usage.label}{usage.plan !== "free" && ` · ${usage.planName}`}</span>
           </div>
-          <div className={style.usageBar}><div className={cn(style.usageFill, cloudProjectCount >= FREE_PLAN_CLOUD_LIMIT && style.usageFillLimit)} style={{ width: `${Math.min(100, (cloudProjectCount / FREE_PLAN_CLOUD_LIMIT) * 100)}%` }} /></div>
-          {cloudProjectCount >= FREE_PLAN_CLOUD_LIMIT && <p className={style.limitMsg}>Cloud project limit reached — delete one to create more.</p>}
+          <div className={style.usageBar}><div className={cn(style.usageFill, usage.atLimit && style.usageFillLimit)} style={{ width: `${usage.percent}%` }} /></div>
+          {usage.atLimit && (
+            <p className={style.limitMsg}>
+              Cloud project limit reached — delete one to create more
+              {BILLING_ENABLED && <>, or <Link href="/pricing" onClick={onClose}>see Pro</Link></>}.
+            </p>
+          )}
         </div>
         <div className={style.actions}>
           <SheetAction icon={FolderOpen} label="My Projects" href="/projects" onClick={onClose} />

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Workflow } from "lucide-react";
 import { SiteFooter } from "@/components/organisms/SiteFooter";
+import { BILLING_ENABLED } from "@/lib/billing/config";
+import { REFUND_WINDOW_DAYS, SELLER } from "@/lib/billing/seller";
 
 export const metadata: Metadata = {
   title: "Terms of Service | Dialogue Forge",
@@ -9,7 +11,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const LAST_UPDATED = "May 25, 2026";
+const LAST_UPDATED = BILLING_ENABLED ? "December 7, 2026" : "May 25, 2026";
 
 export default function TermsPage() {
   return (
@@ -133,11 +135,56 @@ export default function TermsPage() {
             independent backup.
           </p>
           <p>
-            We reserve the right to enforce plan limits (currently 5 cloud
-            projects per account). Projects exceeding limits may become
-            read-only until you delete others to free capacity.
+            Each plan has limits. The Free plan allows 5 cloud projects of up
+            to 5 MB each and 100 MB of uploaded portraits. If you move to a
+            plan with lower limits, nothing is deleted: you can keep opening,
+            saving and exporting your projects, but can&#39;t add cloud projects
+            or let a project grow beyond the new limits until you&#39;re back
+            under them.
           </p>
         </Section>
+
+        {BILLING_ENABLED && (
+          <Section title="Paid plans">
+            <p>
+              Pro and Premium are sold by {SELLER.legalName} ({SELLER.country}).
+              Our order process is conducted by our online reseller Paddle.com.
+              Paddle.com is the Merchant of Record for all our orders. Paddle
+              provides all customer service inquiries and handles returns.
+              Paddle&#39;s buyer terms apply to the purchase.
+            </p>
+            <ul>
+              <li>
+                Plans are subscriptions, billed monthly or yearly in advance,
+                and renew automatically until you cancel.
+              </li>
+              <li>
+                You can cancel at any time from Manage billing on the{" "}
+                <Link href="/pricing" className="text-primary underline underline-offset-2">Pricing</Link>{" "}
+                page. You keep the plan until the end of the period you paid
+                for.
+              </li>
+              <li>
+                Refunds: ask within {REFUND_WINDOW_DAYS} days of a payment for
+                a full refund. See the{" "}
+                <Link href="/refund-policy" className="text-primary underline underline-offset-2">Refund Policy</Link>.
+              </li>
+              <li>
+                Any sales tax or VAT is calculated by Paddle and shown at
+                checkout before you pay.
+              </li>
+              <li>
+                If we change a plan&#39;s price, we&#39;ll tell you by email at
+                least 30 days before the new price applies to your
+                subscription, so you can cancel first.
+              </li>
+              <li>
+                Features marked &#34;coming&#34; on the Pricing page are planned,
+                not promised; you pay for what&#39;s available when you buy.
+              </li>
+            </ul>
+          </Section>
+        )}
 
         <Section title="Availability & changes">
           <p>

@@ -1,14 +1,16 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Cloud, Download, LogOut, GitBranch, Globe, Loader2, Upload, User } from "lucide-react";
+import { Cloud, CreditCard, Download, LogOut, GitBranch, Globe, Loader2, Upload, User } from "lucide-react";
+import Link from "next/link";
 import cn from "classnames";
 import { Button } from "@/components/atoms/Button";
 import { Separator } from "@/components/atoms/Separator";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useGraphStore } from "@/store/useGraphStore";
 import { useProjectStore } from "@/store/useProjectStore";
-import { FREE_PLAN_CLOUD_LIMIT } from "@/lib/services/projectService";
+import { usePlanUsage } from "@/hooks/usePlanUsage";
+import { BILLING_ENABLED } from "@/lib/billing/config";
 import { saveContentToCloud } from "@/lib/services/cloudDraft";
 import { downloadProjectFile } from "@/lib/exportGraph";
 import { readProjectContent } from "@/store/projectContent";
@@ -20,7 +22,8 @@ import style from "./AccountSection.module.scss";
 
 export function AccountSection() {
   const { settingsOpen } = useEditorStore();
-  const { user, signOut, cloudProjectCount, canCreateCloudProject, loadProjects } = useProjectStore();
+  const { user, signOut, canCreateCloudProject, loadProjects } = useProjectStore();
+  const usage = usePlanUsage();
   const { nodes } = useGraphStore();
   const { currentProjectId, setCurrentProjectId } = useEditorStore();
   const [signInOpen, setSignInOpen] = useState(false);
@@ -82,12 +85,27 @@ export function AccountSection() {
           <div className={style.usageCard}>
             <div className={style.usageHeader}>
               <div className={style.usageLeft}><Cloud size={12} /><span>Cloud projects</span></div>
-              <span className={style.usageCount}>{cloudProjectCount} / {FREE_PLAN_CLOUD_LIMIT}</span>
+              <span className={style.usageCount}>{usage.label}</span>
             </div>
             <div className={style.usageBar}>
-              <div className={cn(style.usageFill, cloudProjectCount >= FREE_PLAN_CLOUD_LIMIT && style.usageFillLimit)} style={{ width: `${Math.min(100, (cloudProjectCount / FREE_PLAN_CLOUD_LIMIT) * 100)}%` }} />
+              <div className={cn(style.usageFill, usage.atLimit && style.usageFillLimit)} style={{ width: `${usage.percent}%` }} />
             </div>
           </div>
+          {BILLING_ENABLED && (
+            <div className={style.settingCard}>
+              <div className={style.settingRow}>
+                <div>
+                  <p className={style.settingTitle}>Plan: {usage.planName}</p>
+                  <p className={style.settingDesc}>
+                    {usage.plan === "free"
+                      ? "Pro adds unlimited cloud projects and more space."
+                      : "Change your card, see invoices or cancel on the Pricing page."}
+                  </p>
+                </div>
+                <Link href="/pricing" className={style.planLink}><CreditCard size={14} />{usage.plan === "free" ? "See plans" : "Billing"}</Link>
+              </div>
+            </div>
+          )}
           {emailPreference.status !== "unavailable" && (
             <div className={style.settingCard}>
               <div className={style.settingRow}>

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { User, FolderOpen, Settings, LogOut, Cloud, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useProjectStore } from "@/store/useProjectStore";
-import { FREE_PLAN_CLOUD_LIMIT } from "@/lib/services/projectService";
+import { usePlanUsage } from "@/hooks/usePlanUsage";
 import cn from "classnames";
 import style from "./UserMenu.module.scss";
 
@@ -13,7 +13,8 @@ interface UserMenuProps { onSettings: () => void; }
 export function UserMenu({ onSettings }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const { user, signOut, cloudProjectCount } = useProjectStore();
+  const { user, signOut } = useProjectStore();
+  const usage = usePlanUsage();
   useEffect(() => {
     function handler(e: MouseEvent) { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); }
     document.addEventListener("mousedown", handler);
@@ -35,8 +36,8 @@ export function UserMenu({ onSettings }: UserMenuProps) {
               <p className={style.profileEmail}>{user.email}</p>
               <div className={style.usageRow}>
                 <Cloud size={12} style={{ color: "color-mix(in oklch, var(--muted-foreground) 60%, transparent)", flexShrink: 0 }} />
-                <div className={style.usageBar}><div className={style.usageFill} style={{ width: `${Math.min(100, (cloudProjectCount / FREE_PLAN_CLOUD_LIMIT) * 100)}%` }} /></div>
-                <span className={style.usageCount}>{cloudProjectCount} / {FREE_PLAN_CLOUD_LIMIT}</span>
+                <div className={style.usageBar}><div className={style.usageFill} style={{ width: `${usage.percent}%` }} /></div>
+                <span className={style.usageCount}>{usage.label}{usage.plan !== "free" && ` · ${usage.planName}`}</span>
               </div>
             </div>
             <div className={style.menuItems}>

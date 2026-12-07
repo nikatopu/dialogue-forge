@@ -9,6 +9,8 @@ import {
   mapPortraitRefs,
   PortraitError,
 } from "@/lib/characters/portraits";
+import { PLANS, formatBytes } from "@/lib/billing/plans";
+import { BILLING_ENABLED } from "@/lib/billing/config";
 import type { CharacterNodeData, ProjectContent } from "@/types";
 
 /**
@@ -23,8 +25,8 @@ import type { CharacterNodeData, ProjectContent } from "@/types";
 const BUCKET = "portraits";
 const PUBLIC_MARKER = `/storage/v1/object/public/${BUCKET}/`;
 
-/** Free plan allowance for uploaded portraits. Keep in sync with schema.sql. */
-export const FREE_PORTRAIT_STORAGE_BYTES = 100 * 1024 * 1024;
+/** Free plan allowance for uploaded portraits; paid plans get more (lib/billing/plans.ts). */
+export const FREE_PORTRAIT_STORAGE_BYTES = PLANS.free.limits.portraitBytes;
 
 /** Files uploaded less than this long ago are never cleaned up (another tab may still be saving them). */
 const CLEANUP_GRACE_MS = 60 * 60 * 1000;
@@ -73,10 +75,10 @@ function referencedRefs(content: Pick<ProjectContent, "characters" | "nodes">): 
 async function storageError(message: string): Promise<PortraitError> {
   // Uploads are refused by the bucket policy once the allowance is used up.
   try {
-    const used = await portraitService.usage();
-    if (used >= FREE_PORTRAIT_STORAGE_BYTES) {
+    const [used, allowance] = await Promise.all([portraitService.usage(), portraitService.allowance()]);
+    if (used >= allowance) {
       return new PortraitError(
-        `Portrait storage is full (${Math.round(FREE_PORTRAIT_STORAGE_BYTES / 1024 / 1024)} MB). Remove portraits you no longer use.`,
+        `Portrait storage is full (${formatBytes(allowance)}). Remove portraits you no longer use${BILLING_ENABLED ? ", or see Pricing for more space" : ""}.`,
       );
     }
   } catch {
@@ -103,6 +105,12 @@ export const portraitService = {
     const { data, error } = await createClient().rpc("portrait_storage_used");
     if (error) throw error;
     return Number(data ?? 0);
+  },
+
+  /** Bytes the signed-in user's plan allows. Free's allowance if it can't be read. */
+  async allowance(): Promise<number> {
+    const { data, error } = await createClient().rpc("portrait_storage_limit");
+    return error || data == null ? FREE_PORTRAIT_STORAGE_BYTES : Number(data);
   },
 
   /** Delete every portrait stored for a project (when the project is deleted). */

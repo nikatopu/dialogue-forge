@@ -23,11 +23,11 @@ export function CloudMigrationModal({ open, onClose, onSuccess }: CloudMigration
   const [phase, setPhase] = useState<"idle" | "saving" | "done">("idle");
   const nodeCount = useGraphStore((s) => s.nodes.length);
   const { projectName, setCurrentProjectId } = useEditorStore();
-  const { canCreateCloudProject, cloudProjectCount, loadProjects } = useProjectStore();
+  const { canCreateCloudProject, cloudProjectCount, cloudProjectLimit, loadProjects } = useProjectStore();
   const atLimit = !canCreateCloudProject();
 
   async function handleImport() {
-    if (atLimit) { toast.error("Cloud project limit reached (5/5). Upgrade to save more."); return; }
+    if (atLimit) { toast.error(`Cloud project limit reached (${cloudProjectCount}/${cloudProjectLimit() ?? "∞"}). Delete a cloud project first.`); return; }
     setPhase("saving");
     try {
       const { theme } = useEditorStore.getState();
@@ -71,7 +71,7 @@ export function CloudMigrationModal({ open, onClose, onSuccess }: CloudMigration
                 </div>
                 <Cloud size={14} style={{ color: "color-mix(in oklch, var(--accent-blue) 70%, transparent)", flexShrink: 0 }} />
               </div>
-              {atLimit && <p className={style.limitWarning}>Cloud project limit reached ({cloudProjectCount}/5). Delete a project to continue.</p>}
+              {atLimit && <p className={style.limitWarning}>Cloud project limit reached ({cloudProjectCount}/{cloudProjectLimit() ?? "∞"}). Delete a project to continue.</p>}
               <button type="button" onClick={() => setKeepLocal((v) => !v)} className={style.keepLocalBtn}>
                 <div className={cn(style.checkbox, keepLocal && style.checkboxChecked)}>
                   {keepLocal && <svg viewBox="0 0 10 8" className={style.checkIcon} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><polyline points="1,4 3.5,6.5 9,1" /></svg>}

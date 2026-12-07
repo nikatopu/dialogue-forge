@@ -68,6 +68,38 @@ export interface Database {
         };
         Relationships: [];
       };
+      /** Written only by the billing webhook (service role). Users can read their own. */
+      subscriptions: {
+        Row: {
+          paddle_subscription_id: string;
+          user_id: string;
+          paddle_customer_id: string | null;
+          plan: "pro" | "premium";
+          billing_interval: "month" | "year" | null;
+          status: string;
+          current_period_end: string | null;
+          cancel_at_period_end: boolean;
+          last_event_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      /** Manual plan grants (e.g. Founding Forgers). Written from the SQL editor only. */
+      plan_grants: {
+        Row: {
+          id: string;
+          user_id: string;
+          plan: "pro" | "premium";
+          reason: string;
+          expires_at: string | null;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -75,6 +107,31 @@ export interface Database {
       portrait_storage_used: {
         Args: Record<string, never>;
         Returns: number;
+      };
+      /** The calling user's plan: "free", "pro" or "premium". */
+      current_plan: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      /** The calling user's portrait allowance in bytes. */
+      portrait_storage_limit: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+      /** Billing webhook only (service role). True when the event was newer and applied. */
+      upsert_paddle_subscription: {
+        Args: {
+          p_subscription_id: string;
+          p_user_id: string;
+          p_customer_id: string | null;
+          p_plan: string;
+          p_interval: string;
+          p_status: string;
+          p_current_period_end: string | null;
+          p_cancel_at_period_end: boolean;
+          p_occurred_at: string;
+        };
+        Returns: boolean;
       };
     };
     Enums: Record<string, never>;

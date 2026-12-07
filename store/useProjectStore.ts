@@ -2,7 +2,9 @@
 
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
-import { projectService, FREE_PLAN_CLOUD_LIMIT } from "@/lib/services/projectService";
+import { projectService } from "@/lib/services/projectService";
+import { billingService } from "@/lib/services/billingService";
+import { PLANS, type PlanId } from "@/lib/billing/plans";
 import { portraitService } from "@/lib/services/portraitService";
 import { analyticsService } from "@/lib/analytics/analyticsService";
 import { track } from "@/lib/analytics";
@@ -34,6 +36,11 @@ interface ProjectStore {
   renameProject: (id: string, name: string) => Promise<void>;
 
   /* Plan */
+  /** The signed-in user's plan, from the database ("free" until loaded). */
+  plan: PlanId;
+  loadPlan: () => Promise<void>;
+  /** Cloud projects the plan allows; null means unlimited. */
+  cloudProjectLimit: () => number | null;
   canCreateCloudProject: () => boolean;
   cloudProjectCount: number;
 }
@@ -103,6 +110,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   isProjectsLoading: false,
   projectsError: null,
   cloudProjectCount: 0,
+  plan: "free",
 
   /* ── Auth ──────────────────────────────────────────────── */
 
@@ -117,6 +125,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
 
     if (mapped) {
       get().loadProjects();
+      get().loadPlan();
     }
 
     // Subscribe to auth state changes — exactly once per page load (see
@@ -138,8 +147,9 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
       // otherwise every refresh would re-run a full project-list query.
       if (u && u.id !== prevUserId) {
         get().loadProjects();
+        get().loadPlan();
       } else if (!u && prevUserId) {
-        set({ projects: [], cloudProjectCount: 0 });
+        set({ projects: [], cloudProjectCount: 0, plan: "free" });
       }
     });
   },
@@ -155,7 +165,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   async signOut() {
     const supabase = createClient();
     await supabase.auth.signOut();
-    set({ user: null, projects: [], cloudProjectCount: 0 });
+    set({ user: null, projects: [], cloudProjectCount: 0, plan: "free" });
     analyticsService.track("sign_out");
   },
 
@@ -215,8 +225,19 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   },
 
   /* ── Plan limits ───────────────────────────────────────── */
+  // The database enforces these (lib/supabase/schema.sql); the client checks
+  // only avoid a round trip and explain the limit.
+
+  async loadPlan() {
+    set({ plan: await billingService.currentPlan() });
+  },
+
+  cloudProjectLimit() {
+    return PLANS[get().plan].limits.cloudProjects;
+  },
 
   canCreateCloudProject() {
-    return get().cloudProjectCount < FREE_PLAN_CLOUD_LIMIT;
+    const limit = get().cloudProjectLimit();
+    return limit === null || get().cloudProjectCount < limit;
   },
 }));

@@ -17,7 +17,8 @@ import { SignInModal } from "@/components/organisms/SignInModal";
 import { useProjectStore } from "@/store/useProjectStore";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useGraphStore } from "@/store/useGraphStore";
-import { FREE_PLAN_CLOUD_LIMIT } from "@/lib/services/projectService";
+import { usePlanUsage } from "@/hooks/usePlanUsage";
+import { BILLING_ENABLED } from "@/lib/billing/config";
 import { toast } from "@/lib/toast";
 import cn from "classnames";
 import type { CloudProject } from "@/types";
@@ -32,8 +33,9 @@ export default function ProjectsPage() {
     user, isAuthLoading,
     projects, isProjectsLoading,
     initAuth, createProject, deleteProject, duplicateProject, renameProject,
-    canCreateCloudProject, cloudProjectCount,
+    canCreateCloudProject,
   } = useProjectStore();
+  const usage = usePlanUsage();
   const { setCurrentProjectId } = useEditorStore();
   const { nodes, edges } = useGraphStore();
 
@@ -111,7 +113,7 @@ export default function ProjectsPage() {
 
   async function handleCreate() {
     if (!user) { setSignInOpen(true); return; }
-    if (!canCreateCloudProject()) { toast.error(`Cloud project limit reached (${cloudProjectCount}/${FREE_PLAN_CLOUD_LIMIT}).`); return; }
+    if (!canCreateCloudProject()) { toast.error(`Cloud project limit reached (${usage.label}).${BILLING_ENABLED ? " See Pricing for more." : ""}`); return; }
     try {
       const project = await createProject();
       router.push(`/projects/${project.id}`);
@@ -130,7 +132,7 @@ export default function ProjectsPage() {
   }
 
   async function handleDuplicate(id: string) {
-    if (!canCreateCloudProject()) { toast.error(`Cloud limit reached (${cloudProjectCount}/${FREE_PLAN_CLOUD_LIMIT}). Delete a project first.`); return; }
+    if (!canCreateCloudProject()) { toast.error(`Cloud limit reached (${usage.label}). Delete a project first${BILLING_ENABLED ? ", or see Pricing for more" : ""}.`); return; }
     try { await duplicateProject(id); toast.success("Project duplicated."); }
     catch { toast.error("Failed to duplicate project."); }
   }
@@ -182,17 +184,22 @@ export default function ProjectsPage() {
         {user && (
           <div className={style.usageBox}>
             <div className={style.usageRow}>
-              <span className={style.usageLabel}>Cloud projects</span>
-              <span className={cn(style.usageCount, cloudProjectCount >= FREE_PLAN_CLOUD_LIMIT && style.usageCountLimit)}>
-                {cloudProjectCount} / {FREE_PLAN_CLOUD_LIMIT}
+              <span className={style.usageLabel}>Cloud projects{usage.plan !== "free" && ` · ${usage.planName}`}</span>
+              <span className={cn(style.usageCount, usage.atLimit && style.usageCountLimit)}>
+                {usage.label}
               </span>
             </div>
             <div className={style.usageBar}>
               <div
-                className={cn(style.usageFill, cloudProjectCount >= FREE_PLAN_CLOUD_LIMIT && style.usageFillLimit)}
-                style={{ width: `${Math.min(100, (cloudProjectCount / FREE_PLAN_CLOUD_LIMIT) * 100)}%` }}
+                className={cn(style.usageFill, usage.atLimit && style.usageFillLimit)}
+                style={{ width: `${usage.percent}%` }}
               />
             </div>
+            {BILLING_ENABLED && (
+              <Link href="/pricing" className={style.usageLabel}>
+                {usage.plan === "free" ? "See Pro and Premium" : "Plans & billing"}
+              </Link>
+            )}
           </div>
         )}
       </aside>
