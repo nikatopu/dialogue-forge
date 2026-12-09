@@ -7,3 +7,21 @@
 .note {
   margin-top: 0.5rem;
 }
+
+.timelineBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 1.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in oklch, var(--background) 40%, transparent);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--foreground);
+  cursor: pointer;
+
+  &:hover { background-color: var(--muted); }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 50%, transparent); }
+}

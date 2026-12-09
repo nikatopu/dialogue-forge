@@ -1,6 +1,7 @@
 "use client";
 
 import cn from "classnames";
+import { AlignLeft } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useGraphStore } from "@/store/useGraphStore";
 import { useEditorStore } from "@/store/useEditorStore";
@@ -24,6 +25,7 @@ export function StartNodeProperties({ nodeId, data, onUpdate }: StartNodePropert
     setStartChapter: s.setStartChapter,
   })));
   const setSidebarOpen = useEditorStore((s) => s.setSidebarOpen);
+  const openTimeline = useEditorStore((s) => s.openTimeline);
   const current = data.chapterId && chapters.some((c) => c.id === data.chapterId) ? data.chapterId : "";
 
   function pick(value: string) {
@@ -45,6 +47,10 @@ export function StartNodeProperties({ nodeId, data, onUpdate }: StartNodePropert
           Start nodes are entry points for your dialogue graph. Connect outgoing edges to begin the flow.
         </p>
       </div>
+
+      <button type="button" className={style.timelineBtn} onClick={() => openTimeline(nodeId)}>
+        <AlignLeft size={12} /> Read as a script (Timeline)
+      </button>
 
       <div className={fields.field}>
         <p className={fields.fieldLabel}>Chapter</p>

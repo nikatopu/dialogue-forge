@@ -29,6 +29,7 @@ import {
   ScrollText,
   Flag,
   Eye,
+  AlignLeft,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -51,6 +52,7 @@ const TOC = [
   { id: "conditions", title: "Conditions" },
   { id: "quests", title: "Quests" },
   { id: "state-preview", title: "State Preview" },
+  { id: "timeline", title: "Timeline" },
   { id: "json-format", title: "The Exported JSON" },
   { id: "runtime", title: "Using the JSON in Your Game" },
 ] as const;
@@ -990,7 +992,9 @@ export function HowToUseContent() {
                 <em>Search the cellar</em> and <em>Return the ring</em>. Set
                 Variable nodes move it from stage to stage, and choices can
                 check how far it has got. It works like a variable whose value
-                is the current stage.
+                is the current stage. To see one working, load the{" "}
+                <strong className="text-foreground">Quest Chain</strong>{" "}
+                template from the sidebar.
               </p>
               <div className="space-y-3 mt-4">
                 <InfoRow icon={ScrollText} label="The Quests panel">
@@ -1003,6 +1007,16 @@ export function HowToUseContent() {
                   delete stages, and add notes to any of them. The panel lists
                   every node and choice that uses the quest; click one to jump
                   to it.
+                </InfoRow>
+                <InfoRow icon={Network} label="Quest map">
+                  Press <strong className="text-foreground">Quest map</strong>{" "}
+                  in a quest&apos;s panel to see every stage with the nodes that
+                  move the quest there and the choices that check it. Click any
+                  of them to select it on the canvas. An Advance node with
+                  nothing before it that says which stage the quest is at is
+                  listed apart, as advancing from any stage: add a quest
+                  condition to the choice that leads to it to tie it to one
+                  stage.
                 </InfoRow>
                 <InfoRow icon={Flag} label="Endings">
                   Set a stage to <em>Completes quest</em> or{" "}
@@ -1122,6 +1136,54 @@ export function HowToUseContent() {
                   placeholders replaced with the current runtime values before
                   display.
                 </p>
+              </div>
+            </motion.section>
+
+            {/* 10b. Timeline */}
+            <motion.section
+              id="timeline"
+              aria-labelledby="heading-timeline"
+              variants={childVariant}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+            >
+              <SectionHeading
+                id="heading-timeline"
+                icon={AlignLeft}
+                title="Timeline"
+              />
+              <p className="text-sm text-muted-foreground mt-2 mb-4">
+                The Timeline reads one flow from top to bottom, like a script:
+                every line in order, each choice numbered, and the lines that
+                follow a choice indented under it. Use it to read a scene
+                through or hand it to someone who doesn&apos;t use the editor.
+              </p>
+              <div className="space-y-3 mt-4">
+                <InfoRow icon={AlignLeft} label="Opening it">
+                  <strong className="text-foreground">More options</strong> (⋯)
+                  → <strong className="text-foreground">Timeline</strong> in the
+                  top bar, the Timeline button on phones, or{" "}
+                  <strong className="text-foreground">Read as a script</strong>{" "}
+                  in a Start node&apos;s inspector. Switch flows with{" "}
+                  <em>Read from</em>; start nodes are grouped by chapter.
+                </InfoRow>
+                <InfoRow icon={GitBranch} label="Choices and loops">
+                  Each choice shows its condition next to it. Where the options
+                  meet again, the shared lines carry on below the choice. A line
+                  that has already been shown appears as{" "}
+                  <em>continues at …</em>; click it to scroll back to it.
+                </InfoRow>
+                <InfoRow icon={Eye} label="Back to the canvas">
+                  Press{" "}
+                  <strong className="text-foreground">Show on canvas</strong>{" "}
+                  next to a line (hover it on a computer) to close the Timeline
+                  and select that node.
+                </InfoRow>
+                <InfoRow icon={Copy} label="Copy as text">
+                  Copies the flow as a plain-text script, with speakers,
+                  emotions, choices, conditions and actions.
+                </InfoRow>
               </div>
             </motion.section>
 

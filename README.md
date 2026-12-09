@@ -119,6 +119,19 @@ Each entry runs its own preview flow. All live inside one `.forge.json` file.
 
 <br />
 
+### Quests & Chapters
+
+Track a quest through the whole project, and group your flows into chapters.
+
+- A quest is an ordered list of stages, any of which can complete or fail it
+- Set Variable nodes advance a quest or set its stage; choices check it with seven quest conditions
+- The Quests panel lists every node and choice that uses a quest
+- The **quest map** shows each stage with the nodes that move the quest there and the choices that check it, and flags Advance nodes that could run at any stage
+- Chapters group start nodes; pick one in the sidebar to see only its part of the graph
+- Preview sets each quest's starting stage and shows its progress as you play
+
+<br />
+
 ### Runtime Event System
 
 A Trigger node does exactly one thing: **emit a single named event** to your game engine, then auto-advance.
@@ -157,6 +170,12 @@ Test every branch without leaving Dialogue Forge.
 - Switch between branches mid-preview
 
 Ship dialogue you've actually seen play out.
+
+<br />
+
+### Timeline
+
+Read any flow top to bottom, like a script. Every line in order, each choice numbered with its own lines indented under it, conditions shown inline, and loops shown as "continues at" links. Copy it as plain text for a writer, a voice script or a review, or jump from any line back to the canvas.
 
 <br />
 
@@ -201,8 +220,9 @@ Start fast with templates built for real game scenarios.
 | Tutorial Sequence  | Step-by-step guided onboarding flow              |
 | Cutscene           | Cinematic narrative with timed triggers          |
 | Multi-Entry RPG    | Full project starter with multiple story threads |
+| Quest Chain        | One quest across three chapters, two endings     |
 
-**Insert mode** — append a template into your existing graph without losing any work. IDs are remapped automatically.
+**Insert mode** — append a template into your existing graph without losing any work. IDs are remapped automatically, and the template uses any variable you already have with the same name.
 
 **Replace mode** — load a template as a fresh workspace.
 
@@ -397,6 +417,9 @@ dialogue-forge/
     ├── analytics/            # Identity, attribution, transport, dev capture
     ├── supabase/             # Client, server, schema, types
     ├── templates.ts          # Built-in template definitions
+    ├── quests.ts             # Quest stages, operators and where-used
+    ├── questMap.ts           # Per-stage quest map analysis
+    ├── timeline.ts           # Script-order walk of one flow
     ├── exportGraph.ts        # Serialization + JSON download
     ├── roadmap.ts            # Roadmap data
     └── applyTheme.ts         # DOM theme application
@@ -581,6 +604,18 @@ Attach conditions to edges to gate which paths are available. An edge is travers
 | ---------------- | ----------------------------------- |
 | `hasProperty`    | Object has a given key              |
 | `hasNoProperty`  | Object does not have a given key    |
+
+**Quest**
+
+| Operator                | Description                                            |
+| ----------------------- | ------------------------------------------------------ |
+| `questAtStage`          | The quest's current stage is this one                  |
+| `questReachedStage`     | This stage or any stage after it                       |
+| `questNotReachedStage`  | Not started, or at a stage before this one             |
+| `questNotStarted`       | The quest hasn't started                               |
+| `questActive`           | Started and not ended                                  |
+| `questSucceeded`        | At a stage that completes the quest                    |
+| `questFailed`           | At a stage that fails the quest                        |
 
 <br />
 

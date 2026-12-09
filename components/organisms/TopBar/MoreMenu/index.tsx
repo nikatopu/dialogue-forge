@@ -11,6 +11,7 @@ import {
   Settings,
   Keyboard,
   Trash2,
+  AlignLeft,
 } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import {
@@ -22,6 +23,7 @@ import { MenuItem } from "./MenuItem";
 import style from "./MoreMenu.module.scss";
 
 type MoreMenuProps = {
+  onTimeline: () => void;
   onImport: () => void;
   onExport: () => void;
   onSettings: () => void;
@@ -30,6 +32,7 @@ type MoreMenuProps = {
 };
 
 export function MoreMenu({
+  onTimeline,
   onImport,
   onExport,
   onSettings,
@@ -67,6 +70,16 @@ export function MoreMenu({
 
       {open && (
         <div className={style.dropdown}>
+          <MenuItem
+            icon={AlignLeft}
+            label="Timeline"
+            onClick={() => {
+              onTimeline();
+              setOpen(false);
+            }}
+            disabled={nodesCount === 0}
+          />
+          <div className={style.menuDivider} />
           <MenuItem
             icon={Upload}
             label="Import JSON"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, GitBranch, Plus, StickyNote, Trash2, Zap } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, GitBranch, Network, Plus, StickyNote, Trash2, Zap } from "lucide-react";
 import cn from "classnames";
 import { CommitField } from "@/components/atoms/CommitField";
 import { useGraphStore } from "@/store/useGraphStore";
@@ -76,6 +76,7 @@ export function QuestEditor({
   const [notesOpen, setNotesOpen] = useState<Set<string>>(new Set());
   const [stageConfirm, setStageConfirm] = useState<{ id: string; refs: number } | null>(null);
   const setFocusNodeId = useEditorStore((s) => s.setFocusNodeId);
+  const setQuestMapId = useEditorStore((s) => s.setQuestMapId);
 
   const refsKey = useGraphStore((s) => JSON.stringify(questRefs(quest, s.nodes, s.edges)));
   const refs = useMemo(() => JSON.parse(refsKey) as Ref[], [refsKey]);
@@ -133,9 +134,14 @@ export function QuestEditor({
 
   return (
     <div className={style.editor}>
-      <button type="button" className={style.back} onClick={onBack}>
-        <ArrowLeft size={12} /> All quests
-      </button>
+      <div className={style.topRow}>
+        <button type="button" className={style.back} onClick={onBack}>
+          <ArrowLeft size={12} /> All quests
+        </button>
+        <button type="button" className={style.mapBtn} onClick={() => setQuestMapId(quest.id)}>
+          <Network size={12} /> Quest map
+        </button>
+      </div>
 
       <Field label="Name">
         <CommitField

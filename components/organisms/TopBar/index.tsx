@@ -12,6 +12,7 @@ import {
   Check,
   AlertCircle,
   User,
+  AlignLeft,
 } from "lucide-react";
 import { Separator } from "@/components/atoms/Separator";
 import { useEditorStore } from "@/store/useEditorStore";
@@ -33,7 +34,7 @@ import { AutosaveIndicator } from "./AutosaveIndicator";
 import style from "./TopBar.module.scss";
 
 export function TopBar() {
-  const { autosaveStatus, setPreviewOpen, setSettingsOpen } = useEditorStore();
+  const { autosaveStatus, setPreviewOpen, setSettingsOpen, openTimeline } = useEditorStore();
   const { undo, redo, past, future, nodes } = useGraphStore();
   const { user, isAuthLoading } = useProjectStore();
   const [signInOpen, setSignInOpen] = useState(false);
@@ -130,6 +131,7 @@ export function TopBar() {
         </button>
 
         <MoreMenu
+          onTimeline={() => openTimeline()}
           onImport={() => fileInputRef.current?.click()}
           onExport={handleExport}
           onSettings={() => setSettingsOpen(true)}
@@ -137,6 +139,13 @@ export function TopBar() {
           nodesCount={nodes.length}
         />
 
+        <ToolbarButton
+          icon={AlignLeft}
+          tooltip="Timeline"
+          onClick={() => openTimeline()}
+          disabled={nodes.length === 0}
+          className={style.mobileOnly}
+        />
         <ToolbarButton
           icon={SaveIcon}
           tooltip="Save"

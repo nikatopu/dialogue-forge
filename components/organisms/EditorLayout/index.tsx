@@ -18,6 +18,8 @@ import { WhatsNewModal } from "@/components/organisms/WhatsNewModal";
 import { VariablesPanel } from "@/components/organisms/VariablesPanel";
 import { CharacterLibraryPanel } from "@/components/organisms/CharacterLibraryPanel";
 import { QuestsPanel } from "@/components/organisms/QuestsPanel";
+import { QuestMap } from "@/components/organisms/QuestMap";
+import { TimelineView } from "@/components/organisms/TimelineView";
 import { useGraphStore } from "@/store/useGraphStore";
 import { useValidationStore } from "@/store/useValidationStore";
 import { useEditorStore } from "@/store/useEditorStore";
@@ -184,6 +186,8 @@ export function EditorLayout() {
       )}
 
       <PreviewModal open={previewOpen} onClose={() => setPreviewOpen(false)} />
+      <QuestMap />
+      <TimelineView />
       <SettingsPanel />
       <WhatsNewModal />
     </div>

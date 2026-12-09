@@ -1,5 +1,6 @@
 import type {
-  SerialNode, SerialEdge, ProjectVariable, VariableType, ProjectCharacter,
+  SerialNode, SerialEdge, ProjectVariable, VariableType, ProjectCharacter, ProjectQuest, ProjectChapter,
+  ConditionGroup,
 } from "@/types";
 import { createCharacter, linkCharactersByName } from "@/lib/characters/library";
 
@@ -13,6 +14,9 @@ export interface ProjectTemplate {
   variables?: ProjectVariable[];
   /** The template's cast. Every character node links to one of these. */
   characters: ProjectCharacter[];
+  /** Quests and chapters (v1.6) the template's nodes use. */
+  quests?: ProjectQuest[];
+  chapters?: ProjectChapter[];
 }
 
 type CastEntry = Pick<ProjectCharacter, "name" | "description"> & Partial<ProjectCharacter>;
@@ -42,6 +46,11 @@ const TEMPLATE_CASTS: Record<string, CastEntry[]> = {
     { name: "Seline", description: "Waited three years for the player to return.", tags: ["npc"] },
     { name: "Player", description: "The player character.", tags: ["player"] },
   ],
+  "quest-chain": [
+    { name: "Mara", description: "Runs the Bent Nail inn. Lost her grandmother's ring.", tags: ["npc", "quest"] },
+    { name: "Narrator", description: "Describes places and what the player finds.", tags: ["narration"] },
+    { name: "Fence", description: "Buys anything shiny. Asks no questions.", tags: ["npc", "shop"] },
+  ],
   "multi-entry-rpg": [
     { name: "Herald", description: "Opens chapter one with news from the provinces.", tags: ["npc"] },
     { name: "General", description: "Opens chapter two after the battle.", tags: ["npc"] },
@@ -60,6 +69,127 @@ function withCast(template: Omit<ProjectTemplate, "characters">): ProjectTemplat
   return { ...template, nodes: linked.nodes, characters: linked.characters };
 }
 
+/* ── Quest Chain (v1.6): quests and chapters together ───── */
+
+const QC_QUEST = "qc-quest-ring";
+const QC_AGREED = "qc-stage-agreed";
+const QC_FOUND = "qc-stage-found";
+const QC_RETURNED = "qc-stage-returned";
+const QC_SOLD = "qc-stage-sold";
+
+function qcLine(id: string, x: number, y: number, name: string, dialogue: string, emotion = ""): SerialNode {
+  return { id, type: "character", position: { x, y }, data: { name, dialogue, emotion, portrait: "", attributeSchema: [], attributes: {} } } as SerialNode;
+}
+function qcAction(id: string, x: number, y: number, data: Record<string, unknown>): SerialNode {
+  return { id, type: "action", position: { x, y }, data: { ...data, attributeSchema: [], attributes: {} } } as unknown as SerialNode;
+}
+function qcStart(id: string, x: number, name: string, chapterId: string): SerialNode {
+  return { id, type: "start", position: { x, y: 0 }, data: { name, chapterId } } as SerialNode;
+}
+function qcEdge(id: string, source: string, target: string, optionText = "", conditionGroup: ConditionGroup | null = null): SerialEdge {
+  return { id, source, target, type: "dialogue", data: { optionText, conditions: {}, conditionGroup, metadata: {} } } as SerialEdge;
+}
+const qcIf = (operator: "questNotStarted" | "questActive" | "questAtStage", value = ""): ConditionGroup =>
+  ({ logic: "AND", conditions: [{ variableId: QC_QUEST, operator, value }] });
+
+const QUEST_CHAIN: Omit<ProjectTemplate, "characters"> = {
+  id: "quest-chain",
+  name: "Quest Chain",
+  description: "One quest across three chapters, with a good and a bad ending",
+  tags: ["quest", "chapters", "multi-entry"],
+  quests: [{
+    id: QC_QUEST,
+    name: "Mara's Ring",
+    description: "Mara, the innkeeper, lost her grandmother's ring. Find it, then return it or sell it.",
+    stages: [
+      { id: QC_AGREED, name: "Agreed to help", description: "Mara asked the player to look in the cellar." },
+      { id: QC_FOUND, name: "Found the ring", description: "The ring was behind the last barrel." },
+      { id: QC_RETURNED, name: "Returned the ring", description: "", outcome: "success" },
+      { id: QC_SOLD, name: "Sold the ring", description: "Sold to the fence for 50 gold.", outcome: "failure" },
+    ],
+  }],
+  chapters: [
+    { id: "qc-ch1", name: "The Inn", description: "Mara asks for help." },
+    { id: "qc-ch2", name: "The Cellar", description: "The search." },
+    { id: "qc-ch3", name: "The Return", description: "Give the ring back, or sell it." },
+  ],
+  variables: [
+    { id: "qc-var-gold", name: "gold", type: "number", defaultValue: 10, description: "The player's gold" },
+  ],
+  nodes: [
+    // Chapter 1: The Inn
+    qcStart("qc-s1", 0, "Arrival", "qc-ch1"),
+    qcLine("qc-l1", 0, 140, "Mara", "Traveller! You look like someone who finds things. My grandmother's ring went missing last night.", "worried"),
+    qcAction("qc-b1", 0, 320, { actionType: "branch", label: "Help Mara?" }),
+    qcAction("qc-a1", -300, 480, { actionType: "setVariable", label: "Start the quest", variableAction: { variableId: QC_QUEST, operation: "advance" } }),
+    qcLine("qc-l2", -300, 630, "Mara", "Bless you. I last had it before the ale was delivered. Try the cellar.", "hopeful"),
+    qcLine("qc-l3", 0, 480, "Mara", "Then enjoy your stay. If you change your mind, I'll be here.", "sad"),
+    qcLine("qc-l4", 300, 480, "Mara", "Thank you. The cellar door is round the back.", "hopeful"),
+    qcAction("qc-end1", 0, 800, { actionType: "end", label: "End: The Inn" }),
+
+    // Chapter 2: The Cellar
+    qcStart("qc-s2", 700, "Cellar door", "qc-ch2"),
+    qcLine("qc-l5", 700, 140, "Narrator", "Barrels, dust and the smell of old ale. Something glints behind the last barrel.", "neutral"),
+    qcAction("qc-b2", 700, 320, { actionType: "branch", label: "Search?" }),
+    qcAction("qc-a2", 550, 480, { actionType: "setVariable", label: "Found the ring", variableAction: { variableId: QC_QUEST, operation: "set", value: QC_FOUND } }),
+    qcLine("qc-l6", 550, 630, "Narrator", "A gold ring, engraved with an M. This must be it.", "neutral"),
+    qcAction("qc-end2", 700, 800, { actionType: "end", label: "End: The Cellar" }),
+
+    // Chapter 3: The Return (two entry points)
+    qcStart("qc-s3", 1250, "Back at the inn", "qc-ch3"),
+    qcLine("qc-l7", 1250, 140, "Mara", "You're back! Please tell me you found it.", "hopeful"),
+    qcAction("qc-b3", 1250, 320, { actionType: "branch", label: "Return the ring?" }),
+    qcAction("qc-a3", 1100, 480, { actionType: "setVariable", label: "Returned the ring", variableAction: { variableId: QC_QUEST, operation: "set", value: QC_RETURNED } }),
+    qcAction("qc-a4", 1100, 630, { actionType: "setVariable", label: "Reward", variableAction: { variableId: "qc-var-gold", operation: "add", value: 20 } }),
+    qcLine("qc-l8", 1100, 780, "Mara", "Grandmother's ring! Take these 20 gold, and your room is free whenever you need it.", "happy"),
+    qcLine("qc-l9", 1400, 480, "Mara", "Keep looking. Please.", "sad"),
+    qcAction("qc-end3", 1250, 950, { actionType: "end", label: "End: The Return" }),
+
+    qcStart("qc-s4", 1750, "The fence", "qc-ch3"),
+    qcLine("qc-l10", 1750, 140, "Fence", "Got anything shiny? I pay well. No questions asked.", "sly"),
+    qcAction("qc-b4", 1750, 320, { actionType: "branch", label: "Sell the ring?" }),
+    qcAction("qc-a5", 1600, 480, { actionType: "setVariable", label: "Sold the ring", variableAction: { variableId: QC_QUEST, operation: "set", value: QC_SOLD } }),
+    qcAction("qc-a6", 1600, 630, { actionType: "setVariable", label: "Paid 50 gold", variableAction: { variableId: "qc-var-gold", operation: "add", value: 50 } }),
+    qcLine("qc-l11", 1600, 780, "Fence", "Pleasure doing business. You were never here.", "sly"),
+    qcAction("qc-end4", 1750, 950, { actionType: "end", label: "End: The fence" }),
+  ],
+  edges: [
+    qcEdge("qc-e1", "qc-s1", "qc-l1"),
+    qcEdge("qc-e2", "qc-l1", "qc-b1"),
+    qcEdge("qc-e3", "qc-b1", "qc-a1", "I'll find it.", qcIf("questNotStarted")),
+    qcEdge("qc-e4", "qc-b1", "qc-l3", "Not my problem.", qcIf("questNotStarted")),
+    qcEdge("qc-e5", "qc-b1", "qc-l4", "I'm on it.", qcIf("questActive")),
+    qcEdge("qc-e6", "qc-a1", "qc-l2"),
+    qcEdge("qc-e7", "qc-l2", "qc-end1"),
+    qcEdge("qc-e8", "qc-l3", "qc-end1"),
+    qcEdge("qc-e9", "qc-l4", "qc-end1"),
+
+    qcEdge("qc-e10", "qc-s2", "qc-l5"),
+    qcEdge("qc-e11", "qc-l5", "qc-b2"),
+    qcEdge("qc-e12", "qc-b2", "qc-a2", "Search behind the barrel.", qcIf("questAtStage", QC_AGREED)),
+    qcEdge("qc-e13", "qc-b2", "qc-end2", "Leave."),
+    qcEdge("qc-e14", "qc-a2", "qc-l6"),
+    qcEdge("qc-e15", "qc-l6", "qc-end2"),
+
+    qcEdge("qc-e16", "qc-s3", "qc-l7"),
+    qcEdge("qc-e17", "qc-l7", "qc-b3"),
+    qcEdge("qc-e18", "qc-b3", "qc-a3", "Here's your ring.", qcIf("questAtStage", QC_FOUND)),
+    qcEdge("qc-e19", "qc-b3", "qc-l9", "Not yet.", qcIf("questActive")),
+    qcEdge("qc-e20", "qc-a3", "qc-a4"),
+    qcEdge("qc-e21", "qc-a4", "qc-l8"),
+    qcEdge("qc-e22", "qc-l8", "qc-end3"),
+    qcEdge("qc-e23", "qc-l9", "qc-end3"),
+
+    qcEdge("qc-e24", "qc-s4", "qc-l10"),
+    qcEdge("qc-e25", "qc-l10", "qc-b4"),
+    qcEdge("qc-e26", "qc-b4", "qc-a5", "Sell Mara's ring.", qcIf("questAtStage", QC_FOUND)),
+    qcEdge("qc-e27", "qc-b4", "qc-end4", "Nothing today."),
+    qcEdge("qc-e28", "qc-a5", "qc-a6"),
+    qcEdge("qc-e29", "qc-a6", "qc-l11"),
+    qcEdge("qc-e30", "qc-l11", "qc-end4"),
+  ],
+};
+
 const RAW_TEMPLATES: Omit<ProjectTemplate, "characters">[] = [
   /* ── NPC Conversation ──────────────────────────────────── */
   {
@@ -72,7 +202,7 @@ const RAW_TEMPLATES: Omit<ProjectTemplate, "characters">[] = [
         id: "npc-start",
         type: "start",
         position: { x: 0, y: 0 },
-        data: { label: "Start", attributeSchema: [], attributes: {} },
+        data: { name: "Start", attributeSchema: [], attributes: {} },
       },
       {
         id: "npc-greeting",
@@ -186,7 +316,7 @@ const RAW_TEMPLATES: Omit<ProjectTemplate, "characters">[] = [
         id: "qg-start",
         type: "start",
         position: { x: 0, y: 0 },
-        data: { label: "Start", attributeSchema: [], attributes: {} },
+        data: { name: "Start", attributeSchema: [], attributes: {} },
       },
       {
         id: "qg-intro",
@@ -329,7 +459,7 @@ const RAW_TEMPLATES: Omit<ProjectTemplate, "characters">[] = [
         id: "mr-start",
         type: "start",
         position: { x: 0, y: 0 },
-        data: { label: "Start", attributeSchema: [], attributes: {} },
+        data: { name: "Start", attributeSchema: [], attributes: {} },
       },
       {
         id: "mr-greet",
@@ -466,7 +596,7 @@ const RAW_TEMPLATES: Omit<ProjectTemplate, "characters">[] = [
         id: "ce-start",
         type: "start",
         position: { x: 0, y: 0 },
-        data: { label: "Encounter Start", attributeSchema: [], attributes: {} },
+        data: { name: "Encounter Start", attributeSchema: [], attributes: {} },
       },
       {
         id: "ce-taunt",
@@ -589,7 +719,7 @@ const RAW_TEMPLATES: Omit<ProjectTemplate, "characters">[] = [
         id: "cd-start",
         type: "start",
         position: { x: 0, y: 0 },
-        data: { label: "Camp Conversation", attributeSchema: [], attributes: {} },
+        data: { name: "Camp Conversation", attributeSchema: [], attributes: {} },
       },
       {
         id: "cd-open",
@@ -724,7 +854,7 @@ const RAW_TEMPLATES: Omit<ProjectTemplate, "characters">[] = [
         id: "tut-start",
         type: "start",
         position: { x: 0, y: 0 },
-        data: { label: "Tutorial Start", attributeSchema: [], attributes: {} },
+        data: { name: "Tutorial Start", attributeSchema: [], attributes: {} },
       },
       {
         id: "tut-welcome",
@@ -841,7 +971,7 @@ const RAW_TEMPLATES: Omit<ProjectTemplate, "characters">[] = [
         id: "cs-start",
         type: "start",
         position: { x: 0, y: 0 },
-        data: { label: "Cutscene Start", attributeSchema: [], attributes: {} },
+        data: { name: "Cutscene Start", attributeSchema: [], attributes: {} },
       },
       {
         id: "cs-fade",
@@ -958,19 +1088,19 @@ const RAW_TEMPLATES: Omit<ProjectTemplate, "characters">[] = [
         id: "me-s1",
         type: "start",
         position: { x: -320, y: 0 },
-        data: { label: "Chapter 1 Entry", attributeSchema: [], attributes: {} },
+        data: { name: "Chapter 1 Entry", attributeSchema: [], attributes: {} },
       },
       {
         id: "me-s2",
         type: "start",
         position: { x: 0, y: 0 },
-        data: { label: "Chapter 2 Entry", attributeSchema: [], attributes: {} },
+        data: { name: "Chapter 2 Entry", attributeSchema: [], attributes: {} },
       },
       {
         id: "me-s3",
         type: "start",
         position: { x: 320, y: 0 },
-        data: { label: "Chapter 3 Entry", attributeSchema: [], attributes: {} },
+        data: { name: "Chapter 3 Entry", attributeSchema: [], attributes: {} },
       },
       {
         id: "me-ch1",
@@ -1058,6 +1188,35 @@ const RAW_TEMPLATES: Omit<ProjectTemplate, "characters">[] = [
       { id: "me-e9", source: "me-hub", target: "me-end3", type: "dialogue", data: { optionText: "Enter the final trial.", conditions: {}, metadata: {} } },
     ] as SerialEdge[],
   },
+  QUEST_CHAIN,
 ];
 
 export const PROJECT_TEMPLATES: ProjectTemplate[] = RAW_TEMPLATES.map(withCast);
+
+/**
+ * A template's nodes and edges with variable ids swapped (Set Variable nodes
+ * and conditions), for inserting into a project that already has a variable
+ * of the same name under another id.
+ */
+export function remapVariableIds(
+  nodes: SerialNode[],
+  edges: SerialEdge[],
+  ids: Map<string, string>,
+): { nodes: SerialNode[]; edges: SerialEdge[] } {
+  if (ids.size === 0) return { nodes, edges };
+  const swap = (id: string) => ids.get(id) ?? id;
+  const remapGroup = (g: ConditionGroup): ConditionGroup => ({
+    ...g,
+    conditions: g.conditions.map((c) => ("logic" in c ? remapGroup(c) : { ...c, variableId: swap(c.variableId) })),
+  });
+  return {
+    nodes: nodes.map((n) => {
+      const action = (n.data as { variableAction?: { variableId: string } }).variableAction;
+      if (n.type !== "action" || !action) return n;
+      return { ...n, data: { ...n.data, variableAction: { ...action, variableId: swap(action.variableId) } } } as SerialNode;
+    }),
+    edges: edges.map((e) => (e.data?.conditionGroup
+      ? { ...e, data: { ...e.data, conditionGroup: remapGroup(e.data.conditionGroup) } }
+      : e)),
+  };
+}

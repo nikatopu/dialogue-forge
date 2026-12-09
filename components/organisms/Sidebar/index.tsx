@@ -12,7 +12,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useVariableStore } from "@/store/useVariableStore";
 import { applyProjectContent } from "@/store/projectContent";
 import { useIsMobile } from "@/hooks/useBreakpoint";
-import { PROJECT_TEMPLATES } from "@/lib/templates";
+import { PROJECT_TEMPLATES, remapVariableIds } from "@/lib/templates";
 import cn from "classnames";
 import type { ProjectTemplate } from "@/lib/templates";
 import { NODE_TEMPLATES } from "./sidebarConfig";
@@ -42,9 +42,11 @@ export function Sidebar() {
     applyProjectContent({
       nodes: t.nodes,
       edges: t.edges,
-      // A template without variables still replaces the previous project's.
+      // A template without variables, quests or chapters still replaces the previous project's.
       variables: t.variables ?? [],
       characters: t.characters,
+      quests: t.quests ?? [],
+      chapters: t.chapters ?? [],
     });
     setProjectName(t.name);
   }
@@ -57,11 +59,23 @@ export function Sidebar() {
   function handleInsert() {
     if (!pendingTemplate) return;
     // Characters are matched by name or added; variables the project lacks
-    // (by name) are added. Neither replaces what's already there.
-    insertGraph(pendingTemplate.nodes, pendingTemplate.edges, pendingTemplate.characters);
+    // (by name) are added, and the template's nodes and conditions point at
+    // the project's variable where one has the same name. Quests and
+    // chapters are added unless the project has them (by id). Nothing that's
+    // already there is replaced.
     const { variables, setVariables } = useVariableStore.getState();
-    const existing = new Set(variables.map((v) => v.name));
-    const missing = (pendingTemplate.variables ?? []).filter((v) => !existing.has(v.name));
+    const byName = new Map(variables.map((v) => [v.name, v.id]));
+    const varIds = new Map<string, string>();
+    for (const v of pendingTemplate.variables ?? []) {
+      const existingId = byName.get(v.name);
+      if (existingId && existingId !== v.id) varIds.set(v.id, existingId);
+    }
+    const { nodes: tNodes, edges: tEdges } = remapVariableIds(pendingTemplate.nodes, pendingTemplate.edges, varIds);
+    insertGraph(tNodes, tEdges, pendingTemplate.characters, {
+      quests: pendingTemplate.quests,
+      chapters: pendingTemplate.chapters,
+    });
+    const missing = (pendingTemplate.variables ?? []).filter((v) => !byName.has(v.name));
     if (missing.length > 0) setVariables([...variables, ...missing]);
     setPendingTemplate(null);
   }
