@@ -20,3 +20,20 @@
   color: var(--accent-magenta-bright);
   font-weight: 500;
 }
+
+.questLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  align-self: flex-start;
+  margin-top: 0.125rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  cursor: pointer;
+
+  &:hover { color: var(--foreground); text-decoration: underline; }
+}

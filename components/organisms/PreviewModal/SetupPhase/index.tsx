@@ -4,17 +4,18 @@ import { useState } from "react";
 import { SlidersHorizontal, Play } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { buildInitialState, type VarState } from "@/lib/simulateVariables";
-import type { ProjectVariable } from "@/types";
+import type { ProjectQuest, ProjectVariable } from "@/types";
 import style from "./SetupPhase.module.scss";
 
 type SetupPhaseProps = {
   variables: ProjectVariable[];
+  quests?: ProjectQuest[];
   onStart: (state: VarState) => void;
   onSkip: () => void;
 };
 
-export function SetupPhase({ variables, onStart, onSkip }: SetupPhaseProps) {
-  const [values, setValues] = useState<VarState>(() => buildInitialState(variables));
+export function SetupPhase({ variables, quests = [], onStart, onSkip }: SetupPhaseProps) {
+  const [values, setValues] = useState<VarState>(() => buildInitialState(variables, quests));
 
   function setValue(id: string, raw: string, type: ProjectVariable["type"]) {
     let coerced: number | boolean | string;
@@ -28,7 +29,10 @@ export function SetupPhase({ variables, onStart, onSkip }: SetupPhaseProps) {
     <div className={style.container}>
       <div className={style.hint}>
         <SlidersHorizontal size={14} className={style.hintIcon} />
-        <p>Set the starting values for your variables. These simulate the game state when the dialogue begins.</p>
+        <p>
+          Set the starting {variables.length > 0 && quests.length > 0 ? "values for your variables and the stage of each quest" : quests.length > 0 ? "stage of each quest" : "values for your variables"}.
+          These simulate the game state when the dialogue begins.
+        </p>
       </div>
 
       <div className={style.rows}>
@@ -56,6 +60,25 @@ export function SetupPhase({ variables, onStart, onSkip }: SetupPhaseProps) {
                 placeholder={String(v.defaultValue)}
               />
             )}
+          </div>
+        ))}
+        {quests.map((q) => (
+          <div key={q.id} className={style.row}>
+            <div className={style.rowLeft}>
+              <p className={style.varName}>{q.name || "Unnamed quest"}</p>
+              <span className={style.varType}>quest</span>
+            </div>
+            <select
+              value={String(values[q.id] ?? "")}
+              onChange={(e) => setValues((v) => ({ ...v, [q.id]: e.target.value }))}
+              className={style.select}
+              aria-label={`Starting stage for ${q.name || "quest"}`}
+            >
+              <option value="">Not started</option>
+              {q.stages.map((s, i) => (
+                <option key={s.id} value={s.id}>{i + 1}. {s.name || "Unnamed stage"}</option>
+              ))}
+            </select>
           </div>
         ))}
       </div>

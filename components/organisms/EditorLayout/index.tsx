@@ -17,6 +17,9 @@ import { SettingsPanel } from "@/components/organisms/SettingsPanel";
 import { WhatsNewModal } from "@/components/organisms/WhatsNewModal";
 import { VariablesPanel } from "@/components/organisms/VariablesPanel";
 import { CharacterLibraryPanel } from "@/components/organisms/CharacterLibraryPanel";
+import { QuestsPanel } from "@/components/organisms/QuestsPanel";
+import { QuestMap } from "@/components/organisms/QuestMap";
+import { TimelineView } from "@/components/organisms/TimelineView";
 import { useGraphStore } from "@/store/useGraphStore";
 import { useValidationStore } from "@/store/useValidationStore";
 import { useEditorStore } from "@/store/useEditorStore";
@@ -46,6 +49,8 @@ export function EditorLayout() {
     setVariablesPanelOpen,
     charactersPanelOpen,
     setCharactersPanelOpen,
+    questsPanelOpen,
+    setQuestsPanelOpen,
   } = useEditorStore();
   const variables = useVariableStore((s) => s.variables);
   const isMobile = useIsMobile();
@@ -60,8 +65,8 @@ export function EditorLayout() {
   useActivationTracking();
 
   useEffect(() => {
-    const run = ({ nodes, edges, characters, settings }: ReturnType<typeof useGraphStore.getState>) =>
-      setIssues(validateGraph(nodes, edges, variables, { characters, settings }));
+    const run = ({ nodes, edges, characters, settings, quests, chapters }: ReturnType<typeof useGraphStore.getState>) =>
+      setIssues(validateGraph(nodes, edges, variables, { characters, settings, quests, chapters }));
     run(useGraphStore.getState());
     return useGraphStore.subscribe(run);
   }, [setIssues, variables]);
@@ -132,6 +137,12 @@ export function EditorLayout() {
             />
             <PanelRail
               side="right"
+              open={questsPanelOpen}
+              onToggle={() => setQuestsPanelOpen(!questsPanelOpen)}
+              label="Quests"
+            />
+            <PanelRail
+              side="right"
               open={variablesPanelOpen}
               onToggle={() => setVariablesPanelOpen(!variablesPanelOpen)}
               label="Variables"
@@ -143,17 +154,19 @@ export function EditorLayout() {
           <>
             <InspectorPanel />
             <CharacterLibraryPanel />
+            <QuestsPanel />
             <VariablesPanel />
           </>
         ) : (
           <motion.div
             className={style.rightDock}
             initial={false}
-            animate={{ width: inspectorOpen || charactersPanelOpen || variablesPanelOpen ? 300 : 0 }}
+            animate={{ width: inspectorOpen || charactersPanelOpen || questsPanelOpen || variablesPanelOpen ? 300 : 0 }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
           >
             <InspectorPanel />
             <CharacterLibraryPanel />
+            <QuestsPanel />
             <VariablesPanel />
           </motion.div>
         )}
@@ -173,6 +186,8 @@ export function EditorLayout() {
       )}
 
       <PreviewModal open={previewOpen} onClose={() => setPreviewOpen(false)} />
+      <QuestMap />
+      <TimelineView />
       <SettingsPanel />
       <WhatsNewModal />
     </div>

@@ -26,7 +26,7 @@ function EmptyGraph() {
 
 export function PreviewModal({ open, onClose }: PreviewModalProps) {
   const s = usePreviewSession(open, onClose);
-  const { nodes, variables, startNodes, phase } = s;
+  const { nodes, variables, quests, hasState, startNodes, phase } = s;
 
   if (!open) return null;
 
@@ -46,9 +46,9 @@ export function PreviewModal({ open, onClose }: PreviewModalProps) {
             <PreviewHeader
               phase={phase}
               stepNumber={stepNumber}
-              showBack={playing && (startNodes.length > 1 || variables.length > 0)}
+              showBack={playing && (startNodes.length > 1 || hasState)}
               showRestart={playing}
-              showStateToggle={playing && variables.length > 0}
+              showStateToggle={playing && hasState}
               statePanelOpen={s.statePanelOpen}
               onBack={s.handleBack}
               onRestart={s.handleRestart}
@@ -57,7 +57,7 @@ export function PreviewModal({ open, onClose }: PreviewModalProps) {
             />
 
             <AnimatePresence>
-              {playing && s.statePanelOpen && variables.length > 0 && (
+              {playing && s.statePanelOpen && hasState && (
                 <motion.div
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
@@ -65,7 +65,7 @@ export function PreviewModal({ open, onClose }: PreviewModalProps) {
                   transition={{ duration: 0.18 }}
                   className={style.statePanelWrap}
                 >
-                  <StatePanel variables={variables} varState={s.varState} changes={s.stateChanges} />
+                  <StatePanel variables={variables} quests={quests} varState={s.varState} changes={s.stateChanges} />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -77,8 +77,9 @@ export function PreviewModal({ open, onClose }: PreviewModalProps) {
                   : phase === "setup" ? (
                     <SetupPhase
                       variables={variables}
+                      quests={quests}
                       onStart={s.handleStartPreview}
-                      onSkip={() => s.handleStartPreview(buildInitialState(variables))}
+                      onSkip={() => s.handleStartPreview(buildInitialState(variables, quests))}
                     />
                   ) : (
                     <DialogueView
@@ -86,6 +87,7 @@ export function PreviewModal({ open, onClose }: PreviewModalProps) {
                       ended={s.ended}
                       varState={s.varState}
                       variables={variables}
+                      quests={quests}
                       onRestart={s.handleRestart}
                       onClose={onClose}
                       choices={s.allOutgoing}

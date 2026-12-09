@@ -26,6 +26,10 @@ import {
   Image as ImageIcon,
   ShieldCheck,
   History,
+  ScrollText,
+  Flag,
+  Eye,
+  AlignLeft,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -39,13 +43,16 @@ const TOC = [
   { id: "node-types", title: "Node Types" },
   { id: "characters", title: "Characters" },
   { id: "building", title: "Building a Graph" },
+  { id: "chapters", title: "Chapters" },
   { id: "selection", title: "Selection & Multi-Select" },
   { id: "shortcuts", title: "Keyboard Shortcuts" },
   { id: "saving", title: "Saving & Loading" },
   { id: "variables", title: "Variables" },
   { id: "interpolation", title: "Variable Interpolation" },
   { id: "conditions", title: "Conditions" },
+  { id: "quests", title: "Quests" },
   { id: "state-preview", title: "State Preview" },
+  { id: "timeline", title: "Timeline" },
   { id: "json-format", title: "The Exported JSON" },
   { id: "runtime", title: "Using the JSON in Your Game" },
 ] as const;
@@ -445,6 +452,55 @@ export function HowToUseContent() {
                   </li>
                 ))}
               </ol>
+            </motion.section>
+
+            {/* 3b. Chapters */}
+            <motion.section
+              id="chapters"
+              aria-labelledby="heading-chapters"
+              variants={childVariant}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+            >
+              <SectionHeading
+                id="heading-chapters"
+                icon={BookOpen}
+                title="Chapters"
+              />
+              <p className="text-sm text-muted-foreground mt-2 mb-4">
+                Chapters split a long story into parts you can work on one at a
+                time. A chapter is a group of start nodes, and everything those
+                start nodes lead to belongs to it.
+              </p>
+              <div className="space-y-3 mt-4">
+                <InfoRow icon={BookOpen} label="Making chapters">
+                  In the sidebar&apos;s{" "}
+                  <strong className="text-foreground">Chapters</strong> section,
+                  click <strong className="text-foreground">Add chapter</strong>.
+                  Double-click a chapter (or use its pencil) to rename it and
+                  give it a description, and use the arrows to put chapters in
+                  story order.
+                </InfoRow>
+                <InfoRow icon={Flag} label="Adding start nodes">
+                  Select a start node and pick its chapter in the inspector, or
+                  choose <em>New chapter…</em> there. The start node shows its
+                  chapter under its name.
+                </InfoRow>
+                <InfoRow icon={Eye} label="Showing one chapter">
+                  Click a chapter to show only its part of the graph, and click
+                  it again (or <strong className="text-foreground">Show all</strong>)
+                  to see everything. Its start nodes are listed under it; click
+                  one to jump to it. Nothing is moved or deleted, nodes you add
+                  meanwhile stay visible, and picking a hidden node from search
+                  or the validation bar shows the whole graph again.
+                </InfoRow>
+                <InfoRow icon={Layers} label="No chapter">
+                  Start nodes without a chapter, and any node no start node
+                  leads to, are under <em>No chapter</em>, so every node shows
+                  in at least one view.
+                </InfoRow>
+              </div>
             </motion.section>
 
             {/* 4. Selection & Multi-Select */}
@@ -916,6 +972,112 @@ export function HowToUseContent() {
               </div>
             </motion.section>
 
+            {/* 9b. Quests */}
+            <motion.section
+              id="quests"
+              aria-labelledby="heading-quests"
+              variants={childVariant}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+            >
+              <SectionHeading
+                id="heading-quests"
+                icon={ScrollText}
+                title="Quests"
+              />
+              <p className="text-sm text-muted-foreground mt-2 mb-4">
+                A <strong className="text-foreground">quest</strong> is a list
+                of stages in story order, such as <em>Talk to the innkeeper</em>,{" "}
+                <em>Search the cellar</em> and <em>Return the ring</em>. Set
+                Variable nodes move it from stage to stage, and choices can
+                check how far it has got. It works like a variable whose value
+                is the current stage. To see one working, load the{" "}
+                <strong className="text-foreground">Quest Chain</strong>{" "}
+                template from the sidebar.
+              </p>
+              <div className="space-y-3 mt-4">
+                <InfoRow icon={ScrollText} label="The Quests panel">
+                  Open it from the{" "}
+                  <strong className="text-foreground">Quests</strong> tab on the
+                  right of the editor, or{" "}
+                  <strong className="text-foreground">Quests</strong> in the
+                  mobile toolbar. A new quest starts with two stages,{" "}
+                  <em>Started</em> and <em>Completed</em>. Rename, reorder and
+                  delete stages, and add notes to any of them. The panel lists
+                  every node and choice that uses the quest; click one to jump
+                  to it.
+                </InfoRow>
+                <InfoRow icon={Network} label="Quest map">
+                  Press <strong className="text-foreground">Quest map</strong>{" "}
+                  in a quest&apos;s panel to see every stage with the nodes that
+                  move the quest there and the choices that check it. Click any
+                  of them to select it on the canvas. An Advance node with
+                  nothing before it that says which stage the quest is at is
+                  listed apart, as advancing from any stage: add a quest
+                  condition to the choice that leads to it to tie it to one
+                  stage.
+                </InfoRow>
+                <InfoRow icon={Flag} label="Endings">
+                  Set a stage to <em>Completes quest</em> or{" "}
+                  <em>Fails quest</em>. Reaching it ends the quest. A quest can
+                  have more than one ending, for example one success and one
+                  failure.
+                </InfoRow>
+                <InfoRow icon={Zap} label="Moving a quest">
+                  Add a Set Variable node and pick the quest.{" "}
+                  <strong className="text-foreground">Advance to the next stage</strong>{" "}
+                  starts a quest that hasn&apos;t started and moves an active
+                  one on; once the quest has ended it does nothing.{" "}
+                  <strong className="text-foreground">Set the stage</strong> jumps
+                  straight to a stage, or back to <em>Not started</em>.
+                </InfoRow>
+                <InfoRow icon={Play} label="Preview">
+                  Preview asks for each quest&apos;s starting stage, shows the
+                  current stage in the state panel, and follows Set Variable
+                  nodes as you play.
+                </InfoRow>
+                <InfoRow icon={ShieldCheck} label="Validation">
+                  The validation bar flags quests with no stages or no ending,
+                  quests nothing starts, quests that can never end, stages
+                  nothing leads to, and nodes or conditions that point at a
+                  deleted quest or stage. Click an issue to open the quest or
+                  jump to the node.
+                </InfoRow>
+              </div>
+              <p className="text-xs font-semibold text-foreground mt-6 mb-2">
+                Quest conditions
+              </p>
+              <p className="text-xs text-muted-foreground mb-3">
+                In a choice&apos;s conditions, pick the quest instead of a
+                variable:
+              </p>
+              <div className="rounded-xl border border-border/50 overflow-hidden">
+                {[
+                      { op: "questAtStage", desc: "is at stage: the quest's current stage is this one" },
+                      { op: "questReachedStage", desc: "has reached stage: this stage or any stage after it in the list" },
+                      { op: "questNotReachedStage", desc: "hasn't reached stage: not started, or at a stage before this one" },
+                      { op: "questNotStarted", desc: "is not started" },
+                      { op: "questActive", desc: "is in progress: started and not ended" },
+                      { op: "questSucceeded", desc: "is completed: at a stage that completes the quest" },
+                      { op: "questFailed", desc: "has failed: at a stage that fails the quest" },
+                ].map((row, i, arr) => (
+                  <div
+                    key={row.op}
+                    className={cn(
+                      "flex items-start gap-3 px-4 py-2.5",
+                      i !== arr.length - 1 && "border-b border-border/30",
+                    )}
+                  >
+                    <code className="text-[11px] font-mono text-primary/80 shrink-0 mt-0.5">
+                      {row.op}
+                    </code>
+                    <p className="text-xs text-muted-foreground">{row.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </motion.section>
+
             {/* 10. State Preview */}
             <motion.section
               id="state-preview"
@@ -977,6 +1139,54 @@ export function HowToUseContent() {
               </div>
             </motion.section>
 
+            {/* 10b. Timeline */}
+            <motion.section
+              id="timeline"
+              aria-labelledby="heading-timeline"
+              variants={childVariant}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+            >
+              <SectionHeading
+                id="heading-timeline"
+                icon={AlignLeft}
+                title="Timeline"
+              />
+              <p className="text-sm text-muted-foreground mt-2 mb-4">
+                The Timeline reads one flow from top to bottom, like a script:
+                every line in order, each choice numbered, and the lines that
+                follow a choice indented under it. Use it to read a scene
+                through or hand it to someone who doesn&apos;t use the editor.
+              </p>
+              <div className="space-y-3 mt-4">
+                <InfoRow icon={AlignLeft} label="Opening it">
+                  <strong className="text-foreground">More options</strong> (⋯)
+                  → <strong className="text-foreground">Timeline</strong> in the
+                  top bar, the Timeline button on phones, or{" "}
+                  <strong className="text-foreground">Read as a script</strong>{" "}
+                  in a Start node&apos;s inspector. Switch flows with{" "}
+                  <em>Read from</em>; start nodes are grouped by chapter.
+                </InfoRow>
+                <InfoRow icon={GitBranch} label="Choices and loops">
+                  Each choice shows its condition next to it. Where the options
+                  meet again, the shared lines carry on below the choice. A line
+                  that has already been shown appears as{" "}
+                  <em>continues at …</em>; click it to scroll back to it.
+                </InfoRow>
+                <InfoRow icon={Eye} label="Back to the canvas">
+                  Press{" "}
+                  <strong className="text-foreground">Show on canvas</strong>{" "}
+                  next to a line (hover it on a computer) to close the Timeline
+                  and select that node.
+                </InfoRow>
+                <InfoRow icon={Copy} label="Copy as text">
+                  Copies the flow as a plain-text script, with speakers,
+                  emotions, choices, conditions and actions.
+                </InfoRow>
+              </div>
+            </motion.section>
+
             {/* 11. The Exported JSON */}
             <motion.section
               id="json-format"
@@ -996,11 +1206,13 @@ export function HowToUseContent() {
                 top-level shape:
               </p>
               <CodeBlock>{`{
-  "version": "1.5.0",                  // file format version (a string)
+  "version": "1.6.0",                  // file format version (a string)
   "name": "My Dialogue",
   "exportedAt": "2025-01-01T00:00:00.000Z",
   "variables": [ ...variable objects... ],
   "characters": [ ...character objects... ],   // new in 1.5.0
+  "quests": [ ...quest objects... ],           // new in 1.6.0
+  "chapters": [ ...chapter objects... ],       // new in 1.6.0, in story order
   "settings": { "requireVoLineIds": false },   // new in 1.5.0
   "nodes": [ ...node objects... ],
   "edges": [ ...edge objects... ]
@@ -1096,6 +1308,51 @@ export function HowToUseContent() {
 }`}</CodeBlock>
 
               <p className="text-sm text-muted-foreground mt-6 mb-3">
+                A <strong className="text-foreground">quest</strong>, and a Set
+                Variable node that moves it:
+              </p>
+              <CodeBlock>{`{
+  "id": "quest-ring",
+  "name": "The Lost Ring",
+  "description": "Find the innkeeper's ring.",
+  "stages": [                                   // in story order
+    { "id": "stage-a1", "name": "Talk to the innkeeper", "description": "" },
+    { "id": "stage-b2", "name": "Search the cellar", "description": "" },
+    { "id": "stage-c3", "name": "Return the ring", "description": "", "outcome": "success" },
+    { "id": "stage-d4", "name": "Sold the ring", "description": "", "outcome": "failure" }
+  ]
+}
+
+// Set Variable on a quest. A quest's value is its current stage id ("" = not started).
+"variableAction": { "variableId": "quest-ring", "operation": "advance" }
+"variableAction": { "variableId": "quest-ring", "operation": "set", "value": "stage-c3" }
+
+// A condition on a quest (in an edge's conditionGroup)
+{ "variableId": "quest-ring", "operator": "questReachedStage", "value": "stage-b2" }`}</CodeBlock>
+              <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
+                <code className="text-[11px] bg-muted/60 px-1 rounded">advance</code>{" "}
+                moves to the first stage from not started, then to the next
+                stage each time, and stays put once the quest is at a stage
+                with an{" "}
+                <code className="text-[11px] bg-muted/60 px-1 rounded">outcome</code>.
+                The quest operators are listed under{" "}
+                <a href="#quests" className="text-primary hover:underline">Quests</a>.
+              </p>
+
+              <p className="text-sm text-muted-foreground mt-6 mb-3">
+                A <strong className="text-foreground">chapter</strong>, and a
+                start node in it:
+              </p>
+              <CodeBlock>{`{ "id": "chapter-x1", "name": "The Inn", "description": "Arrival and the ring." }
+
+{
+  "id": "start-1",
+  "type": "start",
+  "position": { "x": 0, "y": 0 },
+  "data": { "name": "Arrival", "chapterId": "chapter-x1" }   // chapterId is optional
+}`}</CodeBlock>
+
+              <p className="text-sm text-muted-foreground mt-6 mb-3">
                 An <strong className="text-foreground">edge</strong>:
               </p>
               <CodeBlock>{`{
@@ -1163,7 +1420,23 @@ interface NodeData {
   params?: Record<string, string>;
   /** Trigger only — "immediate" | "beforeNext" | "afterNext" */
   executionMode?: string;
+  /** Start nodes only — the chapter, in graph.chapters */
+  chapterId?: string;
   attributes?: Record<string, unknown>;
+}
+
+interface QuestStage {
+  id: string;
+  name: string;
+  description: string;
+  outcome?: "success" | "failure";   // reaching this stage ends the quest
+}
+
+interface Quest {
+  id: string;
+  name: string;
+  description: string;
+  stages: QuestStage[];              // in story order
 }
 
 interface DialogueNode {
@@ -1183,6 +1456,8 @@ interface DialogueGraph {
   version: string;
   name: string;
   characters?: Character[];   // absent in files saved before 1.5.0
+  quests?: Quest[];           // absent in files saved before 1.6.0
+  chapters?: { id: string; name: string; description: string }[];
   nodes: DialogueNode[];
   edges: DialogueEdge[];
 }`}</CodeBlock>

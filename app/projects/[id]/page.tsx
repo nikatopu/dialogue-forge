@@ -33,6 +33,8 @@ export default function ProjectEditorPage() {
           edges: project.graph.edges,
           variables: project.graph.variables,
           characters: project.graph.characters,
+          quests: project.graph.quests,
+          chapters: project.graph.chapters,
           settings: project.graph.settings,
         });
         setProjectName(project.name);

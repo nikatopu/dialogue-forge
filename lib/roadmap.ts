@@ -19,6 +19,75 @@ export interface ChangelogRelease {
 /** Every shipped release, newest first. Mirrors the GitHub release notes. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    version: "v1.6.0",
+    previousVersion: "v1.5.0",
+    title: "Quests & Chapters",
+    date: "Dec 10, 2026",
+    summary:
+      "Track quests from start to finish and organise your story into chapters. Quests move through stages you define, choices can check how far a quest has got, a quest map shows what moves each stage, and a new Timeline reads any flow top to bottom like a script.",
+    sections: [
+      {
+        heading: "Quests",
+        items: [
+          "A Quests panel (Quests on mobile) for each project: create a quest, list its stages in story order, and mark the stages that complete or fail it",
+          "Set Variable nodes advance a quest to its next stage or set it to a given stage",
+          "Choices check a quest with seven conditions: at a stage, reached a stage, not reached it, not started, in progress, completed and failed",
+          "The panel lists every node and choice that uses a quest. Click one to jump to it",
+        ],
+      },
+      {
+        heading: "Quest map",
+        items: [
+          "One view per quest: each stage, the nodes that move the quest there, and the choices that check it",
+          "Advance nodes that could run at any stage are flagged, with a hint on how to tie them to one",
+          "Click anything on the map to select it on the canvas",
+        ],
+      },
+      {
+        heading: "Chapters",
+        items: [
+          "A Chapters section in the sidebar: add, rename, describe, reorder and delete chapters",
+          "Each Start node picks a chapter, and shows it on the canvas",
+          "Pick a chapter to see only its part of the graph. Nothing is hidden for good: Show all brings everything back",
+        ],
+      },
+      {
+        heading: "Timeline",
+        items: [
+          "Read any flow top to bottom, like a script: lines in order, choices numbered with their conditions, and the lines after each choice indented under it",
+          "Loops and repeated lines show as a link back to where they first appear",
+          "Copy a flow as plain text, or jump from any line to the canvas",
+          "Open it from More options, the Timeline button on phones, or Read as a script on a Start node",
+        ],
+      },
+      {
+        heading: "Preview & checks",
+        items: [
+          "Preview asks for each quest's starting stage, shows progress in the state panel and follows quest changes as you play",
+          "The validation bar flags quests with no stages or no ending, quests that can never end, stages nothing reaches, links to deleted quests or stages, and empty chapters",
+        ],
+      },
+      {
+        heading: "Templates, export & older projects",
+        items: [
+          "New Quest Chain template: one quest across three chapters, with a good and a bad ending",
+          "Templates now bring their quests and chapters along, whether you insert or replace",
+          "Exports gain quests and chapters arrays, documented in the How to Use guide",
+          "Projects made before v1.6 open unchanged, with no quests or chapters",
+        ],
+      },
+      {
+        heading: "Fixes",
+        items: [
+          "Preview now checks every condition type. Before, choices with true/false, range, list or object conditions could stay locked",
+          "Start nodes in templates now show their names instead of Unnamed",
+          "Inserting a template into a project that already has a variable with the same name now uses that variable. Before, the template's nodes pointed at one that didn't exist",
+          "Icon buttons in the top bar now have names for screen readers",
+        ],
+      },
+    ],
+  },
+  {
     version: "v1.5.0",
     previousVersion: "v1.4.5",
     title: "Character Library",
@@ -539,7 +608,6 @@ export interface RoadmapItem {
 }
 
 export const ROADMAP: RoadmapItem[] = [
-  { version: "v1.6", title: "Quest & Narrative Systems", status: "planned" },
   { version: "v1.7", title: "Collaboration Workspace", status: "planned" },
   { version: "v1.8", title: "Runtime Ecosystem", status: "planned" },
   { version: "v1.9", title: "Analytics & QA", status: "planned" },

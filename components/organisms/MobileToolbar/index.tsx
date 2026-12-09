@@ -6,6 +6,7 @@ import {
   Search,
   Play,
   Layers,
+  ScrollText,
   Settings,
   SlidersHorizontal,
   Users,
@@ -41,7 +42,16 @@ export function MobileToolbar() {
     setVariablesPanelOpen,
     charactersPanelOpen,
     setCharactersPanelOpen,
+    questsPanelOpen,
+    setQuestsPanelOpen,
   } = useEditorStore();
+
+  // One overlay at a time on a phone.
+  const showOnly = (panel: "cast" | "quests" | "vars") => {
+    setCharactersPanelOpen(panel === "cast" && !charactersPanelOpen);
+    setQuestsPanelOpen(panel === "quests" && !questsPanelOpen);
+    setVariablesPanelOpen(panel === "vars" && !variablesPanelOpen);
+  };
 
   const buttons: ToolBtn[] = [
     {
@@ -81,14 +91,19 @@ export function MobileToolbar() {
     {
       icon: Users,
       label: "Cast",
-      // One overlay at a time on a phone.
-      onClick: () => { setVariablesPanelOpen(false); setCharactersPanelOpen(!charactersPanelOpen); },
+      onClick: () => showOnly("cast"),
       active: charactersPanelOpen,
+    },
+    {
+      icon: ScrollText,
+      label: "Quests",
+      onClick: () => showOnly("quests"),
+      active: questsPanelOpen,
     },
     {
       icon: SlidersHorizontal,
       label: "Vars",
-      onClick: () => { setCharactersPanelOpen(false); setVariablesPanelOpen(!variablesPanelOpen); },
+      onClick: () => showOnly("vars"),
       active: variablesPanelOpen,
     },
     { icon: Settings, label: "Settings", onClick: () => setSettingsOpen(true) },

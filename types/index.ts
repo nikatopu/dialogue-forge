@@ -37,7 +37,10 @@ export type ConditionOperator =
   | "listContains" | "listNotContains" | "listIsEmpty" | "listIsNotEmpty"
   | "lengthEquals" | "lengthGreater" | "lengthLess"
   // object
-  | "hasProperty" | "notHasProperty" | "propertyEquals";
+  | "hasProperty" | "notHasProperty" | "propertyEquals"
+  // quest (v1.6): `variableId` holds the quest's id, `value` a stage id where needed
+  | "questNotStarted" | "questActive" | "questSucceeded" | "questFailed"
+  | "questAtStage" | "questReachedStage" | "questNotReachedStage";
 
 export interface Condition {
   variableId: string;
@@ -55,8 +58,16 @@ export interface ConditionGroup {
   conditions: (Condition | ConditionGroup)[];
 }
 
-export type VariableOperation = "set" | "add" | "subtract" | "multiply" | "divide" | "toggle";
+/**
+ * `advance` is for quests only: move to the next stage. A quest's `set` takes
+ * a stage id as its value ("" puts the quest back to not started).
+ */
+export type VariableOperation = "set" | "add" | "subtract" | "multiply" | "divide" | "toggle" | "advance";
 
+/**
+ * What a Set Variable node does. `variableId` names a project variable or,
+ * since v1.6, a quest (see `ProjectQuest`).
+ */
 export interface VariableAction {
   variableId: string;
   operation: VariableOperation;
@@ -117,6 +128,45 @@ export interface ProjectCharacter {
   voiceNotes: string;
 }
 
+/* ─── Quests and chapters (v1.6) ──────────────────────── */
+
+/**
+ * How a quest ends when it reaches a stage. A stage without an outcome is a
+ * step along the way.
+ */
+export type QuestOutcome = "success" | "failure";
+
+export interface QuestStage {
+  id: string;
+  name: string;
+  description: string;
+  /** Reaching this stage ends the quest. */
+  outcome?: QuestOutcome;
+}
+
+/**
+ * A quest: ordered stages, tracked like a variable. Its runtime value is the
+ * id of the current stage, or "" before it starts. Set Variable nodes move it
+ * (`set` to a stage, or `advance` to the next one); conditions read it.
+ */
+export interface ProjectQuest {
+  id: string;
+  name: string;
+  description: string;
+  /** In story order. */
+  stages: QuestStage[];
+}
+
+/**
+ * A chapter (or scene): a named group of Start nodes. Chapters are kept in
+ * story order; a Start node joins one through `StartNodeData.chapterId`.
+ */
+export interface ProjectChapter {
+  id: string;
+  name: string;
+  description: string;
+}
+
 /** Project-wide switches that aren't tied to one node. */
 export interface ProjectSettings {
   /** Validation: flag character lines that have no VO line ID. Off by default. */
@@ -127,6 +177,8 @@ export interface ProjectSettings {
 
 export interface StartNodeData {
   name: string;
+  /** The chapter this entry point belongs to (v1.6). Absent: no chapter. */
+  chapterId?: string;
   [key: string]: unknown;
 }
 
@@ -203,6 +255,8 @@ export interface GraphSnapshot {
   edges: SerialEdge[];
   variables?: ProjectVariable[];
   characters?: ProjectCharacter[];
+  quests?: ProjectQuest[];
+  chapters?: ProjectChapter[];
   settings?: ProjectSettings;
   metadata?: Record<string, unknown>;
 }
@@ -217,6 +271,9 @@ export interface ProjectContent {
   edges: SerialEdge[];
   variables?: ProjectVariable[];
   characters: ProjectCharacter[];
+  /** v1.6. Optional so content from before v1.6 (and templates) still fits. */
+  quests?: ProjectQuest[];
+  chapters?: ProjectChapter[];
   settings: ProjectSettings;
 }
 
@@ -252,6 +309,8 @@ export interface CloudProject {
     /** Absent on projects saved before v1.5, which never stored their variables. */
     variables?: ProjectVariable[];
     characters?: ProjectCharacter[];
+    quests?: ProjectQuest[];
+    chapters?: ProjectChapter[];
     settings?: ProjectSettings;
     metadata?: Record<string, unknown>;
   };

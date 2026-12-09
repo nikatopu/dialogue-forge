@@ -1,7 +1,9 @@
 import type {
   CharacterNodeData,
+  ProjectChapter,
   ProjectCharacter,
   ProjectContent,
+  ProjectQuest,
   ProjectSettings,
   ProjectVariable,
   SerialEdge,
@@ -13,7 +15,8 @@ import { CURRENT_VERSION } from "@/lib/migrations";
  * The `.forge.json` export. Backward compatible: everything older importers
  * read (`nodes[].data.name`, `dialogue`, `emotion`, `portrait`, edges) is
  * still there. v1.5 adds the `characters` array, plus `characterId`,
- * `voLineId` and `audioFile` on character lines. Documented on /how-to-use.
+ * `voLineId` and `audioFile` on character lines. v1.6 adds `quests` and
+ * `chapters`, plus `chapterId` on Start nodes. Documented on /how-to-use.
  */
 export interface GraphExport {
   version: string;
@@ -21,6 +24,8 @@ export interface GraphExport {
   exportedAt: string;
   variables: ProjectVariable[];
   characters: ProjectCharacter[];
+  quests: ProjectQuest[];
+  chapters: ProjectChapter[];
   settings: ProjectSettings;
   nodes: SerialNode[];
   edges: SerialEdge[];
@@ -37,6 +42,8 @@ export function serializeProject(
     exportedAt: new Date().toISOString(),
     variables: content.variables ?? [],
     characters: content.characters,
+    quests: content.quests ?? [],
+    chapters: content.chapters ?? [],
     settings: content.settings,
     nodes: content.nodes.map(({ id, type, position, data }) => {
       if (type !== "character") return { id, type, position, data };

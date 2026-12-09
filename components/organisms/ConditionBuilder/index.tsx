@@ -2,6 +2,8 @@
 
 import { Plus, GitMerge } from "lucide-react";
 import { useVariableStore } from "@/store/useVariableStore";
+import { useGraphStore } from "@/store/useGraphStore";
+import { QUEST_OPERATORS } from "@/lib/quests";
 import cn from "classnames";
 import type { ConditionGroup, Condition, ConditionLogic } from "@/types";
 import { OPERATORS_BY_TYPE, emptyGroup, emptyCondition } from "./conditionConfig";
@@ -16,7 +18,9 @@ interface ConditionBuilderProps {
 
 export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
   const variables = useVariableStore((s) => s.variables);
+  const quests = useGraphStore((s) => s.quests);
   const group = value ?? emptyGroup();
+  const hasTargets = variables.length > 0 || quests.length > 0;
 
   function setLogic(logic: ConditionLogic) {
     onChange({ ...group, logic });
@@ -37,12 +41,14 @@ export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
       conditions: group.conditions.map((c, i) => {
         if (i !== index || "logic" in c) return c;
         const updated = { ...(c as Condition), ...patch };
-        // When variable changes, reset operator to first valid one for its type
+        // When the variable (or quest) changes, reset the operator to the first valid one for it
         if (patch.variableId) {
+          const isQuest = quests.some((q) => q.id === patch.variableId);
           const varType = variables.find((v) => v.id === patch.variableId)?.type ?? "string";
-          const ops = OPERATORS_BY_TYPE[varType];
+          const ops = isQuest ? QUEST_OPERATORS : OPERATORS_BY_TYPE[varType];
           if (!ops.includes(updated.operator)) updated.operator = ops[0];
           updated.value = "";
+          delete updated.value2;
         }
         return updated;
       }),
@@ -59,7 +65,7 @@ export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
           <span className={style.builderTitle}>Conditions</span>
           {conditions.length > 0 && <span className={style.builderCount}>{conditions.length}</span>}
         </div>
-        {variables.length > 0 && (
+        {hasTargets && (
           <button type="button" onClick={addCondition} className={style.addBtn}>
             <Plus size={11} />
             Add
@@ -67,11 +73,11 @@ export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
         )}
       </div>
 
-      {variables.length === 0 && (
-        <p className={style.noVarsNote}>No variables defined. Open the Variables panel to create some.</p>
+      {!hasTargets && (
+        <p className={style.noVarsNote}>No variables or quests yet. Create some in the Variables or Quests panel.</p>
       )}
 
-      {conditions.length === 0 && variables.length > 0 && (
+      {conditions.length === 0 && hasTargets && (
         <p className={style.emptyNote}>No conditions. This branch is always visible.</p>
       )}
 
@@ -99,6 +105,7 @@ export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
                   key={i}
                   condition={c as Condition}
                   variables={variables}
+                  quests={quests}
                   onUpdate={(patch) => updateCondition(i, patch)}
                   onRemove={() => removeCondition(i)}
                 />
@@ -106,7 +113,7 @@ export function ConditionBuilder({ value, onChange }: ConditionBuilderProps) {
             })}
           </div>
 
-          <ConditionPreview conditions={conditions} logic={group.logic} variables={variables} />
+          <ConditionPreview conditions={conditions} logic={group.logic} variables={variables} quests={quests} />
         </>
       )}
     </div>

@@ -1,11 +1,32 @@
-import type { Condition, ConditionGroup, RuntimeState } from "@/types";
+import type { Condition, ConditionGroup, ProjectQuest, RuntimeState } from "@/types";
+import { evaluateQuestCondition, isQuestOperator } from "@/lib/quests";
+
+/**
+ * A value as a number for comparisons: numbers as they are, numeric strings
+ * converted (a float set by a Set Variable node is stored as typed text),
+ * anything else NaN, which fails every comparison.
+ */
+function toNumber(val: unknown): number {
+  if (typeof val === "number") return val;
+  if (typeof val === "string" && val.trim() !== "") return Number(val);
+  return NaN;
+}
 
 /**
  * Evaluates a single Condition against the current runtime state.
- * Returns true if the condition passes, false otherwise.
+ * Returns true if the condition passes, false otherwise. Quest conditions
+ * (v1.6) need the project's quests, for stage order and outcomes.
  */
-export function evaluateCondition(c: Condition, state: RuntimeState): boolean {
+export function evaluateCondition(c: Condition, state: RuntimeState, quests: ProjectQuest[] = []): boolean {
   const val = state[c.variableId];
+
+  if (isQuestOperator(c.operator)) {
+    const quest = quests.find((q) => q.id === c.variableId);
+    return quest ? evaluateQuestCondition(quest, c, val) : false;
+  }
+
+  // A deleted or unknown variable never satisfies a condition (validation flags it).
+  if (val === undefined) return false;
 
   switch (c.operator) {
     // ── Equality / comparison (number, float, string) ───────────────────────
@@ -14,26 +35,23 @@ export function evaluateCondition(c: Condition, state: RuntimeState): boolean {
     case "!=":
       return val != c.value;
     case ">":
-      return typeof val === "number" && val > Number(c.value);
+      return toNumber(val) > Number(c.value);
     case ">=":
-      return typeof val === "number" && val >= Number(c.value);
+      return toNumber(val) >= Number(c.value);
     case "<":
-      return typeof val === "number" && val < Number(c.value);
+      return toNumber(val) < Number(c.value);
     case "<=":
-      return typeof val === "number" && val <= Number(c.value);
+      return toNumber(val) <= Number(c.value);
 
     // ── Range (number, float) ───────────────────────────────────────────────
-    case "between":
-      return (
-        typeof val === "number" &&
-        val >= Number(c.value) &&
-        val <= Number(c.value2 ?? c.value)
-      );
-    case "notBetween":
-      return (
-        typeof val === "number" &&
-        !(val >= Number(c.value) && val <= Number(c.value2 ?? c.value))
-      );
+    case "between": {
+      const n = toNumber(val);
+      return n >= Number(c.value) && n <= Number(c.value2 ?? c.value);
+    }
+    case "notBetween": {
+      const n = toNumber(val);
+      return !Number.isNaN(n) && !(n >= Number(c.value) && n <= Number(c.value2 ?? c.value));
+    }
 
     // ── String ─────────────────────────────────────────────────────────────
     case "contains":
@@ -96,14 +114,15 @@ export function evaluateCondition(c: Condition, state: RuntimeState): boolean {
  */
 export function evaluateConditionGroup(
   group: ConditionGroup,
-  state: RuntimeState
+  state: RuntimeState,
+  quests: ProjectQuest[] = [],
 ): boolean {
   const results = group.conditions.map((item) => {
     if ("logic" in item) {
       // Nested group
-      return evaluateConditionGroup(item as ConditionGroup, state);
+      return evaluateConditionGroup(item as ConditionGroup, state, quests);
     }
-    return evaluateCondition(item as Condition, state);
+    return evaluateCondition(item as Condition, state, quests);
   });
 
   return group.logic === "AND" ? results.every(Boolean) : results.some(Boolean);

@@ -109,6 +109,8 @@ export function useTopBarActions() {
           edges: result.edges,
           variables: result.variables,
           characters: result.characters,
+          quests: result.quests,
+          chapters: result.chapters,
           settings: result.settings,
         };
         const content = useEditorStore.getState().currentProjectId

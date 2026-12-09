@@ -11,7 +11,7 @@ import type { ForgeNodeType, ForgeNode } from "@/types";
 const NEW_NODE_SIZE = { width: 220, height: 120 };
 
 export function useCanvasInteractions() {
-  const { screenToFlowPosition, fitView, setCenter, getZoom } = useReactFlow();
+  const { screenToFlowPosition, fitView, setCenter, getZoom, getNode, getEdge } = useReactFlow();
   const isMobile = useIsMobile();
   const {
     setSelectedNodeId, setContextMenu, setSearchOpen, setPickingJumpFor, setMobileInspectorOpen,
@@ -82,11 +82,13 @@ export function useCanvasInteractions() {
     useEditorStore.getState().setFocusNodeId(null);
     const node = useGraphStore.getState().nodes.find((n) => n.id === focusNodeId);
     if (!node) return;
+    // Hidden by the chapter filter: show everything rather than centre on nothing.
+    if (getNode(node.id)?.hidden) useEditorStore.getState().setChapterFilter(null);
     setSelectedNodeId(node.id);
     const w = node.measured?.width ?? NEW_NODE_SIZE.width;
     const h = node.measured?.height ?? NEW_NODE_SIZE.height;
     setCenter(node.position.x + w / 2, node.position.y + h / 2, { zoom: Math.max(getZoom(), 1), duration: 400 });
-  }, [focusNodeId, setCenter, getZoom, setSelectedNodeId]);
+  }, [focusNodeId, setCenter, getZoom, getNode, setSelectedNodeId]);
 
   const onNodeClick = useCallback<NodeMouseHandler>((_, node) => {
     const { pickingJumpFor: picking } = useEditorStore.getState();
@@ -142,7 +144,8 @@ export function useCanvasInteractions() {
       return;
     }
     if (ctrl && e.key === "c") {
-      const selectedIds = useGraphStore.getState().nodes.filter((n) => n.selected).map((n) => n.id);
+      // Never what the chapter filter hides: it may still be selected from before.
+      const selectedIds = useGraphStore.getState().nodes.filter((n) => n.selected && !getNode(n.id)?.hidden).map((n) => n.id);
       if (selectedIds.length > 0) copySelected(selectedIds);
       return;
     }
@@ -163,14 +166,14 @@ export function useCanvasInteractions() {
     if (e.key === "Escape") { setPickingJumpFor(null); setSelectedNodeId(null); setContextMenu(null); return; }
     if (e.key === "Delete" || e.key === "Backspace") {
       const { nodes: currentNodes, edges: currentEdges } = useGraphStore.getState();
-      const selectedNodeIds = currentNodes.filter((n) => n.selected).map((n) => n.id);
-      const selectedEdgeIds = currentEdges.filter((ed) => ed.selected).map((ed) => ed.id);
+      const selectedNodeIds = currentNodes.filter((n) => n.selected && !getNode(n.id)?.hidden).map((n) => n.id);
+      const selectedEdgeIds = currentEdges.filter((ed) => ed.selected && !getEdge(ed.id)?.hidden).map((ed) => ed.id);
       if (selectedNodeIds.length > 0 || selectedEdgeIds.length > 0) {
         removeNodes(selectedNodeIds, selectedEdgeIds);
         setSelectedNodeId(null);
       }
     }
-  }, [undo, redo, duplicateNode, copySelected, pasteSelected, removeNodes, setSelectedNodeId, setContextMenu, setSearchOpen, setNodePositions, setPickingJumpFor, fitView]);
+  }, [undo, redo, duplicateNode, copySelected, pasteSelected, removeNodes, setSelectedNodeId, setContextMenu, setSearchOpen, setNodePositions, setPickingJumpFor, fitView, getNode, getEdge]);
 
   return {
     reactFlowWrapper, isMobile,

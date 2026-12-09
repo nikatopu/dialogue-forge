@@ -236,4 +236,20 @@ export const migrations: Migration[] = [
       };
     },
   },
+  {
+    // v1.6.0: quests and chapters. Both start empty; nothing older changes
+    // shape, so a 1.5.0 project opens exactly as it was. Start nodes may now
+    // carry `chapterId`, and Set Variable nodes and conditions may point at a
+    // quest instead of a variable.
+    from: "1.5.0",
+    to: "1.6.0",
+    up(graph): VersionedGraph {
+      return {
+        ...graph,
+        version: "1.6.0",
+        quests: graph.quests ?? [],
+        chapters: graph.chapters ?? [],
+      };
+    },
+  },
 ];

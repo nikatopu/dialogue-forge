@@ -50,3 +50,71 @@
   padding: 0 0.25rem;
   font-size: 0.6875rem;
 }
+
+/* Chapter filter: says what's hidden, and undoes it. */
+.chapterBanner {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.3125rem 0.3125rem 0.3125rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklch, var(--accent-teal) 35%, transparent);
+  background-color: color-mix(in oklch, var(--card) 88%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 16px color-mix(in oklch, var(--shadow-color) 15%, transparent);
+  font-size: 0.75rem;
+  color: var(--foreground);
+}
+
+.chapterBannerIcon {
+  flex-shrink: 0;
+  color: var(--accent-teal);
+}
+
+.chapterBannerText {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  strong {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.chapterBannerCount {
+  margin-left: 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapterBannerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  height: 1.5rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background-color: var(--background);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--foreground);
+  cursor: pointer;
+
+  &:hover { background-color: var(--muted); }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 50%, transparent); }
+}

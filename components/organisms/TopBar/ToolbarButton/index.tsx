@@ -30,7 +30,7 @@ export function ToolbarButton({
           size="icon-sm"
           onClick={onClick}
           disabled={disabled}
-          aria-label={ariaLabel}
+          aria-label={ariaLabel ?? (typeof tooltip === "string" ? tooltip : undefined)}
           className={cn(className, disabled && style.dim)}
         >
           <Icon size={iconSize} />

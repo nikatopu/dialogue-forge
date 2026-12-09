@@ -70,7 +70,7 @@ export function GeneralSection({ onClose }: { onClose: () => void }) {
       <ConfirmModal
         open={confirmClear}
         title="Clear workspace?"
-        message="This will permanently delete all nodes, edges, characters, variables and undo history. This action cannot be undone."
+        message="This will permanently delete all nodes, edges, characters, quests, chapters, variables and undo history. This action cannot be undone."
         confirmLabel="Delete everything"
         onConfirm={() => { clearProjectContent(); setConfirmClear(false); onClose(); }}
         onCancel={() => setConfirmClear(false)}

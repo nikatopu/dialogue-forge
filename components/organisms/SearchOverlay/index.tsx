@@ -33,7 +33,7 @@ function nodeMatchesQuery(node: ForgeNode, query: string): boolean {
 export function SearchOverlay() {
   const { searchOpen, setSearchOpen, setSelectedNodeId } = useEditorStore();
   const { nodes } = useGraphStore();
-  const { setCenter } = useReactFlow();
+  const { setCenter, getNode } = useReactFlow();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -53,11 +53,13 @@ export function SearchOverlay() {
 
   const handleSelect = useCallback(
     (node: ForgeNode) => {
+      // A result hidden by the chapter filter: show everything so it can be seen.
+      if (getNode(node.id)?.hidden) useEditorStore.getState().setChapterFilter(null);
       setSelectedNodeId(node.id);
       setCenter(node.position.x + 100, node.position.y + 60, { zoom: 1.2, duration: 400 });
       setSearchOpen(false);
     },
-    [setSelectedNodeId, setCenter, setSearchOpen],
+    [setSelectedNodeId, setCenter, getNode, setSearchOpen],
   );
 
   const typeBadgeClass = (type: string) => cn(
