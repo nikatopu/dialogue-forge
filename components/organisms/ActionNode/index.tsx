@@ -9,6 +9,7 @@ import { useGraphStore } from "@/store/useGraphStore";
 import { useVariableStore } from "@/store/useVariableStore";
 import { useShallow } from "zustand/react/shallow";
 import cn from "classnames";
+import { describeQuestAction } from "@/lib/quests";
 import type { ActionFlowNode, ActionType } from "@/types";
 import style from "./ActionNode.module.scss";
 
@@ -35,9 +36,14 @@ function ActionNodeComponent({ id, data, selected }: NodeProps<ActionFlowNode>) 
   const branchEdges = useGraphStore(
     useShallow((s) => data.actionType === "branch" ? s.edges.filter((e) => e.source === id) : []),
   );
+  const quest = useGraphStore(
+    (s) => data.actionType === "setVariable" && data.variableAction?.variableId
+      ? s.quests.find((q) => q.id === data.variableAction!.variableId)
+      : undefined,
+  );
   const variableName = useVariableStore(
     (s) => data.actionType === "setVariable" && data.variableAction?.variableId
-      ? (s.variables.find((v) => v.id === data.variableAction!.variableId)?.name ?? "?")
+      ? (s.variables.find((v) => v.id === data.variableAction!.variableId)?.name ?? (quest ? null : "?"))
       : null,
   );
 
@@ -86,7 +92,13 @@ function ActionNodeComponent({ id, data, selected }: NodeProps<ActionFlowNode>) 
         </div>
       )}
 
-      {data.actionType === "setVariable" && data.variableAction && variableName && (
+      {data.actionType === "setVariable" && data.variableAction && quest && (
+        <div className={style.varActionSummary}>
+          <span className={style.varActionName}>{quest.name || "Unnamed quest"}</span>
+          <span className={style.varActionOp}>{describeQuestAction(quest, data.variableAction)}</span>
+        </div>
+      )}
+      {data.actionType === "setVariable" && data.variableAction && !quest && variableName && (
         <div className={style.varActionSummary}>
           <span className={style.varActionName}>{variableName}</span>
           <span className={style.varActionOp}>{formatOp(data.variableAction.operation, data.variableAction.value)}</span>

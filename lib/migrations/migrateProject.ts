@@ -33,6 +33,8 @@ function normalizeRaw(raw: unknown): VersionedGraph {
     characters: Array.isArray(g.characters)
       ? (g.characters as VersionedGraph["characters"])
       : [],
+    quests: Array.isArray(g.quests) ? (g.quests as VersionedGraph["quests"]) : [],
+    chapters: Array.isArray(g.chapters) ? (g.chapters as VersionedGraph["chapters"]) : [],
     settings:
       g.settings && typeof g.settings === "object" && !Array.isArray(g.settings)
         ? (g.settings as VersionedGraph["settings"])

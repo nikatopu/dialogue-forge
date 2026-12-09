@@ -4,7 +4,7 @@ import {
   ReactFlow, ReactFlowProvider, Background, Controls, MiniMap, BackgroundVariant,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { SkipForward } from "lucide-react";
+import { BookOpen, SkipForward, X } from "lucide-react";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useGraphStore } from "@/store/useGraphStore";
 import { nodeTypes } from "@/components/nodes";
@@ -12,7 +12,9 @@ import { edgeTypes } from "@/components/edges";
 import { ContextMenu } from "@/components/organisms/ContextMenu";
 import { SearchOverlay } from "@/components/organisms/SearchOverlay";
 import cn from "classnames";
+import { NO_CHAPTER } from "@/lib/chapters";
 import { useCanvasInteractions } from "./useCanvasInteractions";
+import { useChapterView } from "./useChapterView";
 import { EmptyCanvasState } from "./EmptyCanvasState";
 import { CanvasTools } from "./CanvasTools";
 import style from "./GraphCanvas.module.scss";
@@ -29,8 +31,13 @@ export function GraphCanvas() {
 export { SearchOverlay };
 
 function FlowEditor() {
-  const { pickingJumpFor, mode } = useEditorStore();
-  const { nodes, edges, onNodesChange, onEdgesChange, onConnect } = useGraphStore();
+  const { pickingJumpFor, mode, setChapterFilter } = useEditorStore();
+  const { nodes, edges, chapters, onNodesChange, onEdgesChange, onConnect } = useGraphStore();
+  const { filter, shownNodes, shownEdges, visibleCount } = useChapterView(nodes, edges, chapters);
+  const filterIndex = filter ? chapters.findIndex((c) => c.id === filter) : -1;
+  const filterLabel = filter === NO_CHAPTER
+    ? "No chapter"
+    : filterIndex >= 0 ? `${filterIndex + 1}. ${chapters[filterIndex].name || "Untitled chapter"}` : "";
   const {
     reactFlowWrapper, isMobile, onDragOver, onDrop, onNodeClick, onPaneClick,
     onNodeContextMenu, isValidConnection, onNodeDragStart, onKeyDown,
@@ -49,8 +56,8 @@ function FlowEditor() {
       tabIndex={-1}
     >
       <ReactFlow
-        nodes={nodes}
-        edges={edges}
+        nodes={shownNodes}
+        edges={shownEdges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
@@ -98,6 +105,21 @@ function FlowEditor() {
           <SkipForward size={14} className={style.pickBannerIcon} />
           Click a node to set as jump target — or press
           <kbd className={style.kbd}>Esc</kbd> to cancel
+        </div>
+      )}
+
+      {filter && !pickingJumpFor && (
+        <div className={style.chapterBanner} role="status">
+          <BookOpen size={13} className={style.chapterBannerIcon} />
+          <span className={style.chapterBannerText}>
+            Showing <strong>{filterLabel}</strong>
+            <span className={style.chapterBannerCount}>
+              {visibleCount} of {nodes.length} nodes
+            </span>
+          </span>
+          <button type="button" className={style.chapterBannerBtn} onClick={() => setChapterFilter(null)}>
+            <X size={11} /> Show all
+          </button>
         </div>
       )}
 

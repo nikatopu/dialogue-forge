@@ -1,3 +1,9 @@
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 .note {
   margin-top: 0.5rem;
 }

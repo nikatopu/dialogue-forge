@@ -87,6 +87,8 @@ export function useCloudSync() {
         state.nodes !== prev.nodes ||
         state.edges !== prev.edges ||
         state.characters !== prev.characters ||
+        state.quests !== prev.quests ||
+        state.chapters !== prev.chapters ||
         state.settings !== prev.settings
       ) {
         scheduleSync();

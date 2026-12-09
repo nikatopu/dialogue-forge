@@ -4,6 +4,8 @@ import type {
 } from "@/types";
 import type { VersionedGraph, MigrationReport } from "@/types/migrations";
 import { normalizeCharacters } from "@/lib/characters/library";
+import { normalizeQuests } from "@/lib/quests";
+import { normalizeChapters } from "@/lib/chapters";
 
 const VALID_EXECUTION_MODES = new Set<string>([
   "immediate", "beforeNext", "afterNext",
@@ -109,15 +111,38 @@ export function repairGraph(
     );
   }
 
+  const rawQuests = Array.isArray(graph.quests) ? graph.quests : [];
+  const quests = normalizeQuests(rawQuests);
+  if (quests.length !== rawQuests.length) {
+    localRepairs.push(`Removed ${rawQuests.length - quests.length} invalid or duplicate quest(s)`);
+  }
+
+  const rawChapters = Array.isArray(graph.chapters) ? graph.chapters : [];
+  const chapters = normalizeChapters(rawChapters);
+  if (chapters.length !== rawChapters.length) {
+    localRepairs.push(`Removed ${rawChapters.length - chapters.length} invalid or duplicate chapter(s)`);
+  }
+
+  // A Start node in a chapter that no longer exists simply has no chapter.
+  const chapterIds = new Set(chapters.map((c) => c.id));
+  const nodes = repairedNodes.map((n) => {
+    const chapterId = n.type === "start" ? (n.data as { chapterId?: string }).chapterId : undefined;
+    if (!chapterId || chapterIds.has(chapterId)) return n;
+    localRepairs.push(`Start node ${n.id}: removed link to a missing chapter`);
+    return { ...n, data: { ...n.data, chapterId: undefined } } as SerialNode;
+  });
+
   report.repairs.push(...localRepairs);
   report.removedNodes += removedNodes;
   report.removedEdges += removedEdges;
 
   return {
     ...graph,
-    nodes: repairedNodes,
+    nodes,
     edges: repairedEdges,
     characters,
+    quests,
+    chapters,
     settings: repairSettings(graph.settings),
   };
 }
@@ -195,6 +220,7 @@ function repairNodeData(node: SerialNode, repairs: string[]): SerialNode["data"]
   if (node.type === "start") {
     return {
       name: typeof d.name === "string" ? d.name : "",
+      chapterId: optionalString(d.chapterId),
     };
   }
 

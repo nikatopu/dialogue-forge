@@ -40,6 +40,15 @@ interface EditorStore {
   charactersPanelOpen: boolean;
   /** The character open in the library's editor; null shows the list. */
   editingCharacterId: string | null;
+  /** Whether the Quests panel is open (v1.6) */
+  questsPanelOpen: boolean;
+  /** The quest open in the Quests panel's editor; null shows the list. */
+  editingQuestId: string | null;
+  /**
+   * Canvas filter (v1.6): a chapter id, NO_CHAPTER (lib/chapters) for flows
+   * without one, or null to show everything. Not saved: a reload shows all.
+   */
+  chapterFilter: string | null;
   /**
    * One-shot request to select a node and bring it into view, from outside the
    * canvas (the validation bar). The canvas consumes and clears it.
@@ -77,6 +86,11 @@ interface EditorStore {
   /** Open the library at this character's editor (from a node or a validation issue). */
   openCharacter: (id: string) => void;
   setEditingCharacterId: (id: string | null) => void;
+  setQuestsPanelOpen: (open: boolean) => void;
+  /** Open the Quests panel at this quest's editor (from a validation issue or a node). */
+  openQuest: (id: string) => void;
+  setEditingQuestId: (id: string | null) => void;
+  setChapterFilter: (filter: string | null) => void;
   setFocusNodeId: (id: string | null) => void;
   setPendingNodeAdd: (type: ForgeNodeType | null) => void;
 }
@@ -103,6 +117,9 @@ export const useEditorStore = create<EditorStore>()(
       variablesPanelOpen: false,
       charactersPanelOpen: false,
       editingCharacterId: null,
+      questsPanelOpen: false,
+      editingQuestId: null,
+      chapterFilter: null,
       focusNodeId: null,
       pendingNodeAdd: null,
 
@@ -131,6 +148,10 @@ export const useEditorStore = create<EditorStore>()(
       openCharacter: (id) =>
         set({ charactersPanelOpen: true, editingCharacterId: id, mobileInspectorOpen: false }),
       setEditingCharacterId: (id) => set({ editingCharacterId: id }),
+      setQuestsPanelOpen: (open) => set({ questsPanelOpen: open }),
+      openQuest: (id) => set({ questsPanelOpen: true, editingQuestId: id, mobileInspectorOpen: false }),
+      setEditingQuestId: (id) => set({ editingQuestId: id }),
+      setChapterFilter: (filter) => set({ chapterFilter: filter }),
       setFocusNodeId: (id) => set({ focusNodeId: id }),
       setPendingNodeAdd: (type) => set({ pendingNodeAdd: type }),
     }),

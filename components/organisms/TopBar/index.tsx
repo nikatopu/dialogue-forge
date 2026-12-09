@@ -204,7 +204,7 @@ export function TopBar() {
       <ConfirmModal
         open={confirmClear}
         title="Clear workspace?"
-        message="This will permanently delete all nodes, edges, characters, variables and undo history. This cannot be undone."
+        message="This will permanently delete all nodes, edges, characters, quests, chapters, variables and undo history. This cannot be undone."
         confirmLabel="Delete everything"
         onConfirm={() => {
           useGraphStore.getState().clearGraph();

@@ -6,7 +6,7 @@ import cn from "classnames";
 import { PortraitField } from "@/components/organisms/PortraitField";
 import { CHARACTER_COLORS } from "@/lib/characters/library";
 import type { ProjectCharacter } from "@/types";
-import { CommitField } from "../CommitField";
+import { CommitField } from "@/components/atoms/CommitField";
 import { TagInput } from "./TagInput";
 import { EmotionPortraits } from "./EmotionPortraits";
 import style from "./CharacterEditor.module.scss";

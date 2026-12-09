@@ -1,5 +1,6 @@
 import type {
   SerialNode, SerialEdge, ProjectVariable, VariableType, ProjectCharacter, ProjectSettings,
+  ProjectQuest, ProjectChapter,
 } from "@/types";
 import { migrateProject } from "@/lib/migrations";
 
@@ -10,6 +11,9 @@ export interface ImportResult {
   variables: ProjectVariable[];
   /** The character library. Files from before v1.5 get one built from speaker names. */
   characters: ProjectCharacter[];
+  /** Files from before v1.6 have none. */
+  quests: ProjectQuest[];
+  chapters: ProjectChapter[];
   settings: ProjectSettings;
   name?: string;
 }
@@ -103,6 +107,8 @@ export function parseGraphJson(raw: string): ImportResult | ImportError {
     edges: graph.edges,
     variables,
     characters: graph.characters ?? [],
+    quests: graph.quests ?? [],
+    chapters: graph.chapters ?? [],
     settings: graph.settings ?? {},
     name,
   };

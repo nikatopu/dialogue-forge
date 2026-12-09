@@ -38,7 +38,7 @@ export function NodeInspector({ node }: { node: ForgeNode }) {
         {activeTab === "properties" && (
           <div className={style.bodyPad}>
             {isStart
-              ? <StartNodeProperties data={data as StartNodeData} onUpdate={(p) => updateNodeData(node.id, p)} />
+              ? <StartNodeProperties nodeId={node.id} data={data as StartNodeData} onUpdate={(p) => updateNodeData(node.id, p)} />
               : isCharacter
               ? <CharacterProperties nodeId={node.id} data={data as CharacterNodeData} onUpdate={(p) => updateNodeData(node.id, p)} />
               : <ActionProperties nodeId={node.id} data={data as ActionNodeData} onUpdate={(p) => updateNodeData(node.id, p)} />

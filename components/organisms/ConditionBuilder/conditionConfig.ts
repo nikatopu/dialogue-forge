@@ -37,11 +37,19 @@ export const OPERATOR_LABELS: Record<ConditionOperator, string> = {
   "hasProperty":    "has property",
   "notHasProperty": "does not have property",
   "propertyEquals": "property equals",
+  "questAtStage":         "is at stage",
+  "questReachedStage":    "has reached stage",
+  "questNotReachedStage": "hasn't reached stage",
+  "questNotStarted":      "is not started",
+  "questActive":          "is in progress",
+  "questSucceeded":       "is completed",
+  "questFailed":          "has failed",
 };
 
 /* Operators that require no value input */
 export const NO_VALUE_OPERATORS = new Set<ConditionOperator>([
   "isEmpty", "isNotEmpty", "listIsEmpty", "listIsNotEmpty", "isTrue", "isFalse",
+  "questNotStarted", "questActive", "questSucceeded", "questFailed",
 ]);
 
 /* Operators that require two value inputs (min + max) */

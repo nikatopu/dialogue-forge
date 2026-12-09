@@ -1,7 +1,8 @@
 import type {
   ForgeNode, DialogueEdge, TriggerExecutionMode,
-  ProjectVariable, RuntimeState, VariableType, ConditionGroup,
+  ProjectVariable, ProjectQuest, RuntimeState, VariableType, ConditionGroup,
 } from "@/types";
+import { describeQuestCondition, findStage, isQuestOperator } from "@/lib/quests";
 
 export type Phase = "entry" | "setup" | "playing";
 export interface PreviewHistory { nodeId: string; choiceText?: string; }
@@ -41,9 +42,19 @@ export function formatVariableValue(value: RuntimeState[string], type: VariableT
   return String(value ?? "");
 }
 
-export function formatConditionGroup(group: ConditionGroup, variables: ProjectVariable[]): string {
+/** A quest's runtime value (a stage id) as the stage's name. */
+export function formatQuestValue(quest: ProjectQuest, value: unknown): string {
+  const stage = findStage(quest, value);
+  return stage ? stage.name || "Unnamed stage" : "Not started";
+}
+
+export function formatConditionGroup(group: ConditionGroup, variables: ProjectVariable[], quests: ProjectQuest[] = []): string {
   const parts = group.conditions.map((c) => {
-    if ("logic" in c) return `(${formatConditionGroup(c, variables)})`;
+    if ("logic" in c) return `(${formatConditionGroup(c, variables, quests)})`;
+    if (isQuestOperator(c.operator)) {
+      const quest = quests.find((q) => q.id === c.variableId);
+      return `${quest?.name || "Unknown quest"} ${describeQuestCondition(quest, c)}`;
+    }
     const v = variables.find((vv) => vv.id === c.variableId);
     const name = v?.name ?? c.variableId;
     const opMap: Record<string, string> = { "==": "=", "!=": "≠", ">": ">", ">=": "≥", "<": "<", "<=": "≤", contains: "contains", startsWith: "starts with", endsWith: "ends with" };

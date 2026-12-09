@@ -19,12 +19,13 @@ const LEVEL_CONFIG: Record<IssueLevel, { icon: React.ElementType; colorClass: st
 export function ValidationBar() {
   const [open, setOpen] = useState(false);
   const { issues } = useValidationStore();
-  const { setFocusNodeId, openCharacter } = useEditorStore();
+  const { setFocusNodeId, openCharacter, openQuest } = useEditorStore();
 
-  // Jump to the node; a character issue also opens that character in the library.
+  // Jump to the node; a character or quest issue also opens it in its panel.
   function show(issue: ValidationIssue) {
     if (issue.nodeId) setFocusNodeId(issue.nodeId);
     if (issue.characterId) openCharacter(issue.characterId);
+    if (issue.questId) openQuest(issue.questId);
   }
 
   const errors = issues.filter((i) => i.level === "error");

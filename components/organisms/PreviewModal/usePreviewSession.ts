@@ -9,14 +9,16 @@ import {
 import type { StateChange, VarState } from "@/lib/simulateVariables";
 import type { ActionNodeData, DialogueEdge } from "@/types";
 import {
-  findStartNodes, findFallbackRoot, formatConditionGroup,
+  findStartNodes, findFallbackRoot, formatConditionGroup, formatQuestValue,
   type Phase, type PreviewHistory,
 } from "./previewHelpers";
 
 export function usePreviewSession(open: boolean, onClose: () => void) {
-  const { nodes, edges } = useGraphStore();
+  const { nodes, edges, quests } = useGraphStore();
   const variables = useVariableStore((s) => s.variables);
   const startNodes = findStartNodes(nodes);
+  /** Variables or quests to set up before playing and to show in the state panel. */
+  const hasState = variables.length > 0 || quests.length > 0;
 
   const [selectedStartId, setSelectedStartId] = useState<string | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -31,7 +33,7 @@ export function usePreviewSession(open: boolean, onClose: () => void) {
   useEffect(() => {
     if (!open) return;
     const starts = findStartNodes(nodes);
-    setVarState(buildInitialState(variables));
+    setVarState(buildInitialState(variables, quests));
     setStateChanges([]);
     setHistory([]);
     setEnded(false);
@@ -44,7 +46,7 @@ export function usePreviewSession(open: boolean, onClose: () => void) {
     } else if (starts.length === 1) {
       setSelectedStartId(starts[0].id);
       setCurrentId(starts[0].id);
-      setPhase(variables.length > 0 ? "setup" : "playing");
+      setPhase(hasState ? "setup" : "playing");
     } else {
       setSelectedStartId(null);
       setCurrentId(null);
@@ -65,9 +67,9 @@ export function usePreviewSession(open: boolean, onClose: () => void) {
   const lockedEdgeIds = new Set<string>();
   const lockedEdgeReasons = new Map<string, string>();
   for (const e of allOutgoing) {
-    if (e.data?.conditionGroup && !evaluateConditionGroup(e.data.conditionGroup, varState)) {
+    if (e.data?.conditionGroup && !evaluateConditionGroup(e.data.conditionGroup, varState, quests)) {
       lockedEdgeIds.add(e.id);
-      lockedEdgeReasons.set(e.id, formatConditionGroup(e.data.conditionGroup, variables));
+      lockedEdgeReasons.set(e.id, formatConditionGroup(e.data.conditionGroup, variables, quests));
     }
   }
 
@@ -80,13 +82,15 @@ export function usePreviewSession(open: boolean, onClose: () => void) {
       const d = target.data as ActionNodeData;
       if (d.variableAction?.variableId) {
         setVarState((prev) => {
-          const next = applyVariableAction(d.variableAction!, prev);
-          const varDef = variables.find((v) => v.id === d.variableAction!.variableId);
-          if (varDef && next[varDef.id] !== prev[varDef.id]) {
-            setStateChanges((sc) => [
-              ...sc.slice(-19),
-              { variableId: varDef.id, name: varDef.name, from: prev[varDef.id], to: next[varDef.id] },
-            ]);
+          const next = applyVariableAction(d.variableAction!, prev, quests);
+          const id = d.variableAction!.variableId;
+          const varDef = variables.find((v) => v.id === id);
+          const quest = quests.find((q) => q.id === id);
+          if ((varDef || quest) && next[id] !== prev[id]) {
+            const change = quest
+              ? { variableId: id, name: quest.name || "Unnamed quest", from: formatQuestValue(quest, prev[id]), to: formatQuestValue(quest, next[id]) }
+              : { variableId: id, name: varDef!.name, from: prev[id], to: next[id] };
+            setStateChanges((sc) => [...sc.slice(-19), change]);
           }
           return next;
         });
@@ -95,11 +99,11 @@ export function usePreviewSession(open: boolean, onClose: () => void) {
 
     setCurrentId(target.id);
     if (target.type === "action" && (target.data as ActionNodeData).actionType === "end") setEnded(true);
-  }, [currentId, nodes, variables]);
+  }, [currentId, nodes, variables, quests]);
 
   const handleSelectEntry = useCallback((startId: string) => {
     setSelectedStartId(startId);
-    if (variables.length > 0) {
+    if (hasState) {
       setPhase("setup");
     } else {
       setCurrentId(startId);
@@ -107,7 +111,7 @@ export function usePreviewSession(open: boolean, onClose: () => void) {
       setEnded(false);
       setPhase("playing");
     }
-  }, [variables.length]);
+  }, [hasState]);
 
   const handleStartPreview = useCallback((initialValues: VarState) => {
     setVarState(initialValues);
@@ -119,12 +123,12 @@ export function usePreviewSession(open: boolean, onClose: () => void) {
   }, [selectedStartId, nodes, edges]);
 
   const handleRestart = useCallback(() => {
-    setVarState(buildInitialState(variables));
+    setVarState(buildInitialState(variables, quests));
     setCurrentId(selectedStartId ?? findFallbackRoot(nodes, edges)?.id ?? null);
     setHistory([]);
     setEnded(false);
     setStateChanges([]);
-  }, [selectedStartId, nodes, edges, variables]);
+  }, [selectedStartId, nodes, edges, variables, quests]);
 
   const handleBack = useCallback(() => {
     if (findStartNodes(nodes).length > 1) {
@@ -132,13 +136,13 @@ export function usePreviewSession(open: boolean, onClose: () => void) {
       setCurrentId(null);
       setHistory([]);
       setEnded(false);
-    } else if (phase === "playing" && variables.length > 0) {
+    } else if (phase === "playing" && hasState) {
       setPhase("setup");
     }
-  }, [nodes, phase, variables.length]);
+  }, [nodes, phase, hasState]);
 
   return {
-    nodes, variables, startNodes, phase,
+    nodes, variables, quests, hasState, startNodes, phase,
     currentNode, allOutgoing, lockedEdgeIds, lockedEdgeReasons,
     history, ended, varState, stateChanges,
     statePanelOpen, setStatePanelOpen,

@@ -23,6 +23,8 @@ import type {
   SerialEdge,
   ProjectCharacter,
   ProjectSettings,
+  ProjectQuest,
+  ProjectChapter,
 } from "@/types";
 import { migrateProject, CURRENT_VERSION } from "@/lib/migrations";
 import {
@@ -31,6 +33,8 @@ import {
   mergeCharacters,
   relinkNodes,
 } from "@/lib/characters/library";
+import { createQuest } from "@/lib/quests";
+import { createChapter } from "@/lib/chapters";
 
 function uid(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -63,14 +67,23 @@ interface GraphSnapshot {
   nodes: ForgeNode[];
   edges: DialogueEdge[];
   characters: ProjectCharacter[];
+  quests: ProjectQuest[];
+  chapters: ProjectChapter[];
+}
+
+type SnapshotSource = Pick<GraphStore, "nodes" | "edges" | "characters" | "quests" | "chapters">;
+
+/** The undoable part of the project, as one history entry. */
+function snapshotOf(s: SnapshotSource): GraphSnapshot {
+  return { nodes: s.nodes, edges: s.edges, characters: s.characters, quests: s.quests, chapters: s.chapters };
 }
 
 /** Push current graph onto the past stack and clear redo */
 function snap(
-  s: Pick<GraphStore, "nodes" | "edges" | "characters" | "past">,
+  s: SnapshotSource & Pick<GraphStore, "past">,
 ): Pick<GraphStore, "past" | "future"> {
   return {
-    past: [...s.past.slice(-49), { nodes: s.nodes, edges: s.edges, characters: s.characters }],
+    past: [...s.past.slice(-49), snapshotOf(s)],
     future: [],
   };
 }
@@ -92,6 +105,10 @@ interface GraphStore {
 
   /** The project's character library. Character nodes link to it by `characterId`. */
   characters: ProjectCharacter[];
+  /** Quests (v1.6): ordered stages, moved by Set Variable nodes. */
+  quests: ProjectQuest[];
+  /** Chapters (v1.6), in story order. Start nodes join one by `chapterId`. */
+  chapters: ProjectChapter[];
   /** Project-wide settings (validation switches). */
   settings: ProjectSettings;
 
@@ -118,7 +135,13 @@ interface GraphStore {
   removeNodes: (nodeIds: string[], edgeIds?: string[]) => void;
 
   /* Bulk import (append, remap IDs, offset positions, merge characters by name) */
-  insertGraph: (nodes: SerialNode[], edges: SerialEdge[], characters?: ProjectCharacter[]) => void;
+  insertGraph: (
+    nodes: SerialNode[],
+    edges: SerialEdge[],
+    characters?: ProjectCharacter[],
+    /** Quests and chapters the inserted nodes use; added unless the project has them (by id). */
+    extra?: { quests?: ProjectQuest[]; chapters?: ProjectChapter[] },
+  ) => void;
 
   /* React Flow change handlers */
   onNodesChange: (changes: NodeChange<ForgeNode>[]) => void;
@@ -185,6 +208,28 @@ interface GraphStore {
   /** Set (or clear, with null) the speaker of a character line. */
   setNodeCharacter: (nodeId: string, characterId: string | null) => void;
   setProjectSettings: (patch: Partial<ProjectSettings>) => void;
+
+  /* Quests (v1.6) */
+  /** Add a quest (two stages unless given) and return its id. */
+  addQuest: (fields?: Partial<Omit<ProjectQuest, "id">>) => string;
+  /** Edit a quest; pass `stages` to add, rename, reorder or remove stages. */
+  updateQuest: (id: string, patch: Partial<Omit<ProjectQuest, "id">>) => void;
+  /**
+   * Remove a quest. Nodes and conditions that use it keep pointing at it, so
+   * validation can list them and undo brings everything back.
+   */
+  removeQuest: (id: string) => void;
+
+  /* Chapters (v1.6) */
+  addChapter: (name?: string) => string;
+  updateChapter: (id: string, patch: Partial<Omit<ProjectChapter, "id">>) => void;
+  /** Remove a chapter; its Start nodes are left without one. */
+  removeChapter: (id: string) => void;
+  /** Move a chapter up (-1) or down (+1) in story order. */
+  moveChapter: (id: string, delta: -1 | 1) => void;
+  /** Put a Start node in a chapter, or take it out with null. */
+  setStartChapter: (nodeId: string, chapterId: string | null) => void;
+
   /**
    * Swap portrait references (old → new) everywhere, undo history included.
    * Used after an upload moves a browser-only image to the cloud. Not an undo step.
@@ -203,6 +248,8 @@ interface GraphStore {
     nodes: SerialNode[];
     edges: SerialEdge[];
     characters?: ProjectCharacter[];
+    quests?: ProjectQuest[];
+    chapters?: ProjectChapter[];
     settings?: ProjectSettings;
   }) => void;
   clearGraph: () => void;
@@ -231,6 +278,8 @@ export const useGraphStore = create<GraphStore>()(
       nodes: [],
       edges: [],
       characters: [],
+      quests: [],
+      chapters: [],
       settings: {},
       graphLoads: 0,
       past: [],
@@ -247,13 +296,8 @@ export const useGraphStore = create<GraphStore>()(
           const prev = s.past[s.past.length - 1];
           return {
             past: s.past.slice(0, -1),
-            future: [
-              { nodes: s.nodes, edges: s.edges, characters: s.characters },
-              ...s.future.slice(0, 49),
-            ],
-            nodes: prev.nodes,
-            edges: prev.edges,
-            characters: prev.characters,
+            future: [snapshotOf(s), ...s.future.slice(0, 49)],
+            ...prev,
           };
         }),
 
@@ -262,11 +306,9 @@ export const useGraphStore = create<GraphStore>()(
           if (s.future.length === 0) return s;
           const next = s.future[0];
           return {
-            past: [...s.past.slice(-49), { nodes: s.nodes, edges: s.edges, characters: s.characters }],
+            past: [...s.past.slice(-49), snapshotOf(s)],
             future: s.future.slice(1),
-            nodes: next.nodes,
-            edges: next.edges,
-            characters: next.characters,
+            ...next,
           };
         }),
 
@@ -640,6 +682,76 @@ export const useGraphStore = create<GraphStore>()(
       setProjectSettings: (patch) =>
         set((s) => ({ settings: { ...s.settings, ...patch } })),
 
+      /* ── Quests ── */
+
+      addQuest: (fields = {}) => {
+        const quest = createQuest(fields);
+        set((s) => ({ ...snap(s), quests: [...s.quests, quest] }));
+        return quest.id;
+      },
+
+      updateQuest: (id, patch) =>
+        set((s) => {
+          if (!s.quests.some((q) => q.id === id)) return s;
+          return { ...snap(s), quests: s.quests.map((q) => (q.id === id ? { ...q, ...patch } : q)) };
+        }),
+
+      removeQuest: (id) =>
+        set((s) => ({ ...snap(s), quests: s.quests.filter((q) => q.id !== id) })),
+
+      /* ── Chapters ── */
+
+      addChapter: (name = "") => {
+        const chapter = createChapter(name, get().chapters);
+        set((s) => ({ ...snap(s), chapters: [...s.chapters, chapter] }));
+        return chapter.id;
+      },
+
+      updateChapter: (id, patch) =>
+        set((s) => {
+          if (!s.chapters.some((c) => c.id === id)) return s;
+          return {
+            ...snap(s),
+            chapters: s.chapters.map((c) =>
+              c.id === id ? { ...c, ...patch, name: patch.name !== undefined ? patch.name.trim() : c.name } : c,
+            ),
+          };
+        }),
+
+      removeChapter: (id) =>
+        set((s) => ({
+          ...snap(s),
+          chapters: s.chapters.filter((c) => c.id !== id),
+          nodes: s.nodes.map((n) =>
+            n.type === "start" && (n.data as StartNodeData).chapterId === id
+              ? ({ ...n, data: { ...n.data, chapterId: undefined } } as ForgeNode)
+              : n,
+          ),
+        })),
+
+      moveChapter: (id, delta) =>
+        set((s) => {
+          const from = s.chapters.findIndex((c) => c.id === id);
+          const to = from + delta;
+          if (from < 0 || to < 0 || to >= s.chapters.length) return s;
+          const chapters = [...s.chapters];
+          [chapters[from], chapters[to]] = [chapters[to], chapters[from]];
+          return { ...snap(s), chapters };
+        }),
+
+      setStartChapter: (nodeId, chapterId) =>
+        set((s) => {
+          if (chapterId && !s.chapters.some((c) => c.id === chapterId)) return s;
+          return {
+            ...snap(s),
+            nodes: s.nodes.map((n) =>
+              n.id === nodeId && n.type === "start"
+                ? ({ ...n, data: { ...n.data, chapterId: chapterId ?? undefined } } as ForgeNode)
+                : n,
+            ),
+          };
+        }),
+
       replacePortraitRefs: (changed) =>
         set((s) => {
           if (changed.size === 0) return s;
@@ -661,8 +773,8 @@ export const useGraphStore = create<GraphStore>()(
                 : n;
             });
           const fixSnapshot = (snapshot: GraphSnapshot): GraphSnapshot => ({
+            ...snapshot,
             nodes: fixNodes(snapshot.nodes),
-            edges: snapshot.edges,
             characters: fixCharacters(snapshot.characters),
           });
           return {
@@ -684,12 +796,14 @@ export const useGraphStore = create<GraphStore>()(
           future: [],
         })),
 
-      loadProject: ({ nodes, edges, characters = [], settings = {} }) =>
+      loadProject: ({ nodes, edges, characters = [], quests = [], chapters = [], settings = {} }) =>
         set((s) => ({
           graphLoads: s.graphLoads + 1,
           nodes: toForgeNodes(nodes),
           edges: edges.map((e) => ({ ...e }) as DialogueEdge),
           characters,
+          quests,
+          chapters,
           settings,
           past: [],
           future: [],
@@ -701,11 +815,17 @@ export const useGraphStore = create<GraphStore>()(
           nodes: [],
           edges: [],
           characters: [],
+          quests: [],
+          chapters: [],
           settings: {},
         })),
 
-      insertGraph: (newNodes, newEdges, incomingCharacters = []) =>
+      insertGraph: (newNodes, newEdges, incomingCharacters = [], extra = {}) =>
         set((s) => {
+          const questIds = new Set(s.quests.map((q) => q.id));
+          const chapterIds = new Set(s.chapters.map((c) => c.id));
+          const quests = [...s.quests, ...(extra.quests ?? []).filter((q) => !questIds.has(q.id))];
+          const chapters = [...s.chapters, ...(extra.chapters ?? []).filter((c) => !chapterIds.has(c.id))];
           const merged = mergeCharacters(s.characters, incomingCharacters);
           newNodes = relinkNodes(newNodes, merged.idMap);
 
@@ -741,6 +861,8 @@ export const useGraphStore = create<GraphStore>()(
             ...snap(s),
             graphLoads: s.graphLoads + 1,
             characters: merged.characters,
+            quests,
+            chapters,
             nodes: [...s.nodes, ...mapped],
             edges: [...s.edges, ...mappedEdges],
           };
@@ -751,6 +873,8 @@ export const useGraphStore = create<GraphStore>()(
       partialize: (s) => ({
         _graphVersion: CURRENT_VERSION,
         characters: s.characters,
+        quests: s.quests,
+        chapters: s.chapters,
         settings: s.settings,
         nodes: s.nodes.map(({ id, type, position, data }) => ({
           id,
@@ -774,6 +898,8 @@ export const useGraphStore = create<GraphStore>()(
           nodes?: SerialNode[];
           edges?: SerialEdge[];
           characters?: ProjectCharacter[];
+          quests?: ProjectQuest[];
+          chapters?: ProjectChapter[];
           settings?: ProjectSettings;
         };
         const { graph, report } = migrateProject(
@@ -782,6 +908,8 @@ export const useGraphStore = create<GraphStore>()(
             nodes: raw.nodes ?? [],
             edges: raw.edges ?? [],
             characters: raw.characters ?? [],
+            quests: raw.quests ?? [],
+            chapters: raw.chapters ?? [],
             settings: raw.settings ?? {},
           },
           "local-draft",
@@ -794,6 +922,8 @@ export const useGraphStore = create<GraphStore>()(
             nodes: graph.nodes,
             edges: graph.edges,
             characters: graph.characters,
+            quests: graph.quests,
+            chapters: graph.chapters,
             settings: graph.settings,
           });
         }

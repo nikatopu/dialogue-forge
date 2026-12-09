@@ -1,50 +1,43 @@
 import type {
   ProjectVariable,
+  ProjectQuest,
   ConditionGroup,
-  Condition,
   VariableAction,
 } from "@/types";
+import { evaluateConditionGroup as evaluateFullGroup } from "@/lib/evaluateCondition";
+import { applyQuestAction } from "@/lib/quests";
 
+/**
+ * Runtime state for Preview: one entry per variable (its value) and, since
+ * v1.6, one per quest (its current stage id, "" before it starts).
+ */
 export type VarState = Record<string, number | boolean | string | string[] | Record<string, unknown>>;
 
-export function buildInitialState(variables: ProjectVariable[]): VarState {
+export function buildInitialState(variables: ProjectVariable[], quests: ProjectQuest[] = []): VarState {
   const state: VarState = {};
   for (const v of variables) {
     state[v.id] = v.defaultValue;
   }
+  for (const q of quests) {
+    state[q.id] = "";
+  }
   return state;
 }
 
-export function evaluateConditionGroup(group: ConditionGroup, state: VarState): boolean {
-  const results = group.conditions.map((c) => {
-    if ("logic" in c) return evaluateConditionGroup(c, state);
-    return evaluateCondition(c as Condition, state);
-  });
-  return group.logic === "AND" ? results.every(Boolean) : results.some(Boolean);
+/**
+ * Whether a choice's conditions hold. Uses the same evaluator for every
+ * operator the condition builder offers, quests included.
+ */
+export function evaluateConditionGroup(group: ConditionGroup, state: VarState, quests: ProjectQuest[] = []): boolean {
+  return evaluateFullGroup(group, state, quests);
 }
 
-function evaluateCondition(condition: Condition, state: VarState): boolean {
-  const value = state[condition.variableId];
-  if (value === undefined) return false;
-
-  const cv = condition.value;
-  switch (condition.operator) {
-    case "==":         return value == cv;
-    case "!=":         return value != cv;
-    case ">":          return Number(value) > Number(cv);
-    case ">=":         return Number(value) >= Number(cv);
-    case "<":          return Number(value) < Number(cv);
-    case "<=":         return Number(value) <= Number(cv);
-    case "contains":   return String(value).includes(String(cv));
-    case "startsWith": return String(value).startsWith(String(cv));
-    case "endsWith":   return String(value).endsWith(String(cv));
-    default:           return false;
-  }
-}
-
-export function applyVariableAction(action: VariableAction, state: VarState): VarState {
+export function applyVariableAction(action: VariableAction, state: VarState, quests: ProjectQuest[] = []): VarState {
   const current = state[action.variableId];
   if (current === undefined) return state;
+
+  const quest = quests.find((q) => q.id === action.variableId);
+  if (quest) return { ...state, [quest.id]: applyQuestAction(quest, action, current) };
 
   let next: number | boolean | string;
   switch (action.operation) {

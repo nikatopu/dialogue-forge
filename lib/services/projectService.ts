@@ -31,6 +31,8 @@ function toCloudProject(row: {
       edges: (graph.edges ?? []) as CloudProject["graph"]["edges"],
       variables: Array.isArray(graph.variables) ? graph.variables : undefined,
       characters: Array.isArray(graph.characters) ? graph.characters : undefined,
+      quests: Array.isArray(graph.quests) ? graph.quests : undefined,
+      chapters: Array.isArray(graph.chapters) ? graph.chapters : undefined,
       settings: graph.settings,
     },
     nodeCount: nodes.length,
@@ -114,6 +116,8 @@ function migrateGraph(
       edges: graph.edges,
       variables: hadVariables ? graph.variables : undefined,
       characters: graph.characters ?? [],
+      quests: graph.quests ?? [],
+      chapters: graph.chapters ?? [],
       settings: graph.settings ?? {},
     },
     wasModified: report.wasModified,
@@ -267,6 +271,8 @@ export const projectService = {
       edges: g.edges,
       variables: g.variables,
       characters: g.characters ?? [],
+      quests: g.quests ?? [],
+      chapters: g.chapters ?? [],
       settings: g.settings ?? {},
     };
     try {

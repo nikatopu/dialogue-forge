@@ -4,17 +4,19 @@ import { SlidersHorizontal, ArrowRight } from "lucide-react";
 import cn from "classnames";
 import { Separator } from "@/components/atoms/Separator";
 import type { StateChange, VarState } from "@/lib/simulateVariables";
-import type { ProjectVariable } from "@/types";
-import { formatVariableValue } from "../previewHelpers";
+import type { ProjectQuest, ProjectVariable } from "@/types";
+import { QUEST_STATUS_LABELS, questStatus } from "@/lib/quests";
+import { formatQuestValue, formatVariableValue } from "../previewHelpers";
 import style from "./StatePanel.module.scss";
 
 type StatePanelProps = {
   variables: ProjectVariable[];
+  quests?: ProjectQuest[];
   varState: VarState;
   changes: StateChange[];
 };
 
-export function StatePanel({ variables, varState, changes }: StatePanelProps) {
+export function StatePanel({ variables, quests = [], varState, changes }: StatePanelProps) {
   const recentIds = new Set(changes.slice(-5).map((c) => c.variableId));
   return (
     <div className={style.panel}>
@@ -22,7 +24,7 @@ export function StatePanel({ variables, varState, changes }: StatePanelProps) {
       <div className={style.inner}>
         <p className={style.title}>
           <SlidersHorizontal size={11} />
-          Variable State
+          {quests.length > 0 ? (variables.length > 0 ? "Variables and quests" : "Quests") : "Variable State"}
         </p>
         <div className={style.grid}>
           {variables.map((v) => {
@@ -32,6 +34,19 @@ export function StatePanel({ variables, varState, changes }: StatePanelProps) {
               <div key={v.id} className={cn(style.item, changed && style.itemChanged)}>
                 <span className={style.varName}>{v.name}</span>
                 <code className={cn(style.val, changed && style.valChanged)}>{formatVariableValue(val, v.type)}</code>
+              </div>
+            );
+          })}
+          {quests.map((q) => {
+            const changed = recentIds.has(q.id);
+            const status = questStatus(q, varState[q.id]);
+            return (
+              <div key={q.id} className={cn(style.item, changed && style.itemChanged)} title={QUEST_STATUS_LABELS[status]}>
+                <span className={style.varName}>{q.name || "Unnamed quest"}</span>
+                <code className={cn(style.val, changed && style.valChanged)}>
+                  {formatQuestValue(q, varState[q.id])}
+                  {(status === "succeeded" || status === "failed") && ` · ${QUEST_STATUS_LABELS[status]}`}
+                </code>
               </div>
             );
           })}

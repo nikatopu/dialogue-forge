@@ -8,6 +8,7 @@ import { ScrollArea } from "@/components/atoms/ScrollArea";
 import { Separator } from "@/components/atoms/Separator";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useGraphStore } from "@/store/useGraphStore";
+import { useShallow } from "zustand/react/shallow";
 import { useVariableStore } from "@/store/useVariableStore";
 import { applyProjectContent } from "@/store/projectContent";
 import { useIsMobile } from "@/hooks/useBreakpoint";
@@ -16,6 +17,7 @@ import cn from "classnames";
 import type { ProjectTemplate } from "@/lib/templates";
 import { NODE_TEMPLATES } from "./sidebarConfig";
 import { Section } from "./Section";
+import { ChaptersSection } from "./ChaptersSection";
 import { NodeTypeCard } from "./NodeTypeCard";
 import { TemplateCard } from "./TemplateCard";
 import { TemplateActionModal } from "./TemplateActionModal";
@@ -23,10 +25,14 @@ import style from "./Sidebar.module.scss";
 
 export function Sidebar() {
   const { sidebarOpen, setSidebarOpen, setProjectName } = useEditorStore();
-  const { nodes, insertGraph } = useGraphStore();
+  const { nodes, insertGraph, chapterCount } = useGraphStore(useShallow((s) => ({
+    nodes: s.nodes,
+    insertGraph: s.insertGraph,
+    chapterCount: s.chapters.length,
+  })));
   const isMobile = useIsMobile();
   const [search, setSearch] = useState("");
-  const [openSections, setOpenSections] = useState({ nodes: true, templates: false });
+  const [openSections, setOpenSections] = useState({ nodes: true, chapters: true, templates: false });
   const [pendingTemplate, setPendingTemplate] = useState<ProjectTemplate | null>(null);
 
   const toggle = (key: keyof typeof openSections) =>
@@ -130,6 +136,12 @@ export function Sidebar() {
                   ? filteredTemplates.map((node) => <NodeTypeCard key={node.type} node={node} />)
                   : <p className={style.emptySearch}>No nodes match &ldquo;{search}&rdquo;</p>
                 }
+              </Section>
+
+              <Separator className={style.sectionSeparator} />
+
+              <Section label="Chapters" open={openSections.chapters} onToggle={() => toggle("chapters")} badge={chapterCount}>
+                <ChaptersSection />
               </Section>
 
               <Separator className={style.sectionSeparator} />

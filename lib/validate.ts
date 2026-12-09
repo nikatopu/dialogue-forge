@@ -7,12 +7,16 @@ import type {
   ProjectVariable,
   ProjectCharacter,
   ProjectSettings,
+  ProjectQuest,
+  ProjectChapter,
   ConditionGroup,
   Condition,
   VariableType,
   ConditionOperator,
 } from "@/types";
 import { validateInterpolation } from "@/lib/interpolation";
+import { QUEST_STAGE_OPERATORS, isQuestOperator, reachableStages, stageIndex } from "@/lib/quests";
+import { startsByChapter } from "@/lib/chapters";
 
 export type IssueLevel = "error" | "warning" | "info";
 
@@ -25,12 +29,17 @@ export interface ValidationIssue {
   edgeId?: string;
   /** For character-library issues: the character to open in the library. */
   characterId?: string;
+  /** For quest issues (v1.6): the quest to open in the Quests panel. */
+  questId?: string;
 }
 
-/** The project's character library, for the character rules. */
+/** Project-level content the rules need beyond the graph and variables. */
 export interface CharacterContext {
   characters: ProjectCharacter[];
   settings: ProjectSettings;
+  /** v1.6 */
+  quests?: ProjectQuest[];
+  chapters?: ProjectChapter[];
 }
 
 export function validateGraph(
@@ -49,6 +58,8 @@ export function validateGraph(
   }
 
   const varMap = new Map(variables.map((v) => [v.id, v]));
+  const quests = library?.quests ?? [];
+  const questMap = new Map(quests.map((q) => [q.id, q]));
 
   /* ── Build edge maps ── */
   const nodeIds = new Set(nodes.map((n) => n.id));
@@ -185,24 +196,56 @@ export function validateGraph(
 
       /* setVariable-specific checks */
       if (d.actionType === "setVariable") {
+        const quest = d.variableAction?.variableId ? questMap.get(d.variableAction.variableId) : undefined;
         if (!d.variableAction?.variableId) {
           push({
             level: "warning",
             code: "set_variable_missing",
-            message: `Set Variable node "${d.label || "Unnamed"}" has no variable selected`,
+            message: `Set Variable node "${d.label || "Unnamed"}" has no variable or quest selected`,
             nodeId: node.id,
           });
-        } else if (variables.length > 0 && !varMap.has(d.variableAction.variableId)) {
+        } else if (quest) {
+          const { operation, value } = d.variableAction;
+          if (operation !== "set" && operation !== "advance") {
+            push({
+              level: "warning",
+              code: "variable_type_mismatch",
+              message: `"${d.label || "Unnamed"}" uses "${operation}" on quest "${quest.name}"; quests can only be set to a stage or advanced`,
+              nodeId: node.id,
+              questId: quest.id,
+            });
+          } else if (operation === "set" && typeof value === "string" && value !== "" && stageIndex(quest, value) < 0) {
+            push({
+              level: "error",
+              code: "quest_stage_missing",
+              message: `"${d.label || "Unnamed"}" sets quest "${quest.name}" to a stage that was deleted`,
+              nodeId: node.id,
+              questId: quest.id,
+            });
+          }
+        } else if (
+          !varMap.has(d.variableAction.variableId) &&
+          (variables.length > 0 || quests.length > 0 || d.variableAction.variableId.startsWith("quest-"))
+        ) {
+          const wasQuest = d.variableAction.variableId.startsWith("quest-");
           push({
             level: "error",
             code: "set_variable_unknown",
-            message: `Set Variable node "${d.label || "Unnamed"}" references a deleted variable`,
+            message: `Set Variable node "${d.label || "Unnamed"}" references a deleted ${wasQuest ? "quest" : "variable"}`,
             nodeId: node.id,
           });
         } else if (d.variableAction?.variableId && varMap.has(d.variableAction.variableId)) {
           const variable = varMap.get(d.variableAction.variableId)!;
           const op = d.variableAction.operation;
           const val = d.variableAction.value;
+          if (op === "advance") {
+            push({
+              level: "warning",
+              code: "variable_type_mismatch",
+              message: `"${d.label || "Unnamed"}" uses "advance" on "${variable.name}", which only works on quests`,
+              nodeId: node.id,
+            });
+          }
           // Type-mismatch: numeric operations on non-number variables
           if (
             variable.type !== "number" &&
@@ -262,7 +305,7 @@ export function validateGraph(
     }
 
     if (e.data?.conditionGroup) {
-      const condIssues = validateConditionGroup(e.data.conditionGroup, varMap, e.id);
+      const condIssues = validateConditionGroup(e.data.conditionGroup, varMap, e.id, questMap);
       issues.push(...condIssues.map((ci) => ({ id: `v${seq++}`, ...ci })));
     }
   }
@@ -271,6 +314,10 @@ export function validateGraph(
   if (library) {
     for (const issue of validateCharacters(nodes, library)) push(issue);
   }
+
+  /* ── Quests and chapters (v1.6) ── */
+  for (const issue of validateQuests(nodes, quests)) push(issue);
+  for (const issue of validateChapters(nodes, library?.chapters ?? [])) push(issue);
 
   /* ── Cycle detection (DFS) ── */
   if (hasCycle(nodes, edges)) {
@@ -297,19 +344,52 @@ function validateConditionGroup(
   group: ConditionGroup,
   varMap: Map<string, ProjectVariable>,
   edgeId: string,
+  questMap: Map<string, ProjectQuest> = new Map(),
 ): Omit<ValidationIssue, "id">[] {
-  if (varMap.size === 0) return []; // No variables defined yet — skip
-
   const issues: Omit<ValidationIssue, "id">[] = [];
 
   for (const c of group.conditions) {
     if ("logic" in c) {
-      issues.push(...validateConditionGroup(c, varMap, edgeId));
+      issues.push(...validateConditionGroup(c, varMap, edgeId, questMap));
       continue;
     }
 
     const condition = c as Condition;
     if (!condition.variableId) continue;
+
+    // Quest conditions (v1.6)
+    const quest = questMap.get(condition.variableId);
+    if (quest || isQuestOperator(condition.operator)) {
+      if (!quest) {
+        issues.push({
+          level: "error",
+          code: "condition_unknown_variable",
+          message: "Condition checks a deleted quest",
+          edgeId,
+        });
+      } else if (!isQuestOperator(condition.operator)) {
+        issues.push({
+          level: "warning",
+          code: "condition_type_mismatch",
+          message: `Condition on quest "${quest.name}" uses a variable operator`,
+          edgeId,
+          questId: quest.id,
+        });
+      } else if (QUEST_STAGE_OPERATORS.has(condition.operator) && stageIndex(quest, condition.value) < 0) {
+        issues.push({
+          level: condition.value === "" ? "warning" : "error",
+          code: condition.value === "" ? "condition_quest_stage_unset" : "quest_stage_missing",
+          message: condition.value === ""
+            ? `Condition on quest "${quest.name}" has no stage picked`
+            : `Condition on quest "${quest.name}" checks a stage that was deleted`,
+          edgeId,
+          questId: quest.id,
+        });
+      }
+      continue;
+    }
+
+    if (varMap.size === 0) continue; // No variables defined yet — skip
 
     if (!varMap.has(condition.variableId)) {
       issues.push({
@@ -359,6 +439,88 @@ function validateConditionGroup(
   }
 
   return issues;
+}
+
+/**
+ * Quest rules (v1.6): every quest has stages and an ending, something starts
+ * it, it can finish, and every stage can be reached.
+ */
+function validateQuests(nodes: ForgeNode[], quests: ProjectQuest[]): Omit<ValidationIssue, "id">[] {
+  const issues: Omit<ValidationIssue, "id">[] = [];
+  if (quests.length === 0) return issues;
+
+  const setters = new Map<string, { nodeId: string; action: NonNullable<ActionNodeData["variableAction"]> }[]>();
+  for (const n of nodes) {
+    if (n.type !== "action") continue;
+    const d = n.data as ActionNodeData;
+    if (d.actionType !== "setVariable" || !d.variableAction?.variableId) continue;
+    const list = setters.get(d.variableAction.variableId) ?? [];
+    list.push({ nodeId: n.id, action: d.variableAction });
+    setters.set(d.variableAction.variableId, list);
+  }
+
+  for (const quest of quests) {
+    const name = quest.name.trim() || "Unnamed quest";
+    if (quest.stages.length === 0) {
+      issues.push({ level: "warning", code: "quest_no_stages", message: `Quest "${name}" has no stages`, questId: quest.id });
+      continue;
+    }
+
+    const own = setters.get(quest.id) ?? [];
+    if (own.length === 0) {
+      issues.push({
+        level: "info",
+        code: "quest_never_started",
+        message: `Nothing starts quest "${name}": no Set Variable node moves it`,
+        questId: quest.id,
+      });
+    }
+
+    const endings = quest.stages.filter((s) => s.outcome);
+    if (endings.length === 0) {
+      issues.push({
+        level: "warning",
+        code: "quest_no_ending",
+        message: `Quest "${name}" has no ending: mark a stage as completing or failing it`,
+        questId: quest.id,
+      });
+    }
+    if (own.length === 0) continue;
+
+    const reachable = reachableStages(quest, own.map((s) => s.action));
+    if (endings.length > 0 && !endings.some((s) => reachable.has(s.id))) {
+      issues.push({
+        level: "warning",
+        code: "quest_cannot_finish",
+        message: `Quest "${name}" can't finish: no Set Variable node reaches an ending stage`,
+        questId: quest.id,
+        nodeId: own[0].nodeId,
+      });
+    }
+    for (const stage of quest.stages) {
+      if (reachable.has(stage.id)) continue;
+      issues.push({
+        level: "info",
+        code: "quest_stage_unreachable",
+        message: `Stage "${stage.name.trim() || "Unnamed stage"}" of quest "${name}" is never reached`,
+        questId: quest.id,
+      });
+    }
+  }
+  return issues;
+}
+
+/** Chapter rules (v1.6): a chapter with no Start nodes is probably unfinished. */
+function validateChapters(nodes: ForgeNode[], chapters: ProjectChapter[]): Omit<ValidationIssue, "id">[] {
+  if (chapters.length === 0) return [];
+  const groups = startsByChapter(nodes, chapters);
+  return chapters
+    .filter((c) => (groups.get(c.id) ?? []).length === 0)
+    .map((c) => ({
+      level: "info" as const,
+      code: "chapter_empty",
+      message: `Chapter "${c.name.trim() || "Untitled"}" has no Start nodes`,
+    }));
 }
 
 /**

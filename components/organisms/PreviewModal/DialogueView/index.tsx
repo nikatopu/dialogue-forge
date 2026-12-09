@@ -11,9 +11,10 @@ import { interpolateText } from "@/lib/interpolation";
 import type { VarState } from "@/lib/simulateVariables";
 import type {
   ForgeNode, CharacterNodeData, ActionNodeData, StartNodeData,
-  ProjectVariable, RuntimeState,
+  ProjectVariable, ProjectQuest, RuntimeState,
 } from "@/types";
-import { TRIGGER_ACCENT, EXECUTION_LABELS, formatOpSymbol } from "../previewHelpers";
+import { describeQuestAction } from "@/lib/quests";
+import { TRIGGER_ACCENT, EXECUTION_LABELS, formatOpSymbol, formatQuestValue } from "../previewHelpers";
 import { ChoiceList, type ChoiceListProps } from "./ChoiceList";
 import style from "./DialogueView.module.scss";
 
@@ -22,12 +23,13 @@ type DialogueViewProps = {
   ended: boolean;
   varState: VarState;
   variables: ProjectVariable[];
+  quests?: ProjectQuest[];
   onRestart: () => void;
   onClose: () => void;
 } & ChoiceListProps;
 
 export function DialogueView({
-  currentNode, ended, varState, variables, onRestart, onClose,
+  currentNode, ended, varState, variables, quests = [], onRestart, onClose,
   choices, lockedEdgeIds, lockedEdgeReasons, onChoice,
 }: DialogueViewProps) {
   const choiceProps: ChoiceListProps = { choices, lockedEdgeIds, lockedEdgeReasons, onChoice };
@@ -41,7 +43,7 @@ export function DialogueView({
   if (currentNode.type === "character") {
     return <CharacterStep data={currentNode.data as CharacterNodeData} varState={varState} variables={variables} choiceProps={choiceProps} />;
   }
-  return <ActionStep data={currentNode.data as ActionNodeData} varState={varState} variables={variables} choiceProps={choiceProps} />;
+  return <ActionStep data={currentNode.data as ActionNodeData} varState={varState} variables={variables} quests={quests} choiceProps={choiceProps} />;
 }
 
 function StartStep({ data, choiceProps }: { data: StartNodeData; choiceProps: ChoiceListProps }) {
@@ -86,11 +88,11 @@ function CharacterStep({ data, varState, variables, choiceProps }: {
   );
 }
 
-function ActionStep({ data, varState, variables, choiceProps }: {
-  data: ActionNodeData; varState: VarState; variables: ProjectVariable[]; choiceProps: ChoiceListProps;
+function ActionStep({ data, varState, variables, quests, choiceProps }: {
+  data: ActionNodeData; varState: VarState; variables: ProjectVariable[]; quests: ProjectQuest[]; choiceProps: ChoiceListProps;
 }) {
   if (data.actionType === "trigger") return <TriggerStep data={data} choiceProps={choiceProps} />;
-  if (data.actionType === "setVariable") return <SetVariableStep data={data} varState={varState} variables={variables} choiceProps={choiceProps} />;
+  if (data.actionType === "setVariable") return <SetVariableStep data={data} varState={varState} variables={variables} quests={quests} choiceProps={choiceProps} />;
   return (
     <div className={style.stack}>
       <div className={style.actionStep}>
@@ -102,11 +104,12 @@ function ActionStep({ data, varState, variables, choiceProps }: {
   );
 }
 
-function SetVariableStep({ data, varState, variables, choiceProps }: {
-  data: ActionNodeData; varState: VarState; variables: ProjectVariable[]; choiceProps: ChoiceListProps;
+function SetVariableStep({ data, varState, variables, quests, choiceProps }: {
+  data: ActionNodeData; varState: VarState; variables: ProjectVariable[]; quests: ProjectQuest[]; choiceProps: ChoiceListProps;
 }) {
   const va = data.variableAction;
   const varDef = va ? variables.find((v) => v.id === va.variableId) : null;
+  const quest = va ? quests.find((q) => q.id === va.variableId) : undefined;
   const currentVal = va && varDef ? varState[va.variableId] : null;
   return (
     <div className={style.stack}>
@@ -115,6 +118,12 @@ function SetVariableStep({ data, varState, variables, choiceProps }: {
         <div>
           <p className={style.setVarLabel}>Set Variable</p>
           <p className={style.setVarName}>{data.label || "Set Variable"}</p>
+          {quest && va && (
+            <p className={style.setVarExpr}>
+              <code>{quest.name || "Unnamed quest"} {describeQuestAction(quest, va)}</code>
+              <span className={style.setVarCurrent}> (now: {formatQuestValue(quest, varState[quest.id])})</span>
+            </p>
+          )}
           {varDef && va && (
             <p className={style.setVarExpr}>
               <code>{varDef.name} {formatOpSymbol(va.operation)} {va.operation === "toggle" ? "!current" : String(va.value ?? "")}</code>

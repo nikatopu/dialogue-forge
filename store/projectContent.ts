@@ -29,6 +29,8 @@ export function applyProjectContent(content: Partial<ProjectContent> & Pick<Proj
     nodes: content.nodes,
     edges: content.edges,
     characters: content.characters ?? [],
+    quests: content.quests ?? [],
+    chapters: content.chapters ?? [],
     settings: content.settings ?? {},
   });
   if (content.variables) useVariableStore.getState().setVariables(content.variables);
@@ -36,18 +38,20 @@ export function applyProjectContent(content: Partial<ProjectContent> & Pick<Proj
 
 /** The project open in the editor, in its saved (serialisable) form. */
 export function readProjectContent(): ProjectContent {
-  const { nodes, edges, characters, settings } = useGraphStore.getState();
+  const { nodes, edges, characters, quests, chapters, settings } = useGraphStore.getState();
   const { variables } = useVariableStore.getState();
   return {
     nodes: toSerialNodes(nodes),
     edges: toSerialEdges(edges),
     variables,
     characters,
+    quests,
+    chapters,
     settings,
   };
 }
 
-/** Empty the editor: graph, cast, settings and variables. */
+/** Empty the editor: graph, cast, quests, chapters, settings and variables. */
 export function clearProjectContent(): void {
   useGraphStore.getState().clearGraph();
   useVariableStore.getState().clearVariables();
