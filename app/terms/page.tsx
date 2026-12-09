@@ -63,8 +63,8 @@ export default function TermsPage() {
           {OPERATOR.legalName && (
             <p>
               Dialogue Forge is run by {OPERATOR.legalName}
-              {OPERATOR.address ? `, ${OPERATOR.address}` : ""} (&#34;we&#34;,
-              &#34;us&#34;).
+              {OPERATOR.address ? `, ${OPERATOR.address}, ${OPERATOR.country}` : ""}{" "}
+              (&#34;we&#34;, &#34;us&#34;).
             </p>
           )}
         </Section>

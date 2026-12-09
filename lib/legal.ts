@@ -12,15 +12,15 @@
 export const OPERATOR: {
   /** Legal name, e.g. a company's registered name or an individual entrepreneur's name. */
   legalName: string | null;
-  /** Registered address, one line. */
+  /** Registered address, one line, without the country (the pages add it). */
   address: string | null;
   /** Country whose law applies (see the Terms' "Governing law"). */
   country: string;
   /** Where support, privacy and refund questions go. */
   contactEmail: string;
 } = {
-  legalName: null,
-  address: null,
+  legalName: "Nikoloz Topuridze",
+  address: "Nutsubidze Plato 3rd Micro District, 2nd Quarter, 3rd Building, Apt 11",
   country: "Georgia",
   contactEmail: "support@dialogueforge.org",
 };

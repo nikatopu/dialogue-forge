@@ -68,7 +68,7 @@ export default function PrivacyPage() {
             {OPERATOR.legalName ? (
               <>
                 Dialogue Forge is run by {OPERATOR.legalName}
-                {OPERATOR.address ? `, ${OPERATOR.address}` : ""}. We are the
+                {OPERATOR.address ? `, ${OPERATOR.address}, ${OPERATOR.country}` : ""}. We are the
                 controller of the personal data described here: we decide why
                 and how it&#39;s used.
               </>
