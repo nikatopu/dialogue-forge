@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Cloud, Download, LogOut, GitBranch, Globe, Loader2, Upload, User } from "lucide-react";
+import { Cloud, CreditCard, Download, LogOut, GitBranch, Globe, Loader2, Upload, User } from "lucide-react";
+import Link from "next/link";
 import cn from "classnames";
 import { Button } from "@/components/atoms/Button";
 import { Separator } from "@/components/atoms/Separator";
@@ -86,6 +87,15 @@ export function AccountSection() {
             </div>
             <div className={style.usageBar}>
               <div className={cn(style.usageFill, cloudProjectCount >= FREE_PLAN_CLOUD_LIMIT && style.usageFillLimit)} style={{ width: `${Math.min(100, (cloudProjectCount / FREE_PLAN_CLOUD_LIMIT) * 100)}%` }} />
+            </div>
+          </div>
+          <div className={style.settingCard}>
+            <div className={style.settingRow}>
+              <div>
+                <p className={style.settingTitle}>Plan: Free</p>
+                <p className={style.settingDesc}>Pro and Premium are coming soon, with more cloud space.</p>
+              </div>
+              <Link href="/pricing" className={style.planLink}><CreditCard size={14} />See plans</Link>
             </div>
           </div>
           {emailPreference.status !== "unavailable" && (

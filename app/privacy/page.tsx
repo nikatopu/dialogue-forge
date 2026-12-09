@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Workflow } from "lucide-react";
 import { SiteFooter } from "@/components/organisms/SiteFooter";
+import { OPERATOR } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Dialogue Forge",
@@ -10,7 +11,9 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const LAST_UPDATED = "December 7, 2026";
+const LAST_UPDATED = "December 9, 2026";
+
+const link = "text-primary underline underline-offset-2 hover:opacity-80 transition-opacity";
 
 export default function PrivacyPage() {
   return (
@@ -60,12 +63,33 @@ export default function PrivacyPage() {
           </p>
         </Section>
 
+        <Section title="Who we are">
+          <p>
+            {OPERATOR.legalName ? (
+              <>
+                Dialogue Forge is run by {OPERATOR.legalName}
+                {OPERATOR.address ? `, ${OPERATOR.address}` : ""}. We are the
+                controller of the personal data described here: we decide why
+                and how it&#39;s used.
+              </>
+            ) : (
+              <>
+                The people who run Dialogue Forge are the controller of the
+                personal data described here: we decide why and how it&#39;s
+                used.
+              </>
+            )}{" "}
+            For anything about your data, email{" "}
+            <a href={`mailto:${OPERATOR.contactEmail}`} className={link}>{OPERATOR.contactEmail}</a>.
+          </p>
+        </Section>
+
         <Section title="Information we collect">
           <Subsection title="When you use the editor (no account)">
             <p>
-              Nothing. Your dialogue projects, including any character
-              portraits you add, are stored only in your browser and never
-              transmitted to our servers.
+              None of your work. Your dialogue projects, including any
+              character portraits you add, are stored only in your browser and
+              never transmitted to our servers.
             </p>
           </Subsection>
 
@@ -98,6 +122,35 @@ export default function PrivacyPage() {
               where you can turn it off again at any time. Every product email
               has an unsubscribe link. We store your choice and when you made it.
               We never sell, rent or share email addresses.
+            </p>
+          </Subsection>
+
+          <Subsection title="When you contact support">
+            <p>
+              The <Link href="/support" className={link}>support form</Link> sends
+              us your email address, the topic you pick and your message. It
+              reaches our inbox as an email, delivered by Resend, and we use it
+              only to reply to you.
+            </p>
+          </Subsection>
+
+          <Subsection title="When you buy a paid plan">
+            <p>
+              Pro and Premium aren&#39;t on sale yet; this is how it works once
+              they are. Paddle.com, our reseller and Merchant of Record, runs the
+              checkout. Paddle collects your payment details, name, email,
+              billing country and anything else it needs for tax and fraud
+              checks, under its own{" "}
+              <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener noreferrer" className={link}>privacy notice</a>.
+              <strong> We never see or store your card details.</strong>
+            </p>
+            <p>
+              Paddle tells us which account bought which plan, so we store
+              Paddle&#39;s customer and subscription IDs, your plan, whether you
+              pay monthly or yearly, the subscription&#39;s status, when the
+              current period ends and whether you&#39;ve cancelled. We send
+              Paddle your account ID and email so the purchase lands on the
+              right account.
             </p>
           </Subsection>
 
@@ -165,21 +218,66 @@ export default function PrivacyPage() {
           </Subsection>
         </Section>
 
-        <Section title="How we use your information">
+        <Section title="How we use your information, and why we may">
           <ul>
             <li>
-              To authenticate you and associate cloud projects with your account
-            </li>
-            <li>To display your profile in the app (name, avatar)</li>
-            <li>
-              To email you about your own account when needed, and to send
-              product emails if you opted in
+              <strong>To run your account, cloud projects and any paid
+              plan</strong> — signing you in, saving your projects and portraits,
+              showing your profile, applying your plan. We need this to provide
+              the Service you asked for (performance of a contract).
             </li>
             <li>
-              To understand how Dialogue Forge is used so we can improve it
+              <strong>To answer support requests and email you about your own
+              account</strong> when needed. Also needed to provide the Service.
+            </li>
+            <li>
+              <strong>To understand how Dialogue Forge is used</strong> with
+              cookieless PostHog analytics, and to keep the Service secure and
+              free of abuse. These are our legitimate interests, kept narrow: no
+              content, no names, no advertising profiles. You can object by
+              emailing us, or turn analytics off with Do Not Track or Global
+              Privacy Control.
+            </li>
+            <li>
+              <strong>Google Analytics, Microsoft Clarity and product
+              emails</strong> run only with your consent, which you can withdraw
+              at any time (Cookie preferences in the footer; Settings → Account
+              for emails).
+            </li>
+            <li>
+              <strong>Payment and tax records</strong> are kept by Paddle as
+              Merchant of Record, as the law requires of it.
             </li>
           </ul>
           <p>We do not sell, share, or use your data for advertising.</p>
+        </Section>
+
+        <Section title="How long we keep it">
+          <ul>
+            <li>
+              Account details, cloud projects and portraits: until you delete
+              them or ask us to delete your account. Deleting a project deletes
+              its portraits.
+            </li>
+            <li>
+              Subscription records: while your account exists, so your plan
+              keeps working. Paddle keeps its own payment and tax records for as
+              long as tax law requires.
+            </li>
+            <li>
+              Your product-email choice: while your account exists, with the
+              date you made it, so we can show you agreed.
+            </li>
+            <li>
+              Support emails: as long as we need them to help you and keep a
+              record of what we agreed, then deleted.
+            </li>
+            <li>
+              Analytics: kept under PostHog&#39;s, Google&#39;s and
+              Microsoft&#39;s retention settings for our accounts, tied only to
+              a random ID.
+            </li>
+          </ul>
         </Section>
 
         <Section title="Data storage">
@@ -215,6 +313,19 @@ export default function PrivacyPage() {
             you delete the project, and ones you replaced or removed are
             cleaned up the next time you open it. Don&#39;t upload images you need to keep private.
           </p>
+          <p>
+            We protect what we store with HTTPS everywhere and database rules
+            that only let your own account read or change your projects, and
+            we keep access to the systems behind them to the people who run
+            Dialogue Forge.
+          </p>
+          <p>
+            Some of the services below store or process data outside your
+            country, including in the United States. Where data leaves the EU,
+            the EEA or the UK, those providers use the safeguards the law
+            requires, such as the European Commission&#39;s Standard Contractual
+            Clauses.
+          </p>
         </Section>
 
         <Section title="Third-party services">
@@ -229,6 +340,22 @@ export default function PrivacyPage() {
               >
                 Supabase Privacy Policy
               </a>
+            </li>
+            <li>
+              <strong>Vercel</strong> — hosts the website. Like any web host, it
+              processes your IP address and browser details to deliver pages and
+              block abuse.{" "}
+              <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className={link}>Vercel Privacy Policy</a>
+            </li>
+            <li>
+              <strong>Resend</strong> — delivers messages sent through the
+              support form.{" "}
+              <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className={link}>Resend Privacy Policy</a>
+            </li>
+            <li>
+              <strong>Paddle</strong>{" "}— payments for Pro and Premium, as our
+              reseller and Merchant of Record, once they&#39;re on sale.{" "}
+              <a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener noreferrer" className={link}>Paddle Privacy Notice</a>
             </li>
             <li>
               <strong>Google OAuth</strong> — optional sign-in provider.{" "}
@@ -307,7 +434,25 @@ export default function PrivacyPage() {
               <strong>Portability</strong> — all projects export as standard
               JSON files you can use in any runtime.
             </li>
+            <li>
+              <strong>Correction</strong> — your name and picture come from
+              your Google or GitHub profile; change them there, or ask us.
+            </li>
+            <li>
+              <strong>Objection and withdrawing consent</strong>{" "}— object to
+              analytics, or withdraw consent for cookies or product emails, at
+              any time. Withdrawing doesn&#39;t affect what happened before.
+            </li>
+            <li>
+              <strong>Complaints</strong>{" "}— you can complain to the data
+              protection authority where you live. We&#39;d like the chance to
+              put it right first, so please write to us too.
+            </li>
           </ul>
+          <p>
+            To use any of these rights, email us from the address you signed
+            in with. We reply within one month.
+          </p>
         </Section>
 
         <Section title="Cookies & local storage">
@@ -366,11 +511,8 @@ export default function PrivacyPage() {
         <Section title="Contact">
           <p>
             Questions or requests about your data? Reach out at{" "}
-            <a
-              href="mailto:support@dialogueforge.org"
-              className="text-primary underline underline-offset-2 hover:opacity-80 transition-opacity"
-            >
-              support@dialogueforge.org
+            <a href={`mailto:${OPERATOR.contactEmail}`} className={link}>
+              {OPERATOR.contactEmail}
             </a>
             .
           </p>

@@ -193,6 +193,7 @@ export default function ProjectsPage() {
                 style={{ width: `${Math.min(100, (cloudProjectCount / FREE_PLAN_CLOUD_LIMIT) * 100)}%` }}
               />
             </div>
+            <Link href="/pricing" className={style.usagePlanLink}>Need more? Pro is coming soon</Link>
           </div>
         )}
       </aside>

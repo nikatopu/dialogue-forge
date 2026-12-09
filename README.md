@@ -373,7 +373,9 @@ dialogue-forge/
 │   ├── roadmap/              # Public roadmap
 │   ├── how-to-use/           # Documentation
 │   ├── auth/                 # Auth callback
+│   ├── pricing/              # Plans and prices (Pro and Premium: coming soon)
 │   ├── privacy/              # Privacy policy
+│   ├── refund-policy/        # Refund policy
 │   └── terms/                # Terms of service
 │
 ├── components/

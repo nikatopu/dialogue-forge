@@ -12,11 +12,15 @@ export function SiteFooter() {
         </p>
         <SocialLinks className={style.social} />
         <nav className={style.nav}>
+          <Link href="/pricing" className={style.link}>Pricing</Link>
+          <span className={style.separator}>·</span>
           <Link href="/support" className={style.link}>Support</Link>
           <span className={style.separator}>·</span>
           <Link href="/privacy" className={style.link}>Privacy Policy</Link>
           <span className={style.separator}>·</span>
           <Link href="/terms" className={style.link}>Terms of Service</Link>
+          <span className={style.separator}>·</span>
+          <Link href="/refund-policy" className={style.link}>Refund Policy</Link>
           <span className={style.separator}>·</span>
           <CookiePreferencesLink className={style.link} />
         </nav>

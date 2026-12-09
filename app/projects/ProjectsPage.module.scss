@@ -109,6 +109,21 @@
   color: var(--muted-foreground);
 }
 
+.usagePlanLink {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.625rem;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  transition: color 0.15s;
+
+  &:hover {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
 .usageCount {
   font-size: 0.625rem;
   font-weight: 500;

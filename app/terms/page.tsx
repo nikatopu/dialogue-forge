@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Workflow } from "lucide-react";
 import { SiteFooter } from "@/components/organisms/SiteFooter";
+import { PLANS, formatBytes } from "@/lib/billing/plans";
+import { OPERATOR, REFUND_WINDOW_DAYS } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Terms of Service | Dialogue Forge",
@@ -9,7 +11,10 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const LAST_UPDATED = "May 25, 2026";
+const LAST_UPDATED = "December 9, 2026";
+
+const FREE = PLANS.free.limits;
+const link = "text-primary underline underline-offset-2 hover:opacity-80 transition-opacity";
 
 export default function TermsPage() {
   return (
@@ -52,9 +57,16 @@ export default function TermsPage() {
             use the Service.
           </p>
           <p>
-            These terms apply to all users — guests using the editor locally and
-            signed-in users with cloud projects.
+            These terms apply to all users — guests using the editor locally,
+            signed-in users with cloud projects, and anyone on a paid plan.
           </p>
+          {OPERATOR.legalName && (
+            <p>
+              Dialogue Forge is run by {OPERATOR.legalName}
+              {OPERATOR.address ? `, ${OPERATOR.address}` : ""} (&#34;we&#34;,
+              &#34;us&#34;).
+            </p>
+          )}
         </Section>
 
         <Section title="The Service">
@@ -64,9 +76,13 @@ export default function TermsPage() {
             structured JSON for use in game engines and interactive experiences.
           </p>
           <p>
-            The Service is provided free of charge. The free plan includes local
-            editing (unlimited) and up to 5 cloud-synced projects for signed-in
-            users.
+            The Service has a Free plan and two paid plans, Pro and Premium,
+            described on the{" "}
+            <Link href="/pricing" className={link}>Pricing</Link> page. The Free
+            plan costs nothing and includes the whole editor, unlimited local
+            projects and, for signed-in users, up to {FREE.cloudProjects}{" "}cloud
+            projects. Pro and Premium aren&#39;t on sale yet; the &#34;Paid
+            plans&#34; section below applies once they are.
           </p>
         </Section>
 
@@ -133,10 +149,61 @@ export default function TermsPage() {
             independent backup.
           </p>
           <p>
-            We reserve the right to enforce plan limits (currently 5 cloud
-            projects per account). Projects exceeding limits may become
-            read-only until you delete others to free capacity.
+            Each plan has limits. The Free plan allows {FREE.cloudProjects} cloud
+            projects of up to {formatBytes(FREE.projectBytes)} each and{" "}
+            {formatBytes(FREE.portraitBytes)}{" "}of uploaded portraits. If you move
+            to a plan with lower limits, nothing is deleted: you can keep
+            opening, saving and exporting your projects, but can&#39;t add cloud
+            projects or let a project grow beyond the new limits until
+            you&#39;re back under them.
           </p>
+        </Section>
+
+        <Section title="Paid plans">
+          <p>
+            Our order process is conducted by our online reseller Paddle.com.
+            Paddle.com is the Merchant of Record for all our orders. Paddle
+            provides all customer service inquiries and handles returns.
+            Paddle&#39;s{" "}
+            <a href="https://www.paddle.com/legal/checkout-buyer-terms" target="_blank" rel="noopener noreferrer" className={link}>buyer terms</a>{" "}
+            also apply to your purchase.
+          </p>
+          <ul>
+            <li>
+              Pro and Premium are subscriptions, billed monthly or yearly in
+              advance. They renew automatically at the end of each period until
+              you cancel.
+            </li>
+            <li>
+              You can cancel at any time from the{" "}
+              <Link href="/pricing" className={link}>Pricing</Link>{" "}page. You keep
+              the plan until the end of the period you paid for, and you
+              aren&#39;t charged again.
+            </li>
+            <li>
+              Refunds: ask within {REFUND_WINDOW_DAYS} days of any payment for a
+              full refund. See the{" "}
+              <Link href="/refund-policy" className={link}>Refund Policy</Link>.
+            </li>
+            <li>
+              Prices are in US dollars. Any sales tax or VAT is calculated by
+              Paddle and shown at checkout before you pay.
+            </li>
+            <li>
+              If we change a plan&#39;s price, we&#39;ll email you at least 30
+              days before the new price applies to your subscription, so you can
+              cancel first.
+            </li>
+            <li>
+              Features marked &#34;later&#34; on the Pricing page are planned,
+              not promised. You pay for what&#39;s available when you buy.
+            </li>
+            <li>
+              If we stop offering a paid plan, or close your account for any
+              reason other than a breach of these Terms, we&#39;ll refund the
+              unused part of the period you paid for.
+            </li>
+          </ul>
         </Section>
 
         <Section title="Availability & changes">
@@ -221,11 +288,8 @@ export default function TermsPage() {
         <Section title="Contact">
           <p>
             Questions about these Terms? Email us at{" "}
-            <a
-              href="mailto:support@dialogueforge.org"
-              className="text-primary underline underline-offset-2 hover:opacity-80 transition-opacity"
-            >
-              support@dialogueforge.org
+            <a href={`mailto:${OPERATOR.contactEmail}`} className={link}>
+              {OPERATOR.contactEmail}
             </a>
             .
           </p>
