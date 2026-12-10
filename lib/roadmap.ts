@@ -24,7 +24,7 @@ export const CHANGELOG: ChangelogRelease[] = [
     title: "Quests & Chapters",
     date: "Dec 10, 2026",
     summary:
-      "Track quests from start to finish and organise your story into chapters. Quests move through stages you define, choices can check how far a quest has got, a quest map shows what moves each stage, and a new Timeline reads any flow top to bottom like a script.",
+      "Track quests from start to finish and organise your story into chapters. Quests move through stages you define, choices can check how far a quest has got, a quest map shows what moves each stage, and a new Timeline reads any flow top to bottom like a script. There's also a Pricing page for the paid plans that are coming soon.",
     sections: [
       {
         heading: "Quests",
@@ -74,6 +74,14 @@ export const CHANGELOG: ChangelogRelease[] = [
           "Templates now bring their quests and chapters along, whether you insert or replace",
           "Exports gain quests and chapters arrays, documented in the How to Use guide",
           "Projects made before v1.6 open unchanged, with no quests or chapters",
+        ],
+      },
+      {
+        heading: "Plans & policies",
+        items: [
+          "A Pricing page. Free keeps the whole editor; Pro and Premium are coming soon at the prices shown, and Notify me emails you when they open",
+          "Settings → Account shows your plan",
+          "A new Refund Policy (a full refund within 14 days of any payment), plus updated Terms of Service and Privacy Policy ahead of paid plans",
         ],
       },
       {
