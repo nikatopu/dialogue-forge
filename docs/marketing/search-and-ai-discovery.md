@@ -23,12 +23,12 @@ The question: can search and AI-assistant traffic grow 10,000×, with most peopl
 
 | Problem | Effect | Status |
 | --- | --- | --- |
-| Every page's canonical tag pointed at the homepage (inherited from `app/layout.tsx`) | Google is told /how-to-use (3,762 words, the best content on the site), /pricing, /roadmap and /support are copies of `/`, so it has little reason to rank them | Fixed (1.7-09) |
-| Canonical says `dialogueforge.org`, but that address 308-redirects to `www.dialogueforge.org` | Conflicting signals about which address is real | **Needs the Vercel setting in step 1 below** |
+| Every page's canonical tag pointed at the homepage (inherited from `app/layout.tsx`) | Google is told /how-to-use (3,762 words, the best content on the site), /pricing, /roadmap and /support are copies of `/`, so it has little reason to rank them | Fixed in v1.6.1 (1.7-09) |
+| Canonical says `dialogueforge.org`, but that address 308-redirects to `www.dialogueforge.org` | Conflicting signals about which address is real | Fixed: `dialogueforge.org` is the primary domain since 12 Dec 2026; www redirects to it |
 | Titles doubled: "How to Use \| Dialogue Forge \| Dialogue Forge" | Wasted title space in results | Fixed |
 | No sitemap.xml | Pages found only by following links | Fixed |
 | Support FAQ answers only rendered after a click | Crawlers and AI assistants saw the questions, not the answers | Fixed |
-| No structured data, no FAQ on the landing page (378 words of text), no llms.txt, no comparison page | Little for an assistant to quote | Fixed (MK-13, MK-20) |
+| No structured data, no FAQ on the landing page (378 words of text), no llms.txt, no comparison page | Little for an assistant to quote | Fixed in v1.6.1 (MK-13, MK-20) |
 
 AI crawlers (OAI-SearchBot, GPTBot, ClaudeBot, PerplexityBot), Bingbot and YandexBot all get HTTP 200: nothing blocks them.
 
@@ -88,7 +88,7 @@ The ceiling is set by how many people look for a tool like this, not by how well
 | Stage | What it takes | Google, people a month | All sources, people a month |
 | --- | --- | --- | --- |
 | Today | — | 11 | 92 |
-| A. Fixes live and indexed | This change, steps 1–5 below | 20–60 | 120–200 |
+| A. Fixes live and indexed | v1.6.1, steps 1–5 below | 20–60 | 120–200 |
 | B. Content and mentions | Engine tutorials, listings, community answers (steps 6–9) | 150–600 | 400–1,500 |
 | C. Niche leader | B plus engine plugins, localization, launches (steps 10–12) | 2,000–8,000 | 10,000–30,000 (Arcweave's size) |
 
@@ -111,12 +111,12 @@ Stage C is roughly 100–300× today overall and 200–700× on Google. That's t
 
 ## 4. What to do, least effort first
 
-**Shipped in this change** (1.7-09, MK-13, MK-20; on the working tree, not deployed): per-page canonical, Open Graph and titles; `sitemap.xml` and a sitemap line in robots.txt; noindex on /projects; FAQ answers in the server HTML on /support; a 7-question FAQ on the landing page; Organization, WebSite, WebApplication, FAQPage, Article and BreadcrumbList structured data; `/llms.txt`; `/compare`; footer links to the guide, comparison and roadmap.
+**Shipped in v1.6.1** (12 Dec 2026; 1.7-09, MK-13, MK-20): per-page canonical, Open Graph and titles; `sitemap.xml` and a sitemap line in robots.txt; noindex on /projects; FAQ answers in the server HTML on /support; a 7-question FAQ on the landing page; Organization, WebSite, WebApplication, FAQPage, Article and BreadcrumbList structured data; `/llms.txt`; `/compare`; footer links to the guide, comparison and roadmap.
 
 | # | Step | Effort | Why |
 | --- | --- | --- | --- |
-| 1 | **Vercel → Project → Settings → Domains:** make `dialogueforge.org` the primary domain and set `www.dialogueforge.org` to redirect (308) to it. Sign-in already works on both hosts (1.4.5-01). | 2 min | Canonical tags, sitemap and social cards all say `dialogueforge.org`, but today that address redirects to www. (The other way round works too: set `NEXT_PUBLIC_SITE_URL=https://www.dialogueforge.org` in Vercel and `.env.local`.) |
-| 2 | Deploy this change. It's worth a patch release rather than waiting for v1.7. | 10 min | Until it's live, Google still reads every page as a copy of the homepage. |
+| 1 | ✓ **Done 12 Dec 2026.** **Vercel → Project → Settings → Domains:** make `dialogueforge.org` the primary domain and set `www.dialogueforge.org` to redirect (308) to it. Sign-in already works on both hosts (1.4.5-01). | 2 min | Canonical tags, sitemap and social cards all say `dialogueforge.org`, but today that address redirects to www. (The other way round works too: set `NEXT_PUBLIC_SITE_URL=https://www.dialogueforge.org` in Vercel and `.env.local`.) |
+| 2 | ✓ **Done: shipped as v1.6.1 on 12 Dec 2026.** Deploy this change as a patch release rather than waiting for v1.7. | 10 min | Until it's live, Google still reads every page as a copy of the homepage. |
 | 3 | **Google Search Console:** add a Domain property for `dialogueforge.org` (TXT record at Porkbun), submit `https://dialogueforge.org/sitemap.xml`, then URL Inspection → Request indexing for `/`, `/how-to-use`, `/compare` (MK-29). | 10 min | The only source of real search queries, impressions and positions. Nothing in Metrics measures search yet. |
 | 4 | **Bing Webmaster Tools:** sign in, choose Import from Google Search Console (MK-29). | 5 min | Covers Bing, DuckDuckGo, Yahoo and Ecosia (6 of 92 people). Third parties report that ChatGPT search draws on Bing's index (OpenAI hasn't confirmed this). |
 | 5 | **Yandex Webmaster:** add the site, verify by DNS, submit the sitemap (MK-29). | 10 min | 70% of search in Russia; 19 of 92 people have Russian browsers. |
