@@ -19,6 +19,40 @@ export interface ChangelogRelease {
 /** Every shipped release, newest first. Mirrors the GitHub release notes. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    version: "v1.6.1",
+    previousVersion: "v1.6.0",
+    title: "Easier to Find, Easier to Compare",
+    date: "Dec 12, 2026",
+    summary:
+      "Dialogue Forge is easier to find and easier to weigh up. A new page compares it side by side with Twine, Ink, Yarn Spinner and Arcweave, the home page answers the questions people ask before they start, and search engines can now see every page on its own.",
+    sections: [
+      {
+        heading: "Compare tools",
+        items: [
+          "A new Compare page: Dialogue Forge, Twine, Ink, Yarn Spinner and Arcweave side by side, covering how you write, price, commercial use, engines and what you get, with when to pick each",
+          "It says where Dialogue Forge is the weaker choice too, and links each tool's own site as the source",
+        ],
+      },
+      {
+        heading: "Answers up front",
+        items: [
+          "The home page answers the common questions: is it free, can I use it commercially, do I need an account, which engines, where my projects are stored, and whether a team can share a project",
+          "Every answer on the Support page can now be read by search engines and AI assistants, not just the questions",
+          "The footer links to How to use, Compare tools and the Roadmap from every page",
+        ],
+      },
+      {
+        heading: "Fixes",
+        items: [
+          "Fixed every page telling search engines it was a copy of the home page, which could keep the guide, pricing, roadmap and support pages out of search results",
+          "Page titles no longer repeat “Dialogue Forge” twice",
+          "Added a sitemap, so search engines find every public page",
+          "Link previews now show each page's own title and address instead of the home page's",
+        ],
+      },
+    ],
+  },
+  {
     version: "v1.6.0",
     previousVersion: "v1.5.0",
     title: "Quests & Chapters",

@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowLeft, Workflow } from "lucide-react";
 import { SiteFooter } from "@/components/organisms/SiteFooter";
 import { PLANS, formatBytes } from "@/lib/billing/plans";
 import { OPERATOR, REFUND_WINDOW_DAYS } from "@/lib/legal";
 
-export const metadata: Metadata = {
-  title: "Terms of Service | Dialogue Forge",
-  description: "Terms of Service for Dialogue Forge — your rights, our responsibilities, and how the service works.",
-  robots: { index: true, follow: true },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Terms of Service",
+  description:
+    "Terms of Service for Dialogue Forge — your rights, our responsibilities, and how the service works.",
+  path: "/terms",
+});
 
 const LAST_UPDATED = "December 9, 2026";
 

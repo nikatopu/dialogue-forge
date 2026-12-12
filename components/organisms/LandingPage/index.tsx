@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/organisms/SiteFooter";
 import { LandingNav } from "./LandingNav";
 import { LandingHero } from "./LandingHero";
 import { FeatureGrid } from "./FeatureGrid";
+import { LandingFaq } from "./LandingFaq";
 import { ClosingCta } from "./ClosingCta";
 import { useLandingTracking } from "./useLandingTracking";
 import style from "./LandingPage.module.scss";
@@ -34,6 +35,7 @@ export function LandingPage() {
       <main className={style.content}>
         <LandingHero />
         <FeatureGrid />
+        <LandingFaq />
         <ClosingCta />
       </main>
       <SiteFooter />

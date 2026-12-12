@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowLeft, Workflow } from "lucide-react";
 import { SiteFooter } from "@/components/organisms/SiteFooter";
 import { OPERATOR, REFUND_WINDOW_DAYS } from "@/lib/legal";
 
-export const metadata: Metadata = {
-  title: "Refund Policy | Dialogue Forge",
+export const metadata: Metadata = pageMetadata({
+  title: "Refund Policy",
   description: "How refunds work for Dialogue Forge Pro and Premium.",
-  robots: { index: true, follow: true },
-};
+  path: "/refund-policy",
+});
 
 const LAST_UPDATED = "December 9, 2026";
 

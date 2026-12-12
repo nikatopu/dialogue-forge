@@ -1,0 +1,28 @@
+# Dialogue Forge
+
+> Dialogue Forge is a free, browser-based visual editor for branching game dialogue. Writers and developers build conversations as a node graph with variables, conditions and quests, play them in the editor, and export one plain JSON file that any engine (Unity, Godot, Unreal or a custom runtime) can read. No account is needed, and commercial use is included on the free plan.
+
+Key facts:
+
+- Price: free to write, test and export dialogue, with no cap on nodes and no export paywall. Pro and Premium plans (more cloud space, tools for teams) are coming soon; everything free today stays free.
+- Commercial use: allowed on the free plan. Users keep full ownership of their dialogue, and the exported .forge.json format is open for use in any project or runtime without restriction.
+- Account: not required. Projects are saved in the browser. Signing in with Google or GitHub adds cloud projects (5 on the free plan, up to 5 MB each) that sync across devices.
+- Export: a single engine-agnostic JSON file with every node, edge, variable and character. No runtime library is required; the guide documents the format and how to walk it, with notes for Unity (C#), Godot (GDScript) and Unreal.
+- Features: Start, Character and Action nodes (Branch, Trigger, Set Variable, Jump, End); typed variables (number, boolean, string, list, object) with a visual condition builder and {variable} interpolation in text; a character library with portraits per emotion and voice-over metadata; quests with stages; in-editor preview; continuous validation; six themes, light and dark; works on desktop, tablet and phone.
+- Not available yet: real-time collaboration and shared workspaces (planned), official engine plugins, a desktop app.
+- Best fit: game developers and narrative designers who want to see branching dialogue as a graph and load plain data into their own engine code, rather than adopt a scripting language and its runtime (Ink, Yarn Spinner).
+
+## Pages
+
+- [Home](https://dialogueforge.org/): what Dialogue Forge does, and answers to common questions (price, commercial use, accounts, engines, storage)
+- [How to use](https://dialogueforge.org/how-to-use): full guide to the editor, every node type, variables, conditions, quests, the JSON export format and a runtime walkthrough
+- [Compare tools](https://dialogueforge.org/compare): Dialogue Forge vs Twine, Ink, Yarn Spinner and Arcweave, and when to use which
+- [Pricing](https://dialogueforge.org/pricing): the Free plan and the upcoming Pro and Premium plans
+- [Support and FAQ](https://dialogueforge.org/support): answers about storage, node types, triggers, variables and exporting, plus a contact form
+- [Roadmap and changelog](https://dialogueforge.org/roadmap): what has shipped and what is planned
+
+## Optional
+
+- [Open the editor](https://dialogueforge.org/editor): starts immediately with no signup
+- [Privacy Policy](https://dialogueforge.org/privacy)
+- [Terms of Service](https://dialogueforge.org/terms)

@@ -31,7 +31,7 @@
 
 <br />
 
-[**Live Demo**](https://dialogueforge.org) · [**Roadmap**](https://dialogueforge.org/roadmap) · [**How to Use**](https://dialogueforge.org/how-to-use) · [**Support**](https://dialogueforge.org/support) · [**Report a Bug**](https://github.com/nikatopu/dialogue-forge/issues)
+[**Live Demo**](https://dialogueforge.org) · [**Roadmap**](https://dialogueforge.org/roadmap) · [**How to Use**](https://dialogueforge.org/how-to-use) · [**Compare Tools**](https://dialogueforge.org/compare) · [**Support**](https://dialogueforge.org/support) · [**Report a Bug**](https://github.com/nikatopu/dialogue-forge/issues)
 
 <br />
 
@@ -392,11 +392,14 @@ dialogue-forge/
 │   ├── dev/analytics/        # Event capture view (development only)
 │   ├── roadmap/              # Public roadmap
 │   ├── how-to-use/           # Documentation
+│   ├── compare/              # Dialogue Forge vs Twine, Ink, Yarn Spinner, Arcweave
 │   ├── auth/                 # Auth callback
 │   ├── pricing/              # Plans and prices (Pro and Premium: coming soon)
 │   ├── privacy/              # Privacy policy
 │   ├── refund-policy/        # Refund policy
-│   └── terms/                # Terms of service
+│   ├── terms/                # Terms of service
+│   ├── sitemap.ts            # sitemap.xml: every public page
+│   └── robots.ts             # Host-aware robots.txt (production only is indexable)
 │
 ├── components/
 │   ├── nodes/                # Character, Action, Start node UIs
@@ -422,6 +425,7 @@ dialogue-forge/
     ├── timeline.ts           # Script-order walk of one flow
     ├── exportGraph.ts        # Serialization + JSON download
     ├── roadmap.ts            # Roadmap data
+    ├── seo.ts                # Per-page metadata, canonical URLs, JSON-LD
     └── applyTheme.ts         # DOM theme application
 ```
 

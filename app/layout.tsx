@@ -10,6 +10,7 @@ import { CookieConsent } from "@/components/organisms/CookieConsent";
 import { EmailOptInPrompt } from "@/components/organisms/EmailOptInPrompt";
 import { AnalyticsScripts } from "@/components/organisms/AnalyticsScripts";
 import { AnalyticsProvider } from "@/components/organisms/AnalyticsProvider";
+import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const geistSans = Geist({
   variable: "--font-sans",
@@ -21,26 +22,23 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-/**
- * Canonical origin. Relative URLs in metadata (OG images, alternates) resolve
- * against this, so it must match the live domain. Override per-environment
- * with NEXT_PUBLIC_SITE_URL for preview deployments.
- */
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://dialogueforge.org";
-
 /** The ~160-char version for search results and Twitter; openGraph gets the fuller statement below. */
 const DESCRIPTION =
   "Free, zero-setup visual dialogue editor for game developers. Design conversations as a graph and export clean JSON to Unity, Godot, Unreal, or any engine. No lock-in.";
 
 const TITLE = "Dialogue Forge — Free Visual Dialogue Editor for Game Devs";
 
+/*
+ * No `alternates.canonical` here on purpose: every page that doesn't set its
+ * own would inherit it, and a site-wide canonical of "/" tells search engines
+ * that each page is a copy of the homepage. Public pages set theirs through
+ * `pageMetadata()` in lib/seo.ts.
+ */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  alternates: { canonical: "/" },
   title: {
     default: TITLE,
-    template: "%s | Dialogue Forge",
+    template: `%s | ${SITE_NAME}`,
   },
   description: DESCRIPTION,
   keywords: [
@@ -60,23 +58,16 @@ export const metadata: Metadata = {
     description:
       "The free, zero-setup visual dialogue editor for game developers. Design branching conversations as a graph and export clean JSON to Unity, Godot, Unreal, or any custom runtime. No account, no seat pricing, no lock-in.",
     type: "website",
-    siteName: "Dialogue Forge",
+    siteName: SITE_NAME,
     url: SITE_URL,
     locale: "en_US",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Dialogue Forge — a branching dialogue graph exporting to dialogue.json for Unity, Godot, and Unreal",
-      },
-    ],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/og-image.png"],
+    images: [OG_IMAGE.url],
   },
   robots: { index: true, follow: true },
 };

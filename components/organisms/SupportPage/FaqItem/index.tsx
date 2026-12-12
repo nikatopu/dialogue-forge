@@ -52,14 +52,31 @@ export function FaqItem({ entry, open, onToggle }: FaqItemProps) {
             }}
             className={style.answerWrap}
           >
-            <div className={style.answer}>
-              {entry.answer.map((paragraph, i) => (
-                <p key={i} className={style.answerText}>{paragraph}</p>
-              ))}
-            </div>
+            <Answer entry={entry} />
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/*
+        A closed answer still goes into the HTML, hidden, so the server render
+        that search engines and AI crawlers read carries every answer, not
+        just the questions. The animated panel above is what people see.
+      */}
+      {!open && (
+        <div hidden>
+          <Answer entry={entry} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Answer({ entry }: { entry: FaqEntry }) {
+  return (
+    <div className={style.answer}>
+      {entry.answer.map((paragraph, i) => (
+        <p key={i} className={style.answerText}>{paragraph}</p>
+      ))}
     </div>
   );
 }

@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowLeft, Workflow } from "lucide-react";
 import { SiteFooter } from "@/components/organisms/SiteFooter";
 import { OPERATOR } from "@/lib/legal";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Dialogue Forge",
+export const metadata: Metadata = pageMetadata({
+  title: "Privacy Policy",
   description:
     "Privacy Policy for Dialogue Forge — what we collect, how we use it, and your rights.",
-  robots: { index: true, follow: true },
-};
+  path: "/privacy",
+});
 
 const LAST_UPDATED = "December 9, 2026";
 

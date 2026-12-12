@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { HowToUseContent } from "./content";
 import { SiteFooter } from "@/components/organisms/SiteFooter";
 
 export const metadata: Metadata = {
-  title: "How to Use | Dialogue Forge",
-  description:
-    "Complete guide to Dialogue Forge — build branching dialogue trees visually, understand every node type and keyboard shortcut, and export structured JSON ready for Unity, Godot, Unreal Engine, or any custom runtime.",
+  ...pageMetadata({
+    title: "How to Use: Branching Dialogue Guide and JSON Format",
+    description:
+      "Complete guide to Dialogue Forge: build branching dialogue trees visually, use variables, conditions and quests, learn every node type and shortcut, and read the exported JSON in Unity, Godot, Unreal or any custom runtime.",
+    path: "/how-to-use",
+    ogType: "article",
+  }),
   keywords: [
     "dialogue editor",
     "branching dialogue",
@@ -19,20 +24,6 @@ export const metadata: Metadata = {
     "Godot dialogue",
     "Unreal dialogue",
   ],
-  openGraph: {
-    title: "How to Use | Dialogue Forge",
-    description:
-      "Visual node-based dialogue editor for games. Build branching conversations and export structured JSON for any game engine.",
-    type: "article",
-    siteName: "Dialogue Forge",
-  },
-  twitter: {
-    card: "summary",
-    title: "How to Use | Dialogue Forge",
-    description:
-      "Visual dialogue tree editor for games. Export structured JSON for Unity, Godot, Unreal, and web.",
-  },
-  robots: { index: true, follow: true },
 };
 
 export default function HowToUsePage() {

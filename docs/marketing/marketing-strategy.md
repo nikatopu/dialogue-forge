@@ -165,6 +165,8 @@ AI assistants already send the biggest share of new people. Give them better mat
 - **Tutorial #1: reading the export in your engine.** A written guide and a video, with Godot and Unity code side by side (MK-14). It answers the objection the trailer script raises itself: "how will I use this in my engine?" It's engine-neutral because the data can't pick one engine yet.
 - An honest comparison page: Dialogue Forge vs Twine, Ink, Yarn Spinner and Arcweave, saying when to use which (MK-20).
 
+The research behind this, what a realistic ceiling for search and AI traffic looks like, and the full step list ordered by effort: [search-and-ai-discovery.md](search-and-ai-discovery.md).
+
 ### 3. Hand-acquire the first activated users (next)
 
 Same playbook as August, now actually run:
