@@ -19,6 +19,32 @@ export interface ChangelogRelease {
 /** Every shipped release, newest first. Mirrors the GitHub release notes. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    version: "v1.6.2",
+    previousVersion: "v1.6.1",
+    title: "Source Available",
+    date: "Dec 16, 2026",
+    summary:
+      "Dialogue Forge's source code now has a clear license. Anyone can read, run and change it for anything except a competing commercial product, and every version becomes MIT-licensed two years after it ships. Nothing changes for your projects: your dialogue and your exports were always yours.",
+    sections: [
+      {
+        heading: "License",
+        items: [
+          "The code on GitHub is now under the Functional Source License (FSL-1.1-MIT). The README's old MIT badge never had a license file behind it",
+          "You can use, copy, change and share it for any purpose except offering it as a commercial product or service that competes with Dialogue Forge. Your studio's own internal use, teaching and research are all fine",
+          "Each version also becomes available under the MIT License two years after its release",
+          "Your dialogue, your projects and the JSON you export stay yours, and the .forge.json format stays free to use in any project or runtime",
+        ],
+      },
+      {
+        heading: "Terms of Service",
+        items: [
+          "The Intellectual property section now describes the license. The Dialogue Forge name and logo stay reserved",
+          "Removed the rule against looking at the source code, now that it's public",
+        ],
+      },
+    ],
+  },
+  {
     version: "v1.6.1",
     previousVersion: "v1.6.0",
     title: "Easier to Find, Easier to Compare",

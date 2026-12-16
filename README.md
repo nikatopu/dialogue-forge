@@ -27,7 +27,7 @@
 [![React Flow](https://img.shields.io/badge/React_Flow_v12-FF0072?style=flat-square)](https://reactflow.dev)
 [![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
 [![Version](https://img.shields.io/github/v/release/nikatopu/dialogue-forge?style=flat-square&color=6366f1)](https://github.com/nikatopu/dialogue-forge/releases)
-[![License](https://img.shields.io/badge/license-MIT-6366f1?style=flat-square)](./LICENSE)
+[![License](https://img.shields.io/badge/license-FSL--1.1--MIT-6366f1?style=flat-square)](./LICENSE.md)
 
 <br />
 
@@ -642,6 +642,24 @@ v2.0  AI Narrative Assistant   Dialogue generation, tone rewriting, localization
 ```
 
 Full details at [dialogueforge.org/roadmap](https://dialogueforge.org/roadmap)
+
+<br />
+
+---
+
+<br />
+
+## License
+
+Dialogue Forge is source-available under the [Functional Source License, Version 1.1, MIT Future License](./LICENSE.md) (FSL-1.1-MIT).
+
+- **You can** use, copy, modify and share the code for any purpose except a competing use. That includes your own internal use, teaching and research.
+- **You can't** offer it to others as a commercial product or service that substitutes for Dialogue Forge or does substantially the same thing.
+- **Two years after each release**, that version also becomes available under the MIT License.
+- **Your work stays yours.** The license covers the editor's code, not the dialogue you write or the JSON you export. The `.forge.json` format is free to use in any project or runtime.
+- **The name and logo** aren't covered by the license.
+
+This is a summary; [LICENSE.md](./LICENSE.md) is the license.
 
 <br />
 

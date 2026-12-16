@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/terms",
 });
 
-const LAST_UPDATED = "December 9, 2026";
+const LAST_UPDATED = "December 16, 2026";
 
 const FREE = PLANS.free.limits;
 const link = "text-primary underline underline-offset-2 hover:opacity-80 transition-opacity";
@@ -110,9 +110,6 @@ export default function TermsPage() {
           <ul>
             <li>
               Upload or distribute unlawful, harmful, or infringing content
-            </li>
-            <li>
-              Attempt to reverse-engineer, decompile, or extract the source code
             </li>
             <li>Interfere with or disrupt the Service or its infrastructure</li>
             <li>Use automated tools to scrape, crawl, or abuse the Service</li>
@@ -249,10 +246,25 @@ export default function TermsPage() {
 
         <Section title="Intellectual property">
           <p>
-            The Dialogue Forge application, its design, codebase, and brand are
-            the intellectual property of its creator. You may not reproduce,
-            distribute, or create derivative works of the application itself
-            without explicit written permission.
+            The Dialogue Forge source code is available under the{" "}
+            <a
+              href="https://github.com/nikatopu/dialogue-forge/blob/main/LICENSE.md"
+              className={link}
+              target="_blank"
+              rel="noopener"
+            >
+              Functional Source License, Version 1.1, MIT Future License
+            </a>{" "}
+            (FSL-1.1-MIT). In short, you may use, copy, modify and share it for
+            any purpose except a competing use: offering it to others in a
+            commercial product or service that substitutes for Dialogue Forge
+            or does substantially the same thing. Each version also becomes
+            available under the MIT License two years after we release it. The
+            license text, not this summary, is what applies.
+          </p>
+          <p>
+            The Dialogue Forge name, logo and brand are not covered by that
+            license and remain the property of its creator.
           </p>
           <p>
             The export format (
