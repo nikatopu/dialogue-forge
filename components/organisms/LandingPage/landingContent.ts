@@ -50,6 +50,22 @@ export const FEATURES: LandingFeature[] = [
   },
 ];
 
+/**
+ * The trailer (roadmap MK-16), played on the landing page and published as
+ * VideoObject JSON-LD from app/page.tsx. Title, description, upload date and
+ * length are as YouTube has them; the poster is YouTube's own thumbnail,
+ * served from this site so nothing loads from YouTube before play.
+ */
+export const TRAILER = {
+  youtubeId: "VaOwvNIz1xo",
+  title: "Dialogue Forge Trailer (Free Visual Editor)",
+  description:
+    "Dialogue Forge is a free, zero-setup visual dialogue editor that runs in your browser. Drag in character and event nodes, branch player choices into different conversations, lock choices behind variables and conditions, and preview the conversation step by step.",
+  uploadDate: "2026-12-12T12:46:26-08:00",
+  durationSeconds: 127,
+  poster: "/trailer-poster.jpg",
+};
+
 export interface LandingStep {
   number: string;
   title: string;

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { LandingPage } from "@/components/organisms/LandingPage";
-import { LANDING_FAQ } from "@/components/organisms/LandingPage/landingContent";
+import { LANDING_FAQ, TRAILER } from "@/components/organisms/LandingPage/landingContent";
 import {
   faqJsonLd,
   jsonLdScript,
   organizationJsonLd,
   softwareJsonLd,
+  videoJsonLd,
   websiteJsonLd,
 } from "@/lib/seo";
 
@@ -20,6 +21,7 @@ const STRUCTURED_DATA = jsonLdScript(
   websiteJsonLd(),
   softwareJsonLd(),
   faqJsonLd(LANDING_FAQ),
+  videoJsonLd(TRAILER),
 );
 
 export default function Home() {

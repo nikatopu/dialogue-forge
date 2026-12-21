@@ -45,6 +45,7 @@ import {
  */
 export type AnalyticsEventName =
   | "landing_view"
+  | "trailer_play"
   | "demo_loaded"
   | "project_created"
   | "first_node_added"
@@ -66,6 +67,8 @@ export interface AnalyticsEventProps {
     /** Whether this visitor is being sent straight on to the editor. */
     skipped_to_editor: boolean;
   };
+  /** Play pressed on the landing page trailer (the YouTube player loads only then). */
+  trailer_play: Record<string, never>;
   /** Editor reached for the first time in this session. */
   demo_loaded: {
     /** How the editor was entered. */

@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy",
 });
 
-const LAST_UPDATED = "December 9, 2026";
+const LAST_UPDATED = "December 21, 2026";
 
 const link = "text-primary underline underline-offset-2 hover:opacity-80 transition-opacity";
 
@@ -417,6 +417,13 @@ export default function PrivacyPage() {
                 Microsoft Privacy Statement
               </a>
             </li>
+            <li>
+              <strong>YouTube</strong> — plays the trailer on the home page, in
+              privacy-enhanced mode (youtube-nocookie.com). Nothing loads from
+              YouTube until you press play; after that, YouTube receives your IP
+              address and browser details, as for any video it streams.{" "}
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className={link}>Google Privacy Policy</a>
+            </li>
           </ul>
         </Section>
 
@@ -476,6 +483,11 @@ export default function PrivacyPage() {
               Supabase session cookies — to keep you signed in across page
               loads. These are essential for authentication and cannot be
               disabled while using cloud features.
+            </li>
+            <li>
+              YouTube&#39;s player — only after you press play on the trailer,
+              it may store data in your browser under its own domain to run the
+              video.
             </li>
             <li>
               Analytics cookies set by Google Analytics and Microsoft Clarity —{" "}

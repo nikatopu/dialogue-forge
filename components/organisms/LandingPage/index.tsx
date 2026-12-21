@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { SiteFooter } from "@/components/organisms/SiteFooter";
 import { LandingNav } from "./LandingNav";
 import { LandingHero } from "./LandingHero";
+import { LandingTrailer } from "./LandingTrailer";
 import { FeatureGrid } from "./FeatureGrid";
 import { LandingFaq } from "./LandingFaq";
 import { ClosingCta } from "./ClosingCta";
@@ -34,6 +35,7 @@ export function LandingPage() {
       <LandingNav />
       <main className={style.content}>
         <LandingHero />
+        <LandingTrailer />
         <FeatureGrid />
         <LandingFaq />
         <ClosingCta />

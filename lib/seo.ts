@@ -163,6 +163,35 @@ export function faqJsonLd(entries: FaqLike[]): JsonLd {
   };
 }
 
+export interface VideoLike {
+  youtubeId: string;
+  title: string;
+  description: string;
+  /** ISO 8601, as YouTube reports it. */
+  uploadDate: string;
+  durationSeconds: number;
+  /** Site path of the poster image. */
+  poster: string;
+}
+
+/** A YouTube video embedded on the page. */
+export function videoJsonLd(video: VideoLike): JsonLd {
+  const minutes = Math.floor(video.durationSeconds / 60);
+  const seconds = video.durationSeconds % 60;
+  return {
+    "@type": "VideoObject",
+    name: video.title,
+    description: video.description,
+    thumbnailUrl: absoluteUrl(video.poster),
+    uploadDate: video.uploadDate,
+    duration: `PT${minutes}M${seconds}S`,
+    embedUrl: `https://www.youtube.com/embed/${video.youtubeId}`,
+    url: `https://www.youtube.com/watch?v=${video.youtubeId}`,
+    publisher: { "@id": ORG_ID },
+    about: { "@id": APP_ID },
+  };
+}
+
 export function breadcrumbJsonLd(items: { name: string; path: string }[]): JsonLd {
   return {
     "@type": "BreadcrumbList",
