@@ -517,7 +517,7 @@ export const DETAIL_FIELDS: { key: keyof CompareTool; label: string }[] = [
   { key: "output", label: "What your game gets" },
   { key: "licence", label: "Licence" },
   { key: "collaboration", label: "Collaboration" },
-  { key: "status", label: `Status (checked ${CHECKED_ON_ISO})` },
+  { key: "status", label: "Status" },
   { key: "bestFor", label: "Best for" },
 ];
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import cn from "classnames";
-import { ArrowDown, ArrowRight, Braces, Check, CircleHelp, Minus, Scale, X } from "lucide-react";
+import { ArrowDown, ArrowRight, Braces, Check, CircleHelp, Minus, X } from "lucide-react";
 import { LandingNav } from "@/components/organisms/LandingPage/LandingNav";
 import { ClosingCta } from "@/components/organisms/LandingPage/ClosingCta";
 import { SiteFooter } from "@/components/organisms/SiteFooter";
@@ -19,12 +19,10 @@ import style from "./ComparePage.module.scss";
 export const COMPARE_H1 = "Dialogue Forge vs Twine, Ink, Yarn Spinner, Arcweave and more";
 
 const JUMP_LINKS = [
-  { href: "#at-a-glance", label: "At a glance" },
   { href: "#which", label: "Which to pick" },
   { href: "#all-tools", label: `All ${TOOLS.length} tools` },
-  { href: "#custom", label: "Build your own comparison" },
+  { href: "#custom", label: "Compare your own" },
   { href: "#faq", label: "FAQ" },
-  { href: "#sources", label: "Sources" },
 ];
 
 const SUMMARY_TOOLS = SUMMARY_IDS.map((id) => toolById(id)!);
@@ -58,15 +56,10 @@ export function ComparePage() {
       <main id="main" tabIndex={-1} className={cn(style.content, "outline-none")}>
         {/* ── Hero ─────────────────────────────────────────── */}
         <header className={style.hero}>
-          <p className={style.eyebrow}>
-            <Scale size={13} aria-hidden="true" />
-            <span>Compare tools · facts checked <time dateTime={CHECKED_ON_ISO}>{CHECKED_ON}</time></span>
-          </p>
           <h1 className={style.title}>{COMPARE_H1}</h1>
           <p className={style.subtitle}>
-            An honest comparison of {TOOLS.length} tools for writing branching game dialogue: how you write in
-            each, what it costs, whether a game you sell can be made on the free plan, and how the dialogue
-            gets into your engine. Where another tool is the better choice, this page says so.
+            {TOOLS.length} tools for branching game dialogue, compared honestly, including where another one is
+            the better pick.
           </p>
           <nav aria-label="On this page" className={style.jumpLinks}>
             {JUMP_LINKS.map((l) => (
@@ -81,12 +74,6 @@ export function ComparePage() {
         <section id="at-a-glance" className={style.section} aria-labelledby="glance-title">
           <div className={style.sectionHead}>
             <h2 id="glance-title" className={style.sectionTitle}>The main differences</h2>
-            <p className={style.sectionLede}>
-              The biggest difference is <strong>how you write</strong>: as a script (Ink, Yarn Spinner), as a
-              map of story passages (Twine) or as a visual graph (Dialogue Forge, Arcweave, articy:draft X).
-              The next is <strong>what your game receives</strong>: a runtime you adopt, or plain data your own
-              code reads.
-            </p>
           </div>
 
           <div className={style.summaryScroll} tabIndex={0} aria-label="The main differences; scroll sideways on small screens">
@@ -123,7 +110,7 @@ export function ComparePage() {
           </div>
 
           <a href="#all-tools" className={style.moreLink}>
-            See all {TOOLS.length} tools in depth, or build your own comparison
+            All {TOOLS.length} tools in depth
             <ArrowDown size={14} aria-hidden="true" />
           </a>
         </section>
@@ -132,7 +119,6 @@ export function ComparePage() {
         <section id="which" className={style.section} aria-labelledby="which-title">
           <div className={style.sectionHead}>
             <h2 id="which-title" className={style.sectionTitle}>Which one should you pick?</h2>
-            <p className={style.sectionLede}>These are all good tools, and they solve different problems.</p>
           </div>
           <ul className={style.picks}>
             {PICKS.map((p) => (
@@ -156,10 +142,6 @@ export function ComparePage() {
         <section id="all-tools" className={style.section} aria-labelledby="all-title">
           <div className={style.sectionHead}>
             <h2 id="all-title" className={style.sectionTitle}>All {TOOLS.length} tools, in depth</h2>
-            <p className={style.sectionLede}>
-              Search, filter, or tick up to four tools to put them side by side; the link to a comparison can be
-              shared. Each name links to the tool’s own site, and the sources are at the bottom of the page.
-            </p>
           </div>
           <CompareExplorer />
         </section>
@@ -171,7 +153,7 @@ export function ComparePage() {
           </div>
           <div className={style.tradeGrid}>
             <div className={style.tradeCard}>
-              <h3 className={style.tradeTitle}>Where it’s the weaker choice</h3>
+              <h3 className={style.tradeTitle}>Weaker</h3>
               <ul className={style.points}>
                 {WEAKER.map((p) => (
                   <li key={p.title}>
@@ -180,12 +162,9 @@ export function ComparePage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/roadmap" className={style.inlineLink}>
-                See the roadmap <ArrowRight size={13} aria-hidden="true" />
-              </Link>
             </div>
             <div className={cn(style.tradeCard, style.tradeCardStrong)}>
-              <h3 className={style.tradeTitle}>Where it’s the stronger choice</h3>
+              <h3 className={style.tradeTitle}>Stronger</h3>
               <ul className={style.points}>
                 {STRONGER.map((p) => (
                   <li key={p.title}>
@@ -194,9 +173,6 @@ export function ComparePage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/how-to-use#runtime" className={style.inlineLink}>
-                How to load the JSON in your engine <ArrowRight size={13} aria-hidden="true" />
-              </Link>
             </div>
           </div>
         </section>
@@ -204,7 +180,7 @@ export function ComparePage() {
         {/* ── FAQ ──────────────────────────────────────────── */}
         <section id="faq" className={style.section} aria-labelledby="faq-title">
           <div className={style.sectionHead}>
-            <h2 id="faq-title" className={style.sectionTitle}>Questions people ask</h2>
+            <h2 id="faq-title" className={style.sectionTitle}>FAQ</h2>
           </div>
           <div className={style.faq}>
             {COMPARE_FAQ.map((f) => (
@@ -224,37 +200,39 @@ export function ComparePage() {
         {/* ── Sources ──────────────────────────────────────── */}
         <section id="sources" className={style.section} aria-labelledby="sources-title">
           <div className={style.sectionHead}>
-            <h2 id="sources-title" className={style.sectionTitle}>Sources and method</h2>
+            <h2 id="sources-title" className={style.sectionTitle}>Sources</h2>
             <p className={style.sectionLede}>
-              Every fact about another tool was read from that tool’s own website, store page or repository on{" "}
-              <time dateTime={CHECKED_ON_ISO}>{CHECKED_ON}</time>. Where a site didn’t say, the table says “Not
-              stated” rather than guess. Prices change: check the tool’s site before you buy.
+              From each tool’s own site, <time dateTime={CHECKED_ON_ISO}>{CHECKED_ON}</time>. Prices change.
             </p>
           </div>
           <div className={style.sourceActions}>
             <a href="/compare/data.json" className={style.dataLink}>
               <Braces size={14} aria-hidden="true" />
-              Download the data as JSON
+              Data as JSON
             </a>
             <Link href="/support" className={style.inlineLink}>
-              Spotted something out of date? Tell us <ArrowRight size={13} aria-hidden="true" />
+              Out of date? Tell us <ArrowRight size={13} aria-hidden="true" />
             </Link>
           </div>
-          <dl className={style.sources}>
-            {TOOLS.map((t) => (
-              <div key={t.id} className={style.sourceRow}>
-                <dt>{t.name}</dt>
-                <dd>
-                  {t.sources.map((s, i) => (
-                    <span key={s.href}>
-                      {i > 0 && " · "}
-                      <a href={s.href} target="_blank" rel="noopener">{s.label}</a>
-                    </span>
-                  ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {/* Collapsed for people; still in the HTML for crawlers. */}
+          <details className={style.sourcesToggle}>
+            <summary>Sources for each tool</summary>
+            <dl className={style.sources}>
+              {TOOLS.map((t) => (
+                <div key={t.id} className={style.sourceRow}>
+                  <dt>{t.name}</dt>
+                  <dd>
+                    {t.sources.map((s, i) => (
+                      <span key={s.href}>
+                        {i > 0 && " · "}
+                        <a href={s.href} target="_blank" rel="noopener">{s.label}</a>
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </details>
         </section>
 
         <ClosingCta />

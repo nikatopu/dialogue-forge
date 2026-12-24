@@ -148,7 +148,7 @@ export function CompareExplorer() {
               Your comparison
             </h3>
             <p className={style.panelHint}>
-              Pick up to {MAX_COMPARE} tools to see them side by side. Tick them in the table below, or add them here.
+              Pick up to {MAX_COMPARE} tools to see side by side.
             </p>
           </div>
           {chosen.length > 0 && (
@@ -231,7 +231,7 @@ export function CompareExplorer() {
         ) : (
           <div className={style.presets}>
             <p className={style.presetsLabel}>
-              {chosen.length === 1 ? "Add one more, or try:" : "Or start with one of these:"}
+              {chosen.length === 1 ? "Add one more, or try:" : "Try:"}
             </p>
             <div className={style.presetList}>
               {POPULAR_COMPARISONS.map((p) => (
@@ -254,7 +254,7 @@ export function CompareExplorer() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${TOOLS.length} tools: try “Godot”, “browser”, “MIT” or “Twine”`}
+            placeholder="Search: Godot, MIT, browser…"
             autoComplete="off"
             spellCheck={false}
           />
