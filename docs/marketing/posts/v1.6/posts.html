@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dialogue Forge v1.6: social posts</title>
+<!--
+  Source for the three v1.6 social images (1080 × 1080, rendered at 2×).
+  Same look as the v1.5 posts: dark surface, indigo eyebrow, Geist, stylised UI.
+  The content is the Quest Chain template (Mara's Ring), with the text the app
+  shows for it: stage names, quest map entries, chapter counts, Timeline lines.
+  Fonts load from node_modules, so open this file from the repo.
+  Render: see README.md next to this file.
+-->
+<style>
+  @font-face { font-family: "Geist"; src: url("../../../../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Geist Mono"; src: url("../../../../node_modules/next/dist/next-devtools/server/font/geist-mono-latin.woff2") format("woff2"); font-weight: 100 900; }
+
+  :root {
+    --bg: #0C0D13;
+    --card: #16171F;
+    --card-2: #1B1C25;
+    --border: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.12);
+    --fg: #EEEEF2;
+    --muted: #8A8C99;
+    --dim: #5A5C68;
+    --indigo: #6366F1;
+    /* Canvas accents, from the app's dark theme (theme.css) */
+    --teal: #00AF96;      /* Start nodes, chapters */
+    --magenta: #CF83FF;   /* Set Variable nodes */
+    --orange: #F9752F;    /* Branch nodes */
+    --blue: #00AEE4;      /* choices that check a quest */
+    --green: #00C470;     /* completes the quest */
+    --rose: #FF5AAB;      /* fails the quest, End nodes */
+    /* Character colours from the Quest Chain template's library */
+    --mara: #6366F1;
+    --narrator: #F43F5E;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050508; display: flex; flex-direction: column; align-items: center; gap: 48px; padding: 48px 0; }
+
+  .post { position: relative; width: 1080px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--fg); font-family: "Geist", system-ui, sans-serif; }
+  .copy { position: absolute; left: 96px; top: 92px; right: 96px; }
+  .eyebrow { font-family: "Geist Mono", monospace; font-size: 20px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: #7377F5; }
+  h1 { margin: 26px 0 0; font-size: 68px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { margin: 24px 0 0; font-size: 27px; line-height: 1.42; color: var(--muted); max-width: 860px; }
+  .footer { position: absolute; left: 96px; right: 96px; bottom: 64px; display: flex; justify-content: space-between; font-family: "Geist Mono", monospace; font-size: 19px; color: var(--dim); }
+  .footer b { font-weight: 500; color: #7377F5; letter-spacing: 0.08em; }
+  .links { position: absolute; inset: 0; pointer-events: none; }
+
+  .panel { position: absolute; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; font-family: "Geist Mono", monospace; font-size: 15px; letter-spacing: 0.16em; color: #9496A3; padding: 2px 4px 16px; }
+  .panel-head .count { color: var(--dim); letter-spacing: 0; }
+  i.ic { display: inline-flex; width: 1em; height: 1em; flex: none; }
+  i.ic svg { width: 100%; height: 100%; display: block; }
+
+  /* ── Post 1: quest map ───────────────────────────── */
+  .qmap-cols, .qrow { display: grid; grid-template-columns: minmax(0, 1fr) 262px minmax(0, 1fr); column-gap: 22px; }
+  .qmap-cols { padding: 0 4px 10px; font-family: "Geist Mono", monospace; font-size: 13px; letter-spacing: 0.12em; color: var(--dim); }
+  .qmap-cols span:first-child { text-align: right; }
+  .qmap-cols span:nth-child(2) { text-align: center; }
+  .qrow > .side { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 5px 0; min-width: 0; }
+  .qrow > .side.left { align-items: flex-end; }
+  .qrow .none { font-size: 16px; font-style: italic; color: var(--dim); }
+  .stage-cell { position: relative; display: flex; align-items: center; padding: 5px 0; }
+  .stage-cell::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgba(255,255,255,0.09); }
+  .qrow:first-of-type .stage-cell::before { top: 50%; }
+  .qrow:last-child .stage-cell::before { bottom: 50%; }
+  .stage { position: relative; z-index: 1; width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-strong); border-left-width: 4px; background: var(--card-2); }
+  .stage .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,0.07); font-family: "Geist Mono", monospace; font-size: 15px; color: #B4B6C2; }
+  .stage .name { font-size: 19px; font-weight: 600; }
+  .stage .outcome { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 14px; color: var(--muted); }
+  .stage.not-started { border-style: dashed; border-left-width: 1px; background: #14151C; }
+  .stage.not-started .name { font-weight: 500; color: var(--muted); }
+  .stage.success { border-left-color: var(--green); }
+  .stage.success .outcome { color: var(--green); }
+  .stage.failure { border-left-color: var(--rose); }
+  .stage.failure .outcome { color: var(--rose); }
+  .qchip { display: inline-flex; align-items: flex-start; gap: 9px; max-width: 100%; padding: 8px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--magenta) 32%, transparent); background: color-mix(in srgb, var(--magenta) 7%, transparent); }
+  .qchip .ic { margin-top: 3px; font-size: 15px; color: var(--magenta); }
+  .qchip.check { border-color: color-mix(in srgb, var(--blue) 32%, transparent); background: color-mix(in srgb, var(--blue) 7%, transparent); }
+  .qchip.check .ic { color: var(--blue); }
+  .qchip b { display: block; font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .qchip small { display: block; margin-top: 2px; font-size: 14px; color: var(--muted); white-space: nowrap; }
+
+  /* ── Post 2: chapters ────────────────────────────── */
+  .ch-row { display: flex; align-items: center; gap: 14px; padding: 13px 12px; border-radius: 12px; }
+  .ch-row + .ch-row { margin-top: 4px; }
+  .ch-row.active { background: color-mix(in srgb, var(--teal) 9%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--teal) 45%, transparent); flex-wrap: wrap; }
+  .ch-num { flex: none; width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: rgba(255,255,255,0.06); font-family: "Geist Mono", monospace; font-size: 16px; color: #B4B6C2; }
+  .ch-row.active .ch-num { background: color-mix(in srgb, var(--teal) 22%, transparent); color: #5FE0CB; }
+  .ch-name { font-size: 21px; font-weight: 600; }
+  .ch-meta { margin-top: 4px; font-size: 15px; color: var(--muted); }
+  .ch-starts { flex-basis: 100%; margin: 2px 0 0 46px; display: flex; align-items: center; gap: 8px; font-size: 16px; color: #C9CBD5; }
+  .ch-starts .ic { color: var(--teal); font-size: 14px; }
+  .ch-add { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 12px; padding: 13px; border-radius: 12px; border: 1.5px dashed rgba(255,255,255,0.1); color: var(--dim); font-size: 18px; }
+
+  .canvas { position: absolute; border-radius: 18px; border: 1px solid var(--border); background-color: #0F1017; background-image: radial-gradient(rgba(255,255,255,0.07) 1.3px, transparent 1.4px); background-size: 26px 26px; background-position: 13px 13px; overflow: hidden; }
+  .banner { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap; padding: 9px 10px 9px 14px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border-strong); box-shadow: 0 8px 24px rgba(0,0,0,0.4); font-size: 16px; color: var(--muted); }
+  .banner .ic { color: var(--teal); font-size: 15px; }
+  .banner strong { color: var(--fg); font-weight: 600; }
+  .banner .n { font-family: "Geist Mono", monospace; font-size: 13px; color: var(--dim); margin-left: 4px; }
+  .banner .btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.06); color: #C9CBD5; font-size: 14px; }
+
+  /* Stylised nodes, as in the earlier posts */
+  .node { position: absolute; background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px 16px 26px; }
+  .node::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: 14px 0 0 14px; background: var(--type); }
+  .node .label { display: flex; align-items: center; gap: 9px; font-family: "Geist Mono", monospace; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: #9496A3; }
+  .node .label .ic { font-size: 15px; color: var(--type); }
+  .node .label em { font-style: normal; color: var(--c, #9496A3); }
+  .node .title { margin-top: 8px; font-size: 22px; font-weight: 600; }
+  .node .text { margin-top: 10px; font-size: 20px; line-height: 1.35; }
+  .node .tagline { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--teal) 13%, transparent); color: #5FE0CB; font-size: 14px; }
+  .node .tagline .ic { font-size: 13px; }
+  .node.start { --type: var(--teal); border-color: color-mix(in srgb, var(--teal) 55%, transparent); }
+  .avatar { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--c); background: color-mix(in srgb, var(--c) 18%, var(--bg)); color: var(--c); font-family: "Geist", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0; }
+  .handle { position: absolute; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 2.5px solid var(--type); background: var(--bg); }
+  .handle.top { top: -8px; } .handle.bottom { bottom: -8px; }
+  .edge-label { position: absolute; padding: 9px 13px; border-radius: 10px; background: var(--card); border: 1px solid var(--border-strong); font-size: 16px; color: #D5D7E0; }
+  .edge-label .cond { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-family: "Geist Mono", monospace; font-size: 12.5px; color: var(--blue); }
+
+  /* ── Post 3: timeline ────────────────────────────── */
+  .tl-bar { display: flex; align-items: center; gap: 12px; padding: 0 4px 16px; margin-bottom: 14px; border-bottom: 1px solid var(--border); font-size: 15px; color: var(--muted); }
+  .tl-bar .title { display: flex; align-items: center; gap: 9px; margin-right: 10px; font-family: "Geist Mono", monospace; font-size: 15px; letter-spacing: 0.16em; color: #9496A3; }
+  .tl-bar .select { display: inline-flex; align-items: center; gap: 10px; padding: 6px 10px 6px 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--card-2); color: var(--fg); font-size: 15px; }
+  .tl-bar .select .ic { color: var(--dim); font-size: 13px; }
+  .tl-bar .stats { font-family: "Geist Mono", monospace; font-size: 13px; color: var(--dim); }
+  .tl-bar .copy-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; background: rgba(255,255,255,0.05); color: #C9CBD5; font-size: 15px; }
+  .script { padding: 0 6px; }
+  .tl-start { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .tl-start .ic { color: var(--teal); font-size: 16px; }
+  .tl-start b { font-size: 18px; font-weight: 600; }
+  .tl-start .chapter { padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--teal) 13%, transparent); color: #5FE0CB; font-size: 13px; }
+  .tl-line { padding: 3px 0 7px; }
+  .tl-line .who { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .tl-line .emo { margin-left: 6px; font-size: 13px; font-style: italic; color: var(--muted); }
+  .tl-line .say { margin-top: 2px; font-size: 19px; line-height: 1.42; }
+  .tl-act { display: flex; align-items: center; gap: 9px; padding: 3px 0 6px; font-family: "Geist Mono", monospace; font-size: 15px; color: var(--muted); }
+  .tl-act .ic { font-size: 14px; }
+  .tl-act.branch .ic { color: var(--orange); }
+  .tl-act.set .ic { color: var(--magenta); }
+  .tl-act.end { font-family: "Geist", sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  .tl-act.end .ic { color: var(--rose); }
+  .tl-opt { margin-top: 4px; }
+  .tl-opt-head { display: flex; align-items: center; gap: 11px; padding: 4px 0; font-size: 18px; }
+  .tl-opt-num { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--indigo) 22%, transparent); color: #A5A8FA; font-family: "Geist Mono", monospace; font-size: 13px; }
+  .tl-cond { padding: 1px 8px; border-radius: 6px; border: 1px dashed rgba(255,255,255,0.18); font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+  .tl-body { margin: 2px 0 4px 11px; padding-left: 22px; border-left: 2px solid color-mix(in srgb, var(--indigo) 30%, transparent); }
+</style>
+</head>
+<body>
+
+<!-- ───────────── 1. Quests ───────────── -->
+<section class="post" id="post-1">
+  <div class="copy">
+    <div class="eyebrow">New in 1.6 · Quests</div>
+    <h1>Track every quest,<br>stage by stage.</h1>
+    <p class="sub">Set Variable nodes move a quest on. Choices check how far it's got. The quest map shows both.</p>
+  </div>
+
+  <div class="panel" style="left:96px; top:432px; width:888px; padding:20px 22px 16px;">
+    <div class="panel-head"><span>MARA'S RING · QUEST MAP</span><span class="count">4 stages</span></div>
+    <div class="qmap-cols"><span>MOVED HERE BY</span><span>STAGE</span><span>CHECKED BY</span></div>
+    <div class="qmap">
+      <div class="qrow">
+        <div class="side left"><span class="none">Every quest starts here</span></div>
+        <div class="stage-cell"><div class="stage not-started"><span class="num">–</span><span class="name">Not started</span></div></div>
+        <div class="side"><span class="none">—</span></div>
+      </div>
+      <div class="qrow">
+        <div class="side left"><span class="qchip"><i class="ic" data-icon="zap"></i><span><b>Start the quest</b><small>advances from not started</small></span></span></div>
+        <div class="stage-cell"><div class="stage"><span class="num">1</span><span class="name">Agreed to help</span></div></div>
+        <div class="side"><span class="qchip check"><i class="ic" data-icon="branch"></i><span><b>“Search behind the barrel.”</b><small>at "Agreed to help"</small></span></span></div>
+      </div>
+      <div class="qrow">
+        <div class="side left"><span class="qchip"><i class="ic" data-icon="zap"></i><span><b>Found the ring</b><small>→ Found the ring</small></span></span></div>
+        <div class="stage-cell"><div class="stage"><span class="num">2</span><span class="name">Found the ring</span></div></div>
+        <div class="side">
+          <span class="qchip check"><i class="ic" data-icon="branch"></i><span><b>“Here's your ring.”</b><small>at "Found the ring"</small></span></span>
+          <span class="qchip check"><i class="ic" data-icon="branch"></i><span><b>“Sell Mara's ring.”</b><small>at "Found the ring"</small></span></span>
+        </div>
+      </div>
+      <div class="qrow">
+        <div class="side left"><span class="qchip"><i class="ic" data-icon="zap"></i><span><b>Returned the ring</b><small>→ Returned the ring</small></span></span></div>
+        <div class="stage-cell"><div class="stage success"><span class="num">3</span><span><span class="name">Returned the ring</span><span class="outcome"><i class="ic" data-icon="check"></i>Completes the quest</span></span></div></div>
+        <div class="side"><span class="none">—</span></div>
+      </div>
+      <div class="qrow">
+        <div class="side left"><span class="qchip"><i class="ic" data-icon="zap"></i><span><b>Sold the ring</b><small>→ Sold the ring</small></span></span></div>
+        <div class="stage-cell"><div class="stage failure"><span class="num">4</span><span><span class="name">Sold the ring</span><span class="outcome"><i class="ic" data-icon="x"></i>Fails the quest</span></span></div></div>
+        <div class="side"><span class="none">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer"><span>dialogueforge.org</span><b>v1.6</b></div>
+</section>
+
+<!-- ───────────── 2. Chapters ───────────── -->
+<section class="post" id="post-2">
+  <div class="copy">
+    <div class="eyebrow">New in 1.6 · Chapters</div>
+    <h1>Split a long story<br>into chapters.</h1>
+    <p class="sub">Each start node joins a chapter.<br>Pick one to see only its part of the graph.</p>
+  </div>
+
+  <div class="panel" style="left:96px; top:412px; width:360px; padding:20px 18px;">
+    <div class="panel-head"><span>CHAPTERS</span><span class="count">3</span></div>
+    <div class="ch-row">
+      <span class="ch-num">1</span>
+      <div><div class="ch-name">The Inn</div><div class="ch-meta">1 start · 8 nodes</div></div>
+    </div>
+    <div class="ch-row active">
+      <span class="ch-num">2</span>
+      <div><div class="ch-name">The Cellar</div><div class="ch-meta">1 start · 6 nodes</div></div>
+      <div class="ch-starts"><i class="ic" data-icon="flag"></i>Cellar door</div>
+    </div>
+    <div class="ch-row">
+      <span class="ch-num">3</span>
+      <div><div class="ch-name">The Return</div><div class="ch-meta">2 starts · 15 nodes</div></div>
+    </div>
+    <div class="ch-add">+ Add chapter</div>
+  </div>
+
+  <div class="canvas" style="left:488px; top:412px; width:496px; height:566px;">
+    <!-- Edges first, so the nodes sit on top. Every node is centred on x = 248. -->
+    <svg class="links" viewBox="0 0 496 566" fill="none" stroke-width="2.5" stroke-linecap="round">
+      <path d="M248 198 L248 222" stroke="#4F52D9"/>
+      <path d="M248 340 L248 362" stroke="#4F52D9"/>
+      <path d="M248 426 C248 470 150 456 150 520 L150 566" stroke="#4F52D9"/>
+      <path d="M248 426 C248 470 380 456 380 520 L380 566" stroke="#4F52D9"/>
+    </svg>
+
+    <div class="banner"><i class="ic" data-icon="book"></i><span>Showing <strong>2. The Cellar</strong><span class="n">6 of 29 nodes</span></span><span class="btn"><i class="ic" data-icon="x" style="font-size:12px; color:inherit"></i>Show all</span></div>
+
+    <div class="node start" style="left:128px; top:84px; width:240px; padding:14px 18px 14px 24px;">
+      <div class="label"><i class="ic" data-icon="flag"></i>Start</div>
+      <div class="title" style="margin-top:6px;">Cellar door</div>
+      <div class="tagline" style="margin-top:8px;"><i class="ic" data-icon="book"></i>2. The Cellar</div>
+      <span class="handle bottom"></span>
+    </div>
+
+    <div class="node" style="left:28px; top:222px; width:440px; padding:14px 20px 14px 26px; --type:var(--narrator); --c:var(--narrator);">
+      <div class="label"><span class="avatar">N</span>Character · <em>Narrator</em></div>
+      <div class="text" style="margin-top:8px; font-size:19px;">Barrels, dust and the smell of old ale. Something glints behind the last barrel.</div>
+      <span class="handle top"></span>
+      <span class="handle bottom"></span>
+    </div>
+
+    <div class="node" style="left:163px; top:362px; width:170px; padding:10px 16px 10px 22px; --type:var(--orange);">
+      <div class="label"><i class="ic" data-icon="branch"></i>Branch</div>
+      <div class="title" style="font-size:19px; margin-top:4px;">Search?</div>
+      <span class="handle top"></span>
+      <span class="handle bottom"></span>
+    </div>
+
+    <div class="edge-label" style="left:14px; top:470px;">“Search behind the barrel.”<div class="cond"><i class="ic" data-icon="branch"></i>Mara's Ring at "Agreed to help"</div></div>
+    <div class="edge-label" style="left:338px; top:470px;">“Leave.”</div>
+  </div>
+
+  <div class="footer"><span>dialogueforge.org</span><b>v1.6</b></div>
+</section>
+
+<!-- ───────────── 3. Timeline ───────────── -->
+<section class="post" id="post-3">
+  <div class="copy">
+    <div class="eyebrow">New in 1.6 · Timeline</div>
+    <h1>Read any flow<br>like a script.</h1>
+    <p class="sub">Lines in order, choices numbered with their conditions. Copy it as text for a read-through.</p>
+  </div>
+
+  <div class="panel" style="left:96px; top:424px; width:888px; padding:20px 24px 18px;">
+    <div class="tl-bar">
+      <span class="title"><i class="ic" data-icon="align"></i>TIMELINE</span>
+      <span>Read from</span>
+      <span class="select">Back at the inn <i class="ic" data-icon="chevron"></i></span>
+      <span class="stats">3 lines · 26 words</span>
+      <span class="copy-btn"><i class="ic" data-icon="copy"></i>Copy as text</span>
+    </div>
+
+    <div class="script">
+      <div class="tl-start"><i class="ic" data-icon="flag"></i><b>Back at the inn</b><span class="chapter">3. The Return</span></div>
+
+      <div class="tl-line"><span class="who" style="color:#8D90F8">Mara</span><span class="emo">(hopeful)</span><div class="say">You're back! Please tell me you found it.</div></div>
+      <div class="tl-act branch"><i class="ic" data-icon="branch"></i>Return the ring?</div>
+
+      <div class="tl-opt">
+        <div class="tl-opt-head"><span class="tl-opt-num">1</span><span>“Here's your ring.”</span><span class="tl-cond">if Mara's Ring at "Found the ring"</span></div>
+        <div class="tl-body">
+          <div class="tl-act set"><i class="ic" data-icon="sliders"></i>Mara's Ring → Returned the ring</div>
+          <div class="tl-act set"><i class="ic" data-icon="sliders"></i>gold += 20</div>
+          <div class="tl-line"><span class="who" style="color:#8D90F8">Mara</span><span class="emo">(happy)</span><div class="say">Grandmother's ring! Take these 20 gold, and your room is free whenever you need it.</div></div>
+        </div>
+      </div>
+      <div class="tl-opt">
+        <div class="tl-opt-head"><span class="tl-opt-num">2</span><span>“Not yet.”</span><span class="tl-cond">if Mara's Ring in progress</span></div>
+        <div class="tl-body">
+          <div class="tl-line"><span class="who" style="color:#8D90F8">Mara</span><span class="emo">(sad)</span><div class="say">Keep looking. Please.</div></div>
+        </div>
+      </div>
+      <div class="tl-act end" style="margin-top:4px"><i class="ic" data-icon="square"></i>End: The Return</div>
+    </div>
+  </div>
+
+  <div class="footer"><span>dialogueforge.org</span><b>v1.6</b></div>
+</section>
+
+<script>
+  // Lucide icons, as in the app (zap, git-branch, flag, book-open, …).
+  const icons = {
+    zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+    branch: '<line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+    check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+    book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    align: '<path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    sliders: '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
+    square: '<rect width="18" height="18" x="3" y="3" rx="2"/>',
+  };
+  document.querySelectorAll("i[data-icon]").forEach((el) => {
+    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icons[el.dataset.icon]}</svg>`;
+  });
+</script>
+</body>
+</html>

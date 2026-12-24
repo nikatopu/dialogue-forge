@@ -100,7 +100,7 @@ Submitting is free. The queue holds "several thousand apps" with no date given. 
 | Alternative to | Twine, articy:draft, Arcweave, Yarn Spinner, Ink (whichever exist on the site) |
 | Tags | dialogue-editor, branching-narrative, narrative-design, game-development, interactive-fiction, visual-novel, node-editor, game-writing |
 | Icon | `docs/brand/icon-round-1080.png` (square, transparent; they suggest 280×280 or bigger) |
-| Screenshots | The 3–5 from the itch.io section |
+| Screenshots | `docs/brand/screenshots/` (01, 02, 04 and 06 cover the most ground) |
 
 **Short description:**
 
@@ -118,7 +118,7 @@ Submitting is free. The queue holds "several thousand apps" with no date given. 
 
 **Read this first.** itch.io staff say a page that only links to another website is allowed, but "you may not get indexed in our search and browse pages" ([admin reply](https://itch.io/t/708156/on-itchio-is-it-okay-to-post-a-game-that-is-primarily-a-link-to-an-external-site)). The [quality guidelines](https://itch.io/docs/creators/quality-guidelines) also ask creators not to upload only a link. To appear in itch's Tools listings, give the page something to download:
 
-- **Now:** a `dialogue-forge-sample-projects.zip`. In the editor, open the Visual Novel Example demo and each of the nine templates (NPC Conversation, Quest Giver, Merchant, Combat Encounter, Companion Dialogue, Tutorial Sequence, Cutscene, Multi-Entry RPG, Quest Chain), choose Export JSON for each, zip the `.forge.json` files, and add a short `README.txt` saying what they are and linking the guide.
+- **Now:** a `dialogue-forge-sample-projects.zip`. In the editor, open the Visual Novel Example demo and each of the nine templates (NPC Conversation, Quest Giver, Merchant, Combat Encounter, Companion Dialogue, Tutorial Sequence, Cutscene, Multi-Entry RPG, Quest Chain), choose Export JSON for each, zip the `.forge.json` files, and add a short `README.txt` saying what they are and linking the guide. **Made 16 Dec 2026 from v1.6.2:** [`docs/marketing/itch/dialogue-forge-sample-projects.zip`](itch/dialogue-forge-sample-projects.zip) (17 KB). Its README links to the editor and the guide's JSON section, tagged `utm_source=itch&utm_campaign=sample-projects`. Remake it when a release changes a template or the export format.
 - **Later (B-12):** a playable HTML5 build of the editor, so people can try it on itch. That needs a separate local-only build, which is engineering work.
 
 **Steps:**
@@ -129,24 +129,30 @@ Submitting is free. The queue holds "several thousand apps" with no date given. 
 | Field | Value |
 | --- | --- |
 | Title | Dialogue Forge |
-| Project URL | `<your-itch-name>.itch.io/dialogue-forge` |
+| Project URL | https://nicolaeus.itch.io/dialogue-forge (live since 16 Dec 2026) |
 | Short description or tagline | Free visual editor for branching game dialogue. Export clean JSON to Unity, Godot, Unreal or any engine. |
 | Classification | Tools |
 | Kind of project | Downloadable (the sample-projects zip) |
 | Release status | Released |
 | Pricing | No payments |
-| Uploads | `dialogue-forge-sample-projects.zip` |
+| Uploads | `docs/marketing/itch/dialogue-forge-sample-projects.zip`, display name "Sample projects (.forge.json)", type **Other**, no platform boxes ticked (it isn't a program) |
 | Cover image | `docs/brand/itch-cover-1260x1000.png` (630×500 ratio, 2× size) |
-| Screenshots | 3–5 (see below) |
+| Screenshots | `docs/brand/screenshots/01`–`05` (see below) |
 | Tags | Pick from itch's suggestions, up to 10: dialogue, narrative, branching, visual-novel, interactive-fiction, godot, unity, unreal-engine, json, game-development |
 | Links | Website https://dialogueforge.org/?utm_source=itch&utm_medium=referral&utm_campaign=listing · Guide https://dialogueforge.org/how-to-use · Roadmap https://dialogueforge.org/roadmap |
 
-**Screenshots** (1280×720 or larger; close the cookie banner first; `public/preview.jpg` predates v1.6, so don't reuse it):
-1. A project on the canvas: the Visual Novel Example demo, or the Quest Chain or Multi-Entry RPG template.
-2. Preview mid-conversation, with a choice locked by a condition.
-3. The character library with portraits.
-4. The quest map or the Timeline.
-5. The export, showing the JSON.
+**Screenshots:** in [`docs/brand/screenshots/`](../brand/screenshots/), 2880×1620 (16:9), taken from v1.6.2 on 16 Dec 2026. Upload them in this order; itch recommends 3–5, so 06 is optional:
+
+| File | Shows |
+| --- | --- |
+| `01-editor.png` | The Visual Novel Example demo on the canvas, with a line open in the Inspector (dialogue, emotion, portrait, voice) |
+| `02-preview.png` | Preview at a choice: variables and quest state on top, one choice locked with its reason |
+| `03-conditions.png` | Quest Chain filtered to chapter 3, with a choice's quest condition in the Inspector |
+| `04-quest-map.png` | The quest map for Mara's Ring: stages, what moves the quest, which choices check it |
+| `05-timeline.png` | The Timeline reading a flow like a script, with each choice's condition |
+| `06-characters.png` | The character library: portrait, colour, tags, emotion portraits, voice |
+
+To retake them after the interface changes, capture at a 1440×810 window at 2× pixel density, with analytics off (a local build with `NEXT_PUBLIC_ANALYTICS_KEY` empty). `public/preview.jpg` predates v1.6, so don't reuse it.
 
 **Description:**
 
@@ -170,20 +176,52 @@ Submitting is free. The queue holds "several thousand apps" with no date given. 
 >
 > Not sure it's the right tool? Here's an honest [comparison with Twine, Ink, Yarn Spinner and Arcweave](https://dialogueforge.org/compare).
 
+### Page theme (Edit theme)
+
+Colours are the site's dark theme (`app/global-css/theme.css`) converted to hex, so the page looks like the editor people click through to.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| BG | `#020306` | The app's dark background |
+| BG 2 | `#03050b` | The app's card colour; almost the same, so the page reads as one dark surface |
+| Text | `#e8ebf1` | The app's foreground (17:1 on BG 2) |
+| Link | `#438aff` | The theme's lighter brand blue for dark backgrounds (about 6:1 on BG 2); the main blue `#0a70ff` only just passes 4.5:1 |
+| More options: button colours, if offered | `#0a70ff` background, `#fafafa` text | The app's primary button |
+| Font | Inter if the list has it (closest to the site's Geist); otherwise keep Lato | |
+| Size | Large | |
+| Screenshots | Auto | |
+| Banner | `docs/brand/itch-banner-1920x480.png` | 960×240 at 2×, made for itch's 960 px column |
+| Background | None | The solid BG is enough |
+
 ### Release Announcements post (once the page is public)
 
-Board: [Release Announcements](https://itch.io/board/10022/release-announcements). Each topic must include a link to the itch.io page, a quick summary, and at least one embedded image or video. Low-effort or link-only posts are removed.
+Board: [Release Announcements](https://itch.io/board/10022/release-announcements). The board's rules: each topic needs a link to the itch.io page, a quick summary and at least one embedded image or video. Low-effort or link-only posts are locked and removed, self-promotion should stay "reasonable" (post this once and don't bump it), and asking for votes gets you banned. Treat it as a conversation: reply to every comment.
 
-**Title:** `Dialogue Forge: a free visual editor for branching game dialogue`
+**Title:** `Dialogue Forge: a free, browser-based editor for branching game dialogue`
 
-**Body:**
+**Body** (embed images with the editor's image button, not as links):
 
-> Hi! I made Dialogue Forge, a free browser-based editor for branching dialogue: <itch page link>
+> Hi! I've been building Dialogue Forge, a free editor for branching game dialogue that runs in your browser, and it now has a page here: https://nicolaeus.itch.io/dialogue-forge
 >
-> You build conversations as a node graph (lines, choices, conditions, variables, quests), play them in the editor to test every path, and export one plain JSON file your engine reads, whether that's Unity, Godot, Unreal or your own. No account, and commercial use is free.
+> *[embed `docs/brand/itch-cover-1260x1000.png`]*
 >
-> The download has the demo and the built-in templates as JSON, so you can see the format before you try it.
+> You lay out conversations as a node graph, test them in the editor, and export one plain JSON file that your engine reads like any other data. There's no runtime library to adopt.
 >
-> <embed the cover or a screenshot>
+> **What you can do with it**
+> - Write character lines, player choices, triggers for your game, variable changes and jumps on an infinite canvas
+> - Gate choices behind variables or quest stages, then play the conversation in the editor. Locked choices show why they're locked
+> - Keep a cast: portraits per emotion, voice-over line IDs and voice notes
+> - Track quests through stages, split long stories into chapters, and read any flow top to bottom in the Timeline
+> - Export JSON documented in the guide, with notes for Unity, Godot and Unreal
 >
-> I'd love feedback from anyone writing branching dialogue right now: what's missing for your project?
+> *[embed `docs/brand/screenshots/02-preview.png`]*
+>
+> **In the download:** the demo project and the 9 built-in templates as `.forge.json` files, so you can see the format before you try the editor, or open them in it.
+>
+> **Free, commercial use included.** No account needed: projects stay in your browser, and you only sign in (Google or GitHub) if you want them on more than one device. The source is on GitHub under FSL, and each version becomes MIT two years after release.
+>
+> **What it doesn't do yet:** real-time collaboration (it's on the roadmap), and there are no engine plugins, so you write a small loader for the JSON. If either is a deal-breaker for you, I'd like to know.
+>
+> **A question for you:** how do you handle branching dialogue in your current project: a tool, a spreadsheet, or straight in code? It's a small project, so the roadmap follows what people actually need.
+>
+> Try it in the browser: https://dialogueforge.org/editor?utm_source=itch&utm_medium=community&utm_campaign=release-announcement
