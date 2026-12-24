@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dialogueforge.org/schema/forge-1.6.0.schema.json",
+  "title": "Dialogue Forge export (.forge.json), format 1.6.0",
+  "description": "One Dialogue Forge project, as Export JSON writes it. Objects may carry fields this schema doesn't list (older importers' fields, editor metadata, fields from newer versions): runtimes must ignore what they don't know. Structure only: whether the graph makes sense (a Jump with no target, a condition on a deleted variable) is the editor's validation, not the schema's.",
+  "type": "object",
+  "required": ["version", "name", "exportedAt", "variables", "characters", "quests", "chapters", "settings", "nodes", "edges"],
+  "properties": {
+    "version": { "const": "1.6.0", "description": "The graph format version. A runtime should refuse a major version it doesn't know." },
+    "name": { "type": "string", "description": "The project name." },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "variables": { "type": "array", "items": { "$ref": "#/$defs/variable" } },
+    "characters": { "type": "array", "items": { "$ref": "#/$defs/character" } },
+    "quests": { "type": "array", "items": { "$ref": "#/$defs/quest" } },
+    "chapters": { "type": "array", "items": { "$ref": "#/$defs/chapter" }, "description": "In story order." },
+    "settings": { "$ref": "#/$defs/settings" },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+    "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 },
+    "imageRef": {
+      "type": "string",
+      "description": "An image: an https:// URL, a data:image/… URL (portraits kept in the browser are embedded this way on export), or an empty string for none."
+    },
+    "variable": {
+      "type": "object",
+      "required": ["id", "name", "type", "defaultValue"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "description": "What {name} refers to in dialogue text." },
+        "type": { "enum": ["number", "float", "boolean", "string", "list", "object"] },
+        "defaultValue": {
+          "description": "The value at the start of play. Its JSON type follows `type`: a number, a boolean, a string, an array of strings, or an object.",
+          "anyOf": [
+            { "type": "number" },
+            { "type": "boolean" },
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } },
+            { "type": "object" }
+          ]
+        },
+        "description": { "type": "string" }
+      }
+    },
+    "character": {
+      "type": "object",
+      "required": ["id", "name", "color", "description", "portrait", "emotionPortraits", "tags", "voiceActor", "voiceNotes"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "description": { "type": "string" },
+        "portrait": { "$ref": "#/$defs/imageRef", "description": "The default portrait." },
+        "emotionPortraits": {
+          "type": "object",
+          "description": "A portrait per emotion, keyed by the lower-cased, trimmed emotion name.",
+          "additionalProperties": { "$ref": "#/$defs/imageRef" }
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "voiceActor": { "type": "string" },
+        "voiceNotes": { "type": "string" }
+      }
+    },
+    "quest": {
+      "type": "object",
+      "description": "Tracked like a variable: its value is the current stage's id, or \"\" before it starts.",
+      "required": ["id", "name", "description", "stages"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "stages": {
+          "type": "array",
+          "description": "In story order.",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "description"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "description": { "type": "string" },
+              "outcome": { "enum": ["success", "failure"], "description": "Reaching this stage ends the quest. Absent: a step along the way." }
+            }
+          }
+        }
+      }
+    },
+    "chapter": {
+      "type": "object",
+      "required": ["id", "name", "description"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "requireVoLineIds": { "type": "boolean", "description": "Editor validation only: flag character lines with no VO line ID." }
+      }
+    },
+    "attributeDefinition": {
+      "type": "object",
+      "required": ["id", "name", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "type": { "enum": ["text", "number", "boolean", "dropdown", "color", "list", "object"] },
+        "options": { "type": "array", "items": { "type": "string" }, "description": "Dropdown only." },
+        "defaultValue": {}
+      }
+    },
+    "customAttributes": {
+      "type": "object",
+      "description": "Per-node custom fields: `attributeSchema` defines them, `attributes` holds the values keyed by attribute id.",
+      "properties": {
+        "attributeSchema": { "type": "array", "items": { "$ref": "#/$defs/attributeDefinition" } },
+        "attributes": { "type": "object" }
+      }
+    },
+    "position": {
+      "type": "object",
+      "required": ["x", "y"],
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" } },
+      "description": "Canvas position. Layout only: runtimes ignore it."
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "type", "position", "data"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["start", "character", "action"] },
+        "position": { "$ref": "#/$defs/position" },
+        "data": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "start" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/startData" } } } },
+        { "if": { "properties": { "type": { "const": "character" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/characterData" } } } },
+        { "if": { "properties": { "type": { "const": "action" } } }, "then": { "properties": { "data": { "$ref": "#/$defs/actionData" } } } }
+      ]
+    },
+    "startData": {
+      "description": "An entry point: play starts here.",
+      "allOf": [{ "$ref": "#/$defs/customAttributes" }],
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "chapterId": { "$ref": "#/$defs/id", "description": "The chapter this entry point belongs to. Absent: no chapter." }
+      }
+    },
+    "characterData": {
+      "description": "A line of dialogue.",
+      "allOf": [{ "$ref": "#/$defs/customAttributes" }],
+      "type": "object",
+      "required": ["name", "dialogue"],
+      "properties": {
+        "characterId": { "$ref": "#/$defs/id", "description": "The speaker in `characters`. Absent: an unassigned line." },
+        "name": { "type": "string", "description": "The speaker's name, kept in step with the character library." },
+        "dialogue": { "type": "string", "description": "The line. {variableName} is replaced with the variable's current value." },
+        "emotion": { "type": "string" },
+        "portrait": { "$ref": "#/$defs/imageRef", "description": "Per-line override. Usually empty: the portrait comes from the character, by emotion." },
+        "voLineId": { "type": "string", "description": "Voice-over line ID, e.g. GUARD_014." },
+        "audioFile": { "type": "string", "description": "Recorded audio: a file name or path in the game project." }
+      }
+    },
+    "actionData": {
+      "allOf": [{ "$ref": "#/$defs/customAttributes" }],
+      "type": "object",
+      "required": ["actionType", "label"],
+      "properties": {
+        "actionType": {
+          "enum": ["trigger", "branch", "jump", "end", "custom", "setVariable"],
+          "description": "branch: the outgoing edges are the player's choices. trigger: emit `event` to the game, then continue. setVariable: apply `variableAction`, then continue. jump: continue at `jumpTarget`. end: the conversation ends. custom: game-defined."
+        },
+        "label": { "type": "string" },
+        "jumpTarget": { "type": "string", "description": "jump: the id of the node to continue at." },
+        "event": { "type": "string", "description": "trigger: the event name. Dialogue Forge passes it through without interpreting it." },
+        "params": { "type": "object", "additionalProperties": { "type": "string" }, "description": "trigger: a flat string payload sent with the event." },
+        "executionMode": { "enum": ["immediate", "beforeNext", "afterNext"], "description": "trigger: when the event fires, relative to moving on." },
+        "variableAction": { "$ref": "#/$defs/variableAction" }
+      }
+    },
+    "variableAction": {
+      "type": "object",
+      "description": "setVariable: what to change. `variableId` names a variable or a quest.",
+      "required": ["variableId", "operation"],
+      "properties": {
+        "variableId": { "type": "string" },
+        "operation": {
+          "enum": ["set", "add", "subtract", "multiply", "divide", "toggle", "advance"],
+          "description": "advance is for quests: move to the next stage. A quest's set takes a stage id (\"\" puts it back to not started)."
+        },
+        "value": { "type": ["string", "number", "boolean"] }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["id", "source", "target", "data"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "source": { "$ref": "#/$defs/id" },
+        "target": { "$ref": "#/$defs/id" },
+        "type": { "type": "string", "description": "Always \"dialogue\" today." },
+        "data": {
+          "type": "object",
+          "required": ["optionText"],
+          "properties": {
+            "optionText": { "type": "string", "description": "The choice's text, when the source is a branch." },
+            "conditionGroup": {
+              "description": "The choice is only available when this holds. null or absent: always available.",
+              "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/conditionGroup" }]
+            },
+            "conditions": { "type": "object", "description": "Legacy, kept for old importers. Always {} today." },
+            "metadata": { "type": "object" }
+          }
+        }
+      }
+    },
+    "conditionGroup": {
+      "type": "object",
+      "required": ["logic", "conditions"],
+      "properties": {
+        "logic": { "enum": ["AND", "OR"] },
+        "conditions": {
+          "type": "array",
+          "items": { "anyOf": [{ "$ref": "#/$defs/condition" }, { "$ref": "#/$defs/conditionGroup" }] }
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "required": ["variableId", "operator", "value"],
+      "properties": {
+        "variableId": { "type": "string", "description": "A variable's id or, for the quest operators, a quest's id." },
+        "operator": {
+          "enum": [
+            "==", "!=", ">", ">=", "<", "<=", "between", "notBetween",
+            "contains", "notContains", "startsWith", "endsWith", "isEmpty", "isNotEmpty",
+            "isTrue", "isFalse",
+            "listContains", "listNotContains", "listIsEmpty", "listIsNotEmpty", "lengthEquals", "lengthGreater", "lengthLess",
+            "hasProperty", "notHasProperty", "propertyEquals",
+            "questNotStarted", "questActive", "questSucceeded", "questFailed", "questAtStage", "questReachedStage", "questNotReachedStage"
+          ]
+        },
+        "value": { "type": ["string", "number", "boolean"], "description": "For questAtStage, questReachedStage and questNotReachedStage: a stage id." },
+        "value2": { "type": "number", "description": "The upper bound for between and notBetween." }
+      }
+    }
+  }
+}
