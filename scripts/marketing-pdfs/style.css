@@ -1,0 +1,219 @@
+/* Reading PDFs for Dialogue Forge docs. Brand: indigo #4F46E5 on light, #0C0D13 dark surface. */
+:root {
+  --ink: #232430;
+  --muted: #6B6D7C;
+  --line: #E3E4EB;
+  --soft: #F6F6F9;
+  --accent: #4F46E5;
+  --accent-soft: #EEF0FE;
+  --dark: #0C0D13;
+}
+
+@page {
+  size: A4;
+  margin: 18mm 20mm 20mm 20mm;
+  @bottom-left {
+    content: "__FOOTER__";
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #8A8C99;
+  }
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #8A8C99;
+  }
+}
+@page :first {
+  margin: 0;
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+@page landscape {
+  size: A4 landscape;
+  margin: 14mm 14mm 16mm 14mm;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.52;
+  color: var(--ink);
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+}
+
+/* ---------- cover ---------- */
+.cover {
+  width: 210mm;
+  height: 296.6mm;
+  background: var(--dark);
+  color: #EEEEF2;
+  padding: 26mm 24mm 22mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  break-after: page;
+  overflow: hidden;
+  position: relative;
+}
+.cover::after {
+  content: "";
+  position: absolute;
+  right: -60mm; top: 70mm;
+  width: 170mm; height: 170mm;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99,102,241,0.30) 0%, rgba(99,102,241,0.0) 68%);
+}
+.cover-top { display: flex; align-items: center; gap: 5mm; position: relative; z-index: 1; }
+.cover-icon { width: 16mm; height: 16mm; border-radius: 3.5mm; }
+.cover-brand { font-size: 15pt; font-weight: 600; letter-spacing: 0.01em; }
+.cover-main { position: relative; z-index: 1; }
+.cover-eyebrow {
+  font-size: 9.5pt; text-transform: uppercase; letter-spacing: 0.16em;
+  color: #A5A8F8; margin-bottom: 7mm; font-weight: 600;
+}
+.cover-title { font-size: 38pt; line-height: 1.08; font-weight: 700; letter-spacing: -0.01em; max-width: 150mm; hyphens: none; }
+.cover-subtitle { font-size: 14pt; line-height: 1.4; color: #C3C5D3; margin-top: 8mm; max-width: 140mm; hyphens: none; }
+.cover-bottom {
+  position: relative; z-index: 1;
+  border-top: 1px solid rgba(255,255,255,0.14);
+  padding-top: 6mm;
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 9.5pt; color: #A9ABBA;
+}
+.cover-url { color: #A5A8F8; font-weight: 600; }
+
+/* ---------- contents ---------- */
+.toc { break-after: page; }
+.toc-head {
+  font-size: 22pt; font-weight: 700; margin: 0 0 7mm;
+  padding-bottom: 3mm; border-bottom: 2px solid var(--accent);
+}
+.toc-row {
+  display: flex; align-items: baseline;
+  color: var(--ink); text-decoration: none;
+  break-inside: avoid;
+}
+.toc-text { flex: 0 1 auto; }
+.toc-dots { flex: 1 1 auto; border-bottom: 1px dotted #B9BBC8; margin: 0 2.5mm; transform: translateY(-0.9mm); min-width: 6mm; }
+.toc-page { flex: 0 0 auto; min-width: 7mm; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.toc-l0 { font-size: 11pt; font-weight: 600; margin-top: 2.6mm; }
+.toc-l0 .toc-page { color: var(--accent); font-weight: 600; }
+.toc-l1 { font-size: 9.4pt; padding-left: 6mm; margin-top: 0.6mm; color: #474957; }
+
+/* ---------- about box ---------- */
+.about {
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  padding: 4mm 5mm;
+  margin: 0 0 6mm;
+  font-size: 9.4pt;
+}
+.about:empty { display: none; }
+.about p { margin: 0 0 2mm; }
+.about p:last-child { margin-bottom: 0; }
+
+/* ---------- headings ---------- */
+h1, h2, h3, h4 { line-height: 1.22; hyphens: none; break-after: avoid; color: #15161F; }
+h1 {
+  font-size: 22pt; font-weight: 700; margin: 0 0 6mm;
+  padding-bottom: 3mm; border-bottom: 2px solid var(--accent);
+}
+.doc-notes main h1 { break-before: page; }
+h2 { font-size: 17pt; font-weight: 700; margin: 9mm 0 3.5mm; }
+.doc-strategy h2, .doc-research h2 {
+  break-before: page;
+  margin-top: 0;
+  padding-bottom: 2.5mm;
+  border-bottom: 2px solid var(--accent);
+}
+.doc-notes h2 { font-size: 14pt; padding-top: 1mm; border-top: 1px solid var(--line); padding-top: 3mm; }
+h3 { font-size: 12pt; font-weight: 700; margin: 7mm 0 2mm; color: var(--accent); }
+.doc-notes h3 { font-size: 11pt; color: #2B2C3A; }
+h4 { font-size: 10.5pt; margin: 5mm 0 1.5mm; }
+
+/* ---------- text ---------- */
+p { margin: 0 0 2.6mm; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+li { margin: 0.6mm 0; }
+li > p { margin: 0 0 1mm; }
+strong { font-weight: 650; color: #15161F; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.file { font-family: "SF Mono", Menlo, monospace; font-size: 0.86em; color: #3D3F52; }
+code {
+  font-family: "SF Mono", Menlo, monospace; font-size: 0.86em;
+  background: #F0F1F5; padding: 0.2mm 1mm; border-radius: 3px; hyphens: none;
+}
+pre { background: #F3F4F7; border: 1px solid var(--line); border-radius: 6px; padding: 3mm 4mm; font-size: 8.5pt; overflow-wrap: anywhere; white-space: pre-wrap; break-inside: avoid; }
+pre code { background: none; padding: 0; }
+blockquote {
+  margin: 3mm 0 4mm; padding: 3mm 4.5mm;
+  background: #FFF8E6; border-left: 3px solid #E5A000; border-radius: 0 6px 6px 0;
+  font-size: 9.4pt; break-inside: avoid;
+}
+blockquote p:last-child { margin-bottom: 0; }
+
+/* evidence labels */
+.tag {
+  display: inline-block; font-size: 6.6pt; font-weight: 700; letter-spacing: 0.04em;
+  padding: 0.25mm 1.4mm; border-radius: 3px; vertical-align: 0.5pt; line-height: 1.5;
+  text-transform: uppercase; white-space: nowrap; hyphens: none;
+}
+.tag-data { background: #E3F4EA; color: #17663A; }
+.tag-expert { background: #E6EEFC; color: #1F4FA8; }
+.tag-vendor { background: #FBEAEA; color: #A12C2C; }
+.tag-old { background: #F1E9FB; color: #6A2DA8; }
+.tag-judgement { background: #FFF1D6; color: #8A5A00; }
+
+/* ---------- tables ---------- */
+table {
+  width: 100%; border-collapse: collapse; margin: 2mm 0 5mm;
+  font-size: 8.6pt; line-height: 1.38;
+}
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { border-bottom: 1px solid var(--line); padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
+thead th {
+  background: var(--accent-soft); color: #2A2BA0; font-weight: 650;
+  border-bottom: 1.5px solid #C9CCF7; hyphens: none;
+}
+tbody tr:nth-child(even) td { background: var(--soft); }
+td a, th a { overflow-wrap: anywhere; }
+table.cols-2 td:first-child, table.cols-3 td:first-child { font-weight: 600; color: #15161F; }
+table.transposed tbody th { background: var(--accent-soft); color: #2A2BA0; font-weight: 650; width: 24mm; border-bottom: 1px solid #DADCF8; }
+table.transposed { font-size: 8.2pt; }
+
+.landscape { page: landscape; }
+table.wide { font-size: 7.4pt; line-height: 1.32; }
+table.wide th, table.wide td { padding: 1.2mm 1.4mm; }
+
+/* tables turned into cards (many columns, many rows) */
+.cards { margin: 2mm 0 5mm; }
+.card {
+  border: 1px solid var(--line); border-radius: 7px; padding: 3mm 4mm;
+  margin: 0 0 3mm; break-inside: avoid; background: #fff;
+}
+.card-title { font-weight: 700; font-size: 10.5pt; color: #15161F; margin-bottom: 1.5mm; hyphens: none; }
+.card-sep { color: var(--muted); font-weight: 400; }
+.chips { display: flex; flex-wrap: wrap; gap: 1.5mm; margin-bottom: 2mm; }
+.chip { font-size: 7.8pt; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 0.2mm 2.2mm; white-space: nowrap; }
+.chip-label { color: var(--muted); margin-right: 0.8mm; }
+.card-grid { display: grid; grid-template-columns: 28mm 1fr; gap: 1mm 3mm; margin: 0; font-size: 8.8pt; line-height: 1.42; }
+.card-grid dt { color: var(--muted); font-weight: 600; }
+.card-grid dd { margin: 0; }
+
+/* fixes after the first look */
+.doc-strategy .about + h2, .doc-research .about + h2 { break-before: auto; }
+.file, code { hyphens: none; -webkit-hyphens: none; overflow-wrap: anywhere; }
+table { hyphens: manual; -webkit-hyphens: manual; }
+.tag-platform { background: #E4F3F6; color: #17616E; }
+.tag-user { background: #F2F2F4; color: #4A4C5A; }

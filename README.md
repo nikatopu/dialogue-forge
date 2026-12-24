@@ -638,7 +638,7 @@ v1.6  Quest & Scene Systems    Quest graphs, timeline view, story chapters
 v1.7  Runtime Ecosystem        Godot and Unity plugins, React player
 v1.8  Collaboration            Shared projects, comments, review mode
 v1.9  Analytics & QA           Path analysis, validation reports, heatmaps
-v2.0  AI Narrative Assistant   Dialogue generation, tone rewriting, localization
+v2.0  Write It Your Way        Script view, Twine/ink/Yarn import, localization, VO export
 ```
 
 Full details at [dialogueforge.org/roadmap](https://dialogueforge.org/roadmap)

@@ -773,7 +773,7 @@ export const ROADMAP: RoadmapItem[] = [
   { version: "v1.7", title: "Runtime Ecosystem", status: "planned" },
   { version: "v1.8", title: "Collaboration Workspace", status: "planned" },
   { version: "v1.9", title: "Analytics & QA", status: "planned" },
-  { version: "v2.0", title: "AI Narrative Assistant", status: "future" },
+  { version: "v2.0", title: "Write It Your Way", status: "future" },
   { version: "Future", title: "Narrative Platform", status: "future" },
 ];
 
