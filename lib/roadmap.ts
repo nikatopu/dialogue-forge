@@ -19,6 +19,29 @@ export interface ChangelogRelease {
 /** Every shipped release, newest first. Mirrors the GitHub release notes. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    version: "v1.6.4",
+    previousVersion: "v1.6.3",
+    title: "Runs Without a Backend",
+    date: "Dec 24, 2026",
+    summary:
+      "Your own copy of Dialogue Forge runs without any cloud setup, as the README promises, and the site no longer records where you click.",
+    sections: [
+      {
+        heading: "Running your own copy",
+        items: [
+          "A copy run without Supabase keys (a fresh clone with no .env.local) opens the editor in local mode instead of crashing. Thanks to TheProletarian for the report and the fix (issue #1)",
+          "Sign in on such a copy explains that cloud projects need the Supabase keys, instead of failing silently",
+        ],
+      },
+      {
+        heading: "Privacy",
+        items: [
+          "Analytics no longer records where you click or move the mouse (PostHog heatmaps)",
+        ],
+      },
+    ],
+  },
+  {
     version: "v1.6.3",
     previousVersion: "v1.6.2",
     title: "Safer Drafts, Lighter Site",

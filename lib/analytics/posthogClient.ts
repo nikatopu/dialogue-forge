@@ -5,8 +5,9 @@
  *
  * Configured to be cookieless and quiet: persistence is localStorage, so no
  * cookie is ever written and the banner does not gate it; autocapture, session
- * recording, surveys and automatic pageviews are all off, so the only thing
- * that reaches PostHog is an event this codebase deliberately tracked.
+ * recording, surveys, heatmaps and automatic pageviews are all off, so what
+ * reaches PostHog is an event this codebase deliberately tracked, plus the
+ * page-load timings (web vitals) the release checklist reads.
  *
  * Loading rules — all must hold, or the SDK is never even imported:
  *   1. NEXT_PUBLIC_ANALYTICS_KEY is set
@@ -93,6 +94,10 @@ async function load(anonymousId: string): Promise<PostHog | null> {
     capture_pageleave: false,
     disable_session_recording: true,
     disable_surveys: true,
+    // Heatmaps are switched on in the PostHog project settings and would send
+    // click and mouse positions with each page's full URL. An explicit false
+    // wins over that remote setting (B-19).
+    capture_heatmaps: false,
 
     property_denylist: ["$ip"],
 

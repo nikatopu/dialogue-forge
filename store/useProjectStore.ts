@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { projectService, FREE_PLAN_CLOUD_LIMIT } from "@/lib/services/projectService";
 import { portraitService } from "@/lib/services/portraitService";
 import { analyticsService } from "@/lib/analytics/analyticsService";
@@ -57,6 +58,10 @@ let authListenerRegistered = false;
  * instead of a query param.
  */
 async function signInWithProvider(provider: "google" | "github") {
+  if (!isSupabaseConfigured()) {
+    toast.error("Sign-in isn't set up on this copy of Dialogue Forge. Add the Supabase keys to .env.local to use cloud projects.");
+    return;
+  }
   const returnPath = window.location.pathname + window.location.search;
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   document.cookie =
@@ -107,6 +112,12 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   /* ── Auth ──────────────────────────────────────────────── */
 
   async initAuth() {
+    // Without Supabase keys the editor runs locally only: signed out, and
+    // nothing to wait for (issue #1).
+    if (!isSupabaseConfigured()) {
+      set({ user: null, isAuthLoading: false });
+      return;
+    }
     const supabase = createClient();
 
     // Get current session
@@ -153,6 +164,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   },
 
   async signOut() {
+    if (!isSupabaseConfigured()) return;
     const supabase = createClient();
     await supabase.auth.signOut();
     set({ user: null, projects: [], cloudProjectCount: 0 });

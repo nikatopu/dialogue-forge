@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { CloudProject } from "@/types";
 import type { Json, ProjectInsert, ProjectUpdate } from "@/lib/supabase/types";
 import { migrateProject, CURRENT_VERSION } from "@/lib/migrations";
@@ -150,6 +151,7 @@ export const projectService = {
 
   /** Get a single project by ID — runs migration pipeline before returning */
   async get(id: string): Promise<CloudProject | null> {
+    if (!isSupabaseConfigured()) return null;
     const supabase = createClient();
     // Signed out, row-level security hides every project anyway. getSession
     // reads the local session without a network call, so a visitor or a bot

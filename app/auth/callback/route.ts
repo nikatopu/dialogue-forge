@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { AUTH_ERROR_PARAM, AUTH_RETURN_COOKIE, safeReturnPath } from "@/lib/supabase/authReturn";
 
 export async function GET(request: NextRequest) {
@@ -13,9 +14,9 @@ export async function GET(request: NextRequest) {
     request.cookies.get(AUTH_RETURN_COOKIE)?.value ?? searchParams.get("next"),
   );
 
-  let failure = providerError ?? "missing auth code";
+  let failure = providerError ?? (isSupabaseConfigured() ? "missing auth code" : "Supabase is not configured");
 
-  if (code && !providerError) {
+  if (code && !providerError && isSupabaseConfigured()) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {

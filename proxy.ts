@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from "@/lib/supabase/config";
 
 /**
  * Refreshes the Supabase session cookie on the routes where sign-in matters
@@ -19,12 +20,14 @@ export async function proxy(request: NextRequest) {
 
   // No session cookie means signed out: nothing to refresh, so skip the
   // Supabase client and its Auth API call (most visits, and every crawler).
-  if (!hasSessionCookie(request)) return supabaseResponse;
+  // A copy run without Supabase keys has nothing to refresh either, even if
+  // another app on localhost left an sb-… cookie behind (issue #1).
+  if (!isSupabaseConfigured() || !hasSessionCookie(request)) return supabaseResponse;
 
   const { createServerClient } = await import("@supabase/ssr");
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
     {
       cookies: {
         getAll() {
