@@ -321,7 +321,7 @@ export function CompareExplorer() {
         <div className={cn(style.tableScroll, style.fullScroll)} tabIndex={0} aria-label="Every tool compared; scroll for more rows and columns">
           <table className={cn(style.table, style.fullTable)}>
             <caption className="sr-only">
-              {TOOLS.length} branching dialogue tools compared, facts checked on each tool&apos;s own site
+              {`${TOOLS.length} branching dialogue tools compared, with sources from each tool's own site`}
             </caption>
             <thead>
               <tr>
