@@ -16,7 +16,8 @@ Key facts:
 
 - [Home](https://dialogueforge.org/): what Dialogue Forge does, and answers to common questions (price, commercial use, accounts, engines, storage)
 - [How to use](https://dialogueforge.org/how-to-use): full guide to the editor, every node type, variables, conditions, quests, the JSON export format and a runtime walkthrough
-- [Compare tools](https://dialogueforge.org/compare): Dialogue Forge vs Twine, Ink, Yarn Spinner and Arcweave, and when to use which
+- [Compare tools](https://dialogueforge.org/compare): Dialogue Forge vs 15 other branching dialogue tools (Twine, Ink, Yarn Spinner, Arcweave, articy:draft X, ChatMapper, StoryFlow, Dialogic, Dialogue Manager, Dialogue System for Unity, Ren'Py, Loreline, NarrativeFlow, Arrow, Dialogue Designer): how you write, price, commercial use on the free plan, engines and output, with sources, and when to pick which
+- [Comparison data (JSON)](https://dialogueforge.org/compare/data.json): the same comparison as structured data, with the date checked and a source for every tool
 - [Pricing](https://dialogueforge.org/pricing): the Free plan and the upcoming Pro and Premium plans
 - [Support and FAQ](https://dialogueforge.org/support): answers about storage, node types, triggers, variables and exporting, plus a contact form
 - [Roadmap and changelog](https://dialogueforge.org/roadmap): what has shipped and what is planned

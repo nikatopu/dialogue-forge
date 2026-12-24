@@ -34,6 +34,7 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useBackDestination } from "@/lib/backDestination";
+import { CompareCta } from "@/components/organisms/CompareCta";
 import { childVariant } from "@/lib/motionVariants";
 
 /* ─── TOC definition ────────────────────────────────────────── */
@@ -1631,8 +1632,13 @@ while (!runner.isEnded) {
         </div>
         {/* end two-column */}
 
+        <CompareCta
+          className="mt-16"
+          text="Choosing between Dialogue Forge, Ink, Yarn Spinner, Twine or Arcweave? See an honest side-by-side, with when to pick which."
+        />
+
         {/* Footer */}
-        <div className="mt-16 pt-8 border-t border-border/30 text-center">
+        <div className="mt-10 pt-8 border-t border-border/30 text-center">
           <Link
             href={back.href}
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors group"

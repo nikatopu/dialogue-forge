@@ -24,7 +24,7 @@ export const CHANGELOG: ChangelogRelease[] = [
     title: "Runs Without a Backend",
     date: "Dec 24, 2026",
     summary:
-      "Your own copy of Dialogue Forge runs without any cloud setup, as the README promises, and the site no longer records where you click.",
+      "Your own copy of Dialogue Forge runs without any cloud setup, as the README promises, and the site no longer records where you click. The compare page is rebuilt: 16 tools, checked again, with search and comparisons you pick yourself.",
     sections: [
       {
         heading: "Running your own copy",
@@ -37,6 +37,17 @@ export const CHANGELOG: ChangelogRelease[] = [
         heading: "Privacy",
         items: [
           "Analytics no longer records where you click or move the mouse (PostHog heatmaps)",
+        ],
+      },
+      {
+        heading: "Compare tools",
+        items: [
+          "The compare page is rebuilt. It opens with a short table of the four differences that decide most choices, then compares 16 tools in depth: Twine, Ink, Yarn Spinner, Arcweave, articy:draft X, ChatMapper, StoryFlow, Dialogic, Dialogue Manager, Dialogue System for Unity, Ren'Py, Loreline, NarrativeFlow, Arrow and Dialogue Designer",
+          "Every fact was checked again on each tool's own site on Dec 24, with sources listed",
+          "Search the tools, filter by kind, free commercial use or running in a browser, and tick up to four to see them side by side. The link to a comparison can be shared",
+          "Who should pick which tool, where Dialogue Forge is the weaker choice, and answers for Godot, Unity and Arcweave users",
+          "The comparison is also available as data at /compare/data.json",
+          "A Compare link in the top bar, and a short pointer to the comparison on the home, pricing, guide and support pages",
         ],
       },
     ],

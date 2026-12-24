@@ -8,6 +8,7 @@ import cn from "classnames";
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/atoms/Button";
 import { SignInModal } from "@/components/organisms/SignInModal";
+import { CompareCta } from "@/components/organisms/CompareCta";
 import { useProjectStore } from "@/store/useProjectStore";
 import { useEmailPreference } from "@/hooks/useEmailPreference";
 import { PLANS, type BillingInterval, type Plan } from "@/lib/billing/plans";
@@ -153,6 +154,10 @@ export function PricingPage() {
         <motion.section className={style.grid} variants={childVariant} aria-label="Plans">
           {[PLANS.free, PLANS.pro, PLANS.premium].map(card)}
         </motion.section>
+
+        <motion.div variants={childVariant}>
+          <CompareCta text="See how the free plan stacks up against Arcweave, articy:draft X, Yarn Spinner and a dozen more tools, price and commercial use included." />
+        </motion.div>
 
         <motion.section className={style.faq} variants={childVariant} aria-labelledby="pricing-faq">
           <h2 id="pricing-faq" className={style.faqTitle}>Questions</h2>

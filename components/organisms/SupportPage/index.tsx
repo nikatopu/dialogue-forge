@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft, Workflow, LifeBuoy, Mail, BookOpen, Map,
+  ArrowLeft, Workflow, LifeBuoy, Mail, BookOpen, Map, GitCompareArrows,
 } from "lucide-react";
 import { FAQ_GROUPS } from "@/lib/support/faq";
 import { useBackDestination, withOrigin } from "@/lib/backDestination";
@@ -44,6 +44,9 @@ export function SupportPage() {
             </Link>
             <Link href={withOrigin("/roadmap", back)} className={style.heroLink}>
               <Map size={13} />Roadmap
+            </Link>
+            <Link href="/compare" className={style.heroLink}>
+              <GitCompareArrows size={13} />Compare tools
             </Link>
           </div>
         </motion.section>

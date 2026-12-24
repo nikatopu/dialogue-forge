@@ -25,3 +25,13 @@
   font-size: 0.8125rem;
   color: var(--muted-foreground);
 }
+
+.compareCta {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 2.5rem;
+
+  @media (min-width: 1024px) {
+    padding: 0 2rem 3rem;
+  }
+}

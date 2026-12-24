@@ -2,6 +2,7 @@
 
 import { Loader2 } from "lucide-react";
 import { SiteFooter } from "@/components/organisms/SiteFooter";
+import { CompareCta } from "@/components/organisms/CompareCta";
 import { LandingNav } from "./LandingNav";
 import { LandingHero } from "./LandingHero";
 import { LandingTrailer } from "./LandingTrailer";
@@ -43,6 +44,9 @@ export function LandingPage() {
         <LandingHero />
         <LandingTrailer />
         <FeatureGrid />
+        <div className={style.compareCta}>
+          <CompareCta />
+        </div>
         <LandingFaq />
         <ClosingCta />
       </main>

@@ -392,7 +392,7 @@ dialogue-forge/
 │   ├── dev/analytics/        # Event capture view (development only)
 │   ├── roadmap/              # Public roadmap
 │   ├── how-to-use/           # Documentation
-│   ├── compare/              # Dialogue Forge vs Twine, Ink, Yarn Spinner, Arcweave
+│   ├── compare/              # Compare 16 dialogue tools (data: lib/compare/tools.ts)
 │   ├── auth/                 # Auth callback
 │   ├── pricing/              # Plans and prices (Pro and Premium: coming soon)
 │   ├── privacy/              # Privacy policy
