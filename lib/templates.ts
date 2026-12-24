@@ -1082,7 +1082,7 @@ const RAW_TEMPLATES: Omit<ProjectTemplate, "characters">[] = [
     id: "multi-entry-rpg",
     name: "Multi-Entry RPG",
     description: "Multiple start points for chapters or conditional entries",
-    tags: ["multi-entry", "branch", "jump"],
+    tags: ["multi-entry", "branch"],
     nodes: [
       {
         id: "me-s1",

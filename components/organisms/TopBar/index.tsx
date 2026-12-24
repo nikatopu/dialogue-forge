@@ -23,7 +23,7 @@ import { EnginePickerModal } from "@/components/organisms/EnginePickerModal";
 import { SignInModal } from "@/components/organisms/SignInModal";
 import { UserMenu, SignInButton } from "@/components/organisms/UserMenu";
 import { ProfileSheet } from "@/components/organisms/ProfileSheet";
-import { useVariableStore } from "@/store/useVariableStore";
+import { clearProjectContent } from "@/store/projectContent";
 import { track } from "@/lib/analytics";
 import cn from "classnames";
 import { useTopBarActions } from "./useTopBarActions";
@@ -182,6 +182,7 @@ export function TopBar() {
               aria-label="Account"
             >
               {user?.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- a Google/GitHub avatar URL; next/image would put each one through Vercel's billed image optimisation
                 <img
                   src={user.avatarUrl}
                   alt=""
@@ -216,8 +217,7 @@ export function TopBar() {
         message="This will permanently delete all nodes, edges, characters, quests, chapters, variables and undo history. This cannot be undone."
         confirmLabel="Delete everything"
         onConfirm={() => {
-          useGraphStore.getState().clearGraph();
-          useVariableStore.getState().clearVariables();
+          clearProjectContent();
           setConfirmClear(false);
         }}
         onCancel={() => setConfirmClear(false)}

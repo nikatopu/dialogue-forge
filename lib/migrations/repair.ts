@@ -103,6 +103,25 @@ export function repairGraph(
     });
   }
 
+  // Older files kept a Jump's target in data.jumpTarget; jumps are edges now.
+  // Give such a Jump its edge so it still leads somewhere.
+  for (const node of repairedNodes) {
+    const target = (node.data as { jumpTarget?: string }).jumpTarget;
+    if (node.type !== "action" || !target || !nodeIds.has(target)) continue;
+    if (repairedEdges.some((e) => e.source === node.id)) continue;
+    let id = `edge-jump-${node.id}`;
+    while (seenEdgeIds.has(id)) id += "-1";
+    seenEdgeIds.add(id);
+    repairedEdges.push({
+      id,
+      source: node.id,
+      target,
+      type: "dialogue",
+      data: { optionText: "", conditions: {}, conditionGroup: null, metadata: {} },
+    });
+    localRepairs.push(`Jump ${node.id}: added the edge to its target "${target}"`);
+  }
+
   const rawCharacters = Array.isArray(graph.characters) ? graph.characters : [];
   const characters = normalizeCharacters(rawCharacters);
   if (characters.length !== rawCharacters.length) {

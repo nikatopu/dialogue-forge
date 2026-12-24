@@ -11,8 +11,12 @@ export function useDialogueAutocomplete(value: string, onChange: (v: string) => 
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerSearch, setPickerSearch] = useState("");
-  const [autocompleteVisible, setAutocompleteVisible] = useState(false);
+  // The "{name" being typed at the cursor, or null when autocomplete is closed.
+  // Kept in state (set on each change) rather than read from the textarea
+  // during render.
+  const [autocompletePrefix, setAutocompletePrefix] = useState<string | null>(null);
   const [autocompleteIndex, setAutocompleteIndex] = useState(0);
+  const autocompleteVisible = autocompletePrefix !== null;
 
   const runtimeState: RuntimeState = Object.fromEntries(variables.map((v) => [v.name, v.defaultValue]));
   const previewText = value ? interpolateText(value, runtimeState) : "";
@@ -21,13 +25,6 @@ export function useDialogueAutocomplete(value: string, onChange: (v: string) => 
     !pickerSearch || v.name.toLowerCase().includes(pickerSearch.toLowerCase()),
   );
 
-  function getCurrentPrefix(): string | null {
-    const el = textareaRef.current;
-    if (!el) return null;
-    return getAutocompletePrefix(el.value, el.selectionStart ?? 0);
-  }
-
-  const autocompletePrefix = autocompleteVisible ? getCurrentPrefix() : null;
   const filteredForAutocomplete = variables.filter((v) =>
     autocompletePrefix === null ? false : v.name.toLowerCase().startsWith(autocompletePrefix.toLowerCase()),
   );
@@ -62,19 +59,15 @@ export function useDialogueAutocomplete(value: string, onChange: (v: string) => 
       el.focus();
       el.setSelectionRange(newCursor, newCursor);
     });
-    setAutocompleteVisible(false);
+    setAutocompletePrefix(null);
     setAutocompleteIndex(0);
   }, [onChange]);
 
   function handleTextareaChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     onChange(e.target.value);
     const prefix = getAutocompletePrefix(e.target.value, e.target.selectionStart ?? 0);
-    if (prefix !== null) {
-      setAutocompleteVisible(true);
-      setAutocompleteIndex(0);
-    } else {
-      setAutocompleteVisible(false);
-    }
+    setAutocompletePrefix(prefix);
+    if (prefix !== null) setAutocompleteIndex(0);
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -90,14 +83,14 @@ export function useDialogueAutocomplete(value: string, onChange: (v: string) => 
       const selected = filteredForAutocomplete[autocompleteIndex];
       if (selected) completeAutocomplete(selected.name);
     } else if (e.key === "Escape") {
-      setAutocompleteVisible(false);
+      setAutocompletePrefix(null);
     }
   }
 
   useEffect(() => {
     function onMouseDown(e: MouseEvent) {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setAutocompleteVisible(false);
+        setAutocompletePrefix(null);
         setPickerOpen(false);
       }
     }

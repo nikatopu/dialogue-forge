@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { CHANGELOG } from "@/lib/roadmap";
 import { useShouldShowWhatsNew, dismissWhatsNew } from "@/lib/whatsNewPreference";
 
@@ -16,10 +16,11 @@ export function useWhatsNew() {
   const shouldShow = useShouldShowWhatsNew(release.version);
   const [dismissed, setDismissed] = useState(false);
 
-  function close() {
+  // Stable, so the modal's Escape listener isn't re-attached on every render.
+  const close = useCallback(() => {
     dismissWhatsNew(release.version);
     setDismissed(true);
-  }
+  }, [release.version]);
 
   return { open: shouldShow && !dismissed, close, release };
 }

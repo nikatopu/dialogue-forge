@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Check, BookOpen, LifeBuoy } from "lucide-react";
@@ -17,6 +18,24 @@ import style from "./WhatsNewModal.module.scss";
  */
 export function WhatsNewModal() {
   const { open, close, release } = useWhatsNew();
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Escape closes it, and focus moves into the dialog so keyboard and screen
+  // reader users land on it rather than on the page behind.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const frame = requestAnimationFrame(() => panelRef.current?.focus());
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") close();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", onKeyDown);
+      previous?.focus?.();
+    };
+  }, [open, close]);
 
   if (typeof document === "undefined") return null;
 
@@ -42,6 +61,8 @@ export function WhatsNewModal() {
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={{ type: "spring", stiffness: 380, damping: 30 }}
             className={style.panel}
+            ref={panelRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="whats-new-title"

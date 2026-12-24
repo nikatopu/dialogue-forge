@@ -32,7 +32,10 @@ export function ProfileSheet({ open, onClose, onSettings, onSignIn }: ProfileShe
     <BottomSheet open={open} onClose={onClose} title="Account">
       <div className={style.content}>
         <div className={style.profileRow}>
-          {user.avatarUrl ? <img src={user.avatarUrl} alt={user.fullName ?? ""} className={style.profileAvatar} /> : <div className={style.profileInitials}>{initials}</div>}
+          {user.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a Google/GitHub avatar URL; next/image would put each one through Vercel's billed image optimisation
+            <img src={user.avatarUrl} alt={user.fullName ?? ""} className={style.profileAvatar} />
+          ) : <div className={style.profileInitials}>{initials}</div>}
           <div className={style.profileMeta}>
             <p className={style.profileName}>{user.fullName ?? "User"}</p>
             <p className={style.profileEmail}>{user.email}</p>

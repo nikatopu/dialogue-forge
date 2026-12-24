@@ -37,8 +37,17 @@ export function SearchOverlay() {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // A fresh, empty search each time the overlay opens (reset while rendering).
+  const [shownOpen, setShownOpen] = useState(searchOpen);
+  if (searchOpen !== shownOpen) {
+    setShownOpen(searchOpen);
+    if (searchOpen) setQuery("");
+  }
+
   useEffect(() => {
-    if (searchOpen) { setQuery(""); setTimeout(() => inputRef.current?.focus(), 50); }
+    if (!searchOpen) return;
+    const t = setTimeout(() => inputRef.current?.focus(), 50);
+    return () => clearTimeout(t);
   }, [searchOpen]);
 
   useEffect(() => {

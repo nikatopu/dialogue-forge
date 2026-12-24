@@ -29,30 +29,35 @@ export function usePreviewSession(open: boolean, onClose: () => void) {
   const [stateChanges, setStateChanges] = useState<StateChange[]>([]);
   const [statePanelOpen, setStatePanelOpen] = useState(false);
 
-  // Reset everything when modal opens
-  useEffect(() => {
-    if (!open) return;
-    const starts = findStartNodes(nodes);
-    setVarState(buildInitialState(variables, quests));
-    setStateChanges([]);
-    setHistory([]);
-    setEnded(false);
+  // Reset everything when the modal opens. Done while rendering (React's
+  // "adjust state when a prop changes"), not in an effect, so the first
+  // frame already shows the fresh session.
+  const [sessionOpen, setSessionOpen] = useState(false);
+  if (open !== sessionOpen) {
+    setSessionOpen(open);
+    if (open) {
+      const starts = findStartNodes(nodes);
+      setVarState(buildInitialState(variables, quests));
+      setStateChanges([]);
+      setHistory([]);
+      setEnded(false);
 
-    if (starts.length === 0) {
-      const root = findFallbackRoot(nodes, edges);
-      setSelectedStartId(root?.id ?? null);
-      setCurrentId(root?.id ?? null);
-      setPhase("playing");
-    } else if (starts.length === 1) {
-      setSelectedStartId(starts[0].id);
-      setCurrentId(starts[0].id);
-      setPhase(hasState ? "setup" : "playing");
-    } else {
-      setSelectedStartId(null);
-      setCurrentId(null);
-      setPhase("entry");
+      if (starts.length === 0) {
+        const root = findFallbackRoot(nodes, edges);
+        setSelectedStartId(root?.id ?? null);
+        setCurrentId(root?.id ?? null);
+        setPhase("playing");
+      } else if (starts.length === 1) {
+        setSelectedStartId(starts[0].id);
+        setCurrentId(starts[0].id);
+        setPhase(hasState ? "setup" : "playing");
+      } else {
+        setSelectedStartId(null);
+        setCurrentId(null);
+        setPhase("entry");
+      }
     }
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   useEffect(() => {
     if (!open) return;

@@ -45,8 +45,10 @@ export const supportRequestSchema = z.object({
    * Honeypot — real users never see this field, so anything in it means a bot.
    * Deliberately permissive: the API route accepts a tripped honeypot silently
    * instead of returning a validation error that would tell a bot what caught it.
+   * Named so browser autofill matches nothing: "company" could be autofilled,
+   * which would silently drop a real message.
    */
-  company: z.string().optional(),
+  hp_field_7: z.string().optional(),
 });
 
 export type SupportRequest = z.infer<typeof supportRequestSchema>;

@@ -239,7 +239,8 @@ export default function ComparePage() {
               loader of your own. The{" "}
               <Link href="/how-to-use#runtime" className={link}>guide</Link>{" "}
               documents the format and shows how to walk it, but Ink and Yarn
-              Spinner hand you a finished runtime.
+              Spinner hand you a finished runtime. Godot and Unity plugins are
+              next on the roadmap.
             </li>
             <li>
               <strong>Browser only.</strong> There’s no desktop app; Twine

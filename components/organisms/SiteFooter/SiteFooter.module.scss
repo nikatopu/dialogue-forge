@@ -18,9 +18,10 @@
   }
 }
 
+// Full muted-foreground: the 60% mix measured 2.6:1, under WCAG AA's 4.5:1.
 .copyright {
   font-size: 0.6875rem;
-  color: color-mix(in oklch, var(--muted-foreground) 60%, transparent);
+  color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
 }
 
@@ -45,7 +46,7 @@
 .link {
   font-size: 0.6875rem;
   font-family: inherit;
-  color: color-mix(in oklch, var(--muted-foreground) 60%, transparent);
+  color: var(--muted-foreground);
   text-decoration: none;
   background: none;
   border: none;
@@ -54,11 +55,18 @@
   transition: color 0.15s;
 
   &:hover {
-    color: var(--muted-foreground);
+    color: var(--foreground);
   }
 }
 
+// The links wrap below 1024 px, where a dot would dangle at a line's start
+// or end, so the gap alone separates them there.
 .separator {
-  color: color-mix(in oklch, var(--muted-foreground) 20%, transparent);
+  display: none;
+  color: color-mix(in oklch, var(--muted-foreground) 40%, transparent);
   user-select: none;
+
+  @media (min-width: 1024px) {
+    display: inline;
+  }
 }

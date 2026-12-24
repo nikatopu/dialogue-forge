@@ -90,6 +90,20 @@ export function useCanvasInteractions() {
     setCenter(node.position.x + w / 2, node.position.y + h / 2, { zoom: Math.max(getZoom(), 1), duration: 400 });
   }, [focusNodeId, setCenter, getZoom, getNode, setSelectedNodeId]);
 
+  /*
+   * The inspector follows `selectedNodeId`; Delete and Copy follow React
+   * Flow's `selected` flags. When a node is picked outside the canvas (a new
+   * node, search, the quest map, the validation bar), select it on the canvas
+   * too, so every action works on the node the inspector shows. A node that's
+   * already selected is left alone, which keeps a shift-click multi-selection.
+   */
+  const selectedNodeId = useEditorStore((s) => s.selectedNodeId);
+  useEffect(() => {
+    if (!selectedNodeId) return;
+    const node = useGraphStore.getState().nodes.find((n) => n.id === selectedNodeId);
+    if (node && !node.selected) useGraphStore.getState().selectOnlyNode(selectedNodeId);
+  }, [selectedNodeId]);
+
   const onNodeClick = useCallback<NodeMouseHandler>((_, node) => {
     const { pickingJumpFor: picking } = useEditorStore.getState();
     if (picking) {
@@ -135,35 +149,41 @@ export function useCanvasInteractions() {
     if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") return;
     const ctrl = e.ctrlKey || e.metaKey;
 
-    if (ctrl && e.key === "z") { e.preventDefault(); undo(); return; }
-    if (ctrl && (e.key === "y" || (e.shiftKey && e.key === "z"))) { e.preventDefault(); redo(); return; }
-    if (ctrl && e.key === "d") {
+    // With Shift held, e.key is "Z" on Windows and Linux but stays "z" with Cmd on a Mac.
+    const key = e.key.toLowerCase();
+    if (ctrl && (key === "y" || (e.shiftKey && key === "z"))) { e.preventDefault(); redo(); return; }
+    if (ctrl && key === "z") { e.preventDefault(); undo(); return; }
+    if (ctrl && key === "d") {
       e.preventDefault();
       const { selectedNodeId } = useEditorStore.getState();
       if (selectedNodeId) duplicateNode(selectedNodeId);
       return;
     }
-    if (ctrl && e.key === "c") {
+    if (ctrl && key === "c") {
       // Never what the chapter filter hides: it may still be selected from before.
       const selectedIds = useGraphStore.getState().nodes.filter((n) => n.selected && !getNode(n.id)?.hidden).map((n) => n.id);
       if (selectedIds.length > 0) copySelected(selectedIds);
       return;
     }
-    if (ctrl && e.key === "v") {
+    if (ctrl && key === "v") {
       e.preventDefault();
       const newIds = pasteSelected();
       setSelectedNodeId(newIds.length === 1 ? newIds[0] : null);
       return;
     }
-    if (ctrl && e.key === "f") { e.preventDefault(); setSearchOpen(true); return; }
-    if (ctrl && e.key === "l") {
+    if (ctrl && key === "f") { e.preventDefault(); setSearchOpen(true); return; }
+    if (ctrl && key === "l") {
       e.preventDefault();
       const positions = computeAutoLayout(useGraphStore.getState().nodes, useGraphStore.getState().edges);
       setNodePositions(positions);
       setTimeout(() => fitView({ padding: 0.2, duration: 400 }), 50);
       return;
     }
-    if (e.key === "Escape") { setPickingJumpFor(null); setSelectedNodeId(null); setContextMenu(null); return; }
+    if (e.key === "Escape") {
+      setPickingJumpFor(null); setSelectedNodeId(null); setContextMenu(null);
+      useGraphStore.getState().selectOnlyNode(null);
+      return;
+    }
     if (e.key === "Delete" || e.key === "Backspace") {
       const { nodes: currentNodes, edges: currentEdges } = useGraphStore.getState();
       const selectedNodeIds = currentNodes.filter((n) => n.selected && !getNode(n.id)?.hidden).map((n) => n.id);

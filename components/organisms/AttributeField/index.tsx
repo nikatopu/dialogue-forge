@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import cn from "classnames";
 import type { AttributeDefinition } from "@/types";
 import style from "./AttributeField.module.scss";
@@ -26,17 +26,30 @@ export function AttributeField({ definition, value, onChange }: AttributeFieldPr
   }
 }
 
+/**
+ * A field's text while it's being edited. When the saved value changes
+ * underneath (undo, another panel), the draft follows it. Compared as text,
+ * so a new but equal array or object doesn't reset what's being typed.
+ */
+function useDraft(saved: string) {
+  const [draft, setDraft] = useState(saved);
+  const [lastSaved, setLastSaved] = useState(saved);
+  if (saved !== lastSaved) {
+    setLastSaved(saved);
+    setDraft(saved);
+  }
+  return [draft, setDraft] as const;
+}
+
 function TextValue({ value, onChange }: { value: string; onChange: (v: unknown) => void }) {
-  const [local, setLocal] = useState(value);
-  useEffect(() => setLocal(value), [value]);
+  const [local, setLocal] = useDraft(value);
   return (
     <input value={local} onChange={(e) => setLocal(e.target.value)} onBlur={() => onChange(local)} onKeyDown={(e) => e.key === "Enter" && onChange(local)} className={style.input} placeholder="Enter text…" />
   );
 }
 
 function NumberValue({ value, onChange }: { value: number; onChange: (v: unknown) => void }) {
-  const [local, setLocal] = useState(String(value));
-  useEffect(() => setLocal(String(value)), [value]);
+  const [local, setLocal] = useDraft(String(value));
   return (
     <input type="number" value={local} onChange={(e) => setLocal(e.target.value)} onBlur={() => onChange(parseFloat(local) || 0)} onKeyDown={(e) => e.key === "Enter" && onChange(parseFloat(local) || 0)} className={cn(style.input, style.numberInput)} />
   );
@@ -71,8 +84,7 @@ function ColorValue({ value, onChange }: { value: string; onChange: (v: unknown)
 }
 
 function ListValue({ value, onChange }: { value: unknown[]; onChange: (v: unknown) => void }) {
-  const [local, setLocal] = useState(value.join("\n"));
-  useEffect(() => setLocal(value.join("\n")), [value]);
+  const [local, setLocal] = useDraft(value.join("\n"));
   function commit() { onChange(local.split("\n").map((s) => s.trim()).filter(Boolean)); }
   return (
     <textarea value={local} onChange={(e) => setLocal(e.target.value)} onBlur={commit} rows={3} placeholder="One item per line…" className={style.textarea} />
@@ -80,9 +92,8 @@ function ListValue({ value, onChange }: { value: unknown[]; onChange: (v: unknow
 }
 
 function ObjectValue({ value, onChange }: { value: Record<string, unknown>; onChange: (v: unknown) => void }) {
-  const [local, setLocal] = useState(JSON.stringify(value, null, 2));
+  const [local, setLocal] = useDraft(JSON.stringify(value, null, 2));
   const [error, setError] = useState(false);
-  useEffect(() => setLocal(JSON.stringify(value, null, 2)), [value]);
   function commit() {
     try { onChange(JSON.parse(local)); setError(false); }
     catch { setError(true); }

@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Honeypot tripped — accept silently so bots learn nothing.
-  if (parsed.data.company) return NextResponse.json({ ok: true });
+  if (parsed.data.hp_field_7) return NextResponse.json({ ok: true });
 
   const result = await sendSupportEmail(parsed.data, {
     submittedAt: new Date(now).toISOString(),

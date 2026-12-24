@@ -53,7 +53,7 @@ export function AttributeEditor({ nodeId, schema, values }: AttributeEditorProps
         {schema.map((def) => (
           <motion.div key={def.id} layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.18 }}>
             <AttributeRow
-              nodeId={nodeId} def={def} value={values[def.id]}
+              def={def} value={values[def.id]}
               onRename={(name) => renameAttribute(nodeId, def.id, name)}
               onTypeChange={(type, opts) => changeAttributeType(nodeId, def.id, type, opts)}
               onOptionsChange={(opts) => setAttributeOptions(nodeId, def.id, opts)}
@@ -110,9 +110,9 @@ export function AttributeEditor({ nodeId, schema, values }: AttributeEditorProps
 }
 
 function AttributeRow({
-  nodeId, def, value, onRename, onTypeChange, onOptionsChange, onValueChange, onRemove,
+  def, value, onRename, onTypeChange, onOptionsChange, onValueChange, onRemove,
 }: {
-  nodeId: string; def: AttributeDefinition; value: unknown;
+  def: AttributeDefinition; value: unknown;
   onRename: (name: string) => void; onTypeChange: (type: AttributeType, options?: string[]) => void;
   onOptionsChange: (options: string[]) => void; onValueChange: (value: unknown) => void; onRemove: () => void;
 }) {

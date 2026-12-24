@@ -9,7 +9,6 @@ import {
   BookOpen,
   LifeBuoy,
   Settings,
-  Keyboard,
   Trash2,
   AlignLeft,
 } from "lucide-react";

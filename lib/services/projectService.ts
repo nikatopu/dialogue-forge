@@ -151,13 +151,19 @@ export const projectService = {
   /** Get a single project by ID — runs migration pipeline before returning */
   async get(id: string): Promise<CloudProject | null> {
     const supabase = createClient();
+    // Signed out, row-level security hides every project anyway. getSession
+    // reads the local session without a network call, so a visitor or a bot
+    // on /projects/<id> costs no database request.
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return null;
+
     const { data, error } = await supabase
       .from("projects")
       .select("*")
       .eq("id", id)
-      .single();
+      .maybeSingle();
 
-    if (error) return null;
+    if (error || !data) return null;
 
     const project = toCloudProject(data);
     const { graph, wasModified } = migrateGraph(id, data.graph);

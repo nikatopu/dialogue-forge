@@ -24,7 +24,10 @@ export function UserMenu({ onSettings }: UserMenuProps) {
   return (
     <div ref={ref} className={style.container}>
       <button type="button" onClick={() => setOpen((o) => !o)} className={cn(style.trigger, open && style.triggerOpen)}>
-        {user.avatarUrl ? <img src={user.avatarUrl} alt={user.fullName ?? ""} className={style.avatar} /> : <div className={style.initials}>{initials}</div>}
+        {user.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a Google/GitHub avatar URL; next/image would put each one through Vercel's billed image optimisation
+          <img src={user.avatarUrl} alt={user.fullName ?? ""} className={style.avatar} />
+        ) : <div className={style.initials}>{initials}</div>}
         <ChevronDown size={12} className={cn(style.chevron, open && style.chevronOpen)} />
       </button>
       <AnimatePresence>

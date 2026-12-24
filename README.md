@@ -635,8 +635,8 @@ Dialogue Forge is growing into a full **narrative workflow platform**.
 v1.4  Gameplay State System    Variables, conditions, conditional branches
 v1.5  Narrative Database       Character library, portraits, voice metadata
 v1.6  Quest & Scene Systems    Quest graphs, timeline view, story chapters
-v1.7  Collaboration            Shared projects, comments, review mode
-v1.8  Runtime Ecosystem        Unity SDK, Godot plugin, React player
+v1.7  Runtime Ecosystem        Godot and Unity plugins, React player
+v1.8  Collaboration            Shared projects, comments, review mode
 v1.9  Analytics & QA           Path analysis, validation reports, heatmaps
 v2.0  AI Narrative Assistant   Dialogue generation, tone rewriting, localization
 ```

@@ -24,7 +24,7 @@ export function ContactForm() {
   } = useForm<SupportRequest>({
     resolver: zodResolver(supportRequestSchema),
     mode: "onBlur",
-    defaultValues: { email: "", topic: undefined, message: "", company: "" },
+    defaultValues: { email: "", topic: undefined, message: "", hp_field_7: "" },
   });
 
   // useWatch returns a value rather than a function, so React Compiler can
@@ -125,8 +125,8 @@ export function ContactForm() {
 
       {/* Honeypot — hidden from people, tempting to bots. */}
       <div className={style.honeypot} aria-hidden="true">
-        <label htmlFor="support-company">Company</label>
-        <input id="support-company" type="text" tabIndex={-1} autoComplete="off" {...register("company")} />
+        <label htmlFor="support-hp-field-7">Leave this field empty</label>
+        <input id="support-hp-field-7" type="text" tabIndex={-1} autoComplete="off" {...register("hp_field_7")} />
       </div>
 
       <div className={style.actions}>

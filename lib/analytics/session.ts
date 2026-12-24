@@ -84,15 +84,22 @@ export function registerVisit(): ReturnVisit | null {
 }
 
 /**
- * Whether this browser has a visit recorded from before this page load —
- * read-only, and safe to call during render rather than only from an effect.
- * Any code that needs a synchronous "is this visitor new or returning?" read
- * (the What's New popup, for one) should use this rather than `registerVisit`:
- * that function mutates the record and only reports a return on the first
- * call of a new session, which is the wrong shape for a plain read.
+ * Whether this browser had a session before the current one: a returning
+ * visitor. Read-only, and safe to call during render rather than only from
+ * an effect. Any code that needs a synchronous "is this visitor new or
+ * returning?" read (the What's New popup, for one) should use this rather
+ * than `registerVisit`, which mutates the record.
+ *
+ * A record alone isn't enough: `registerVisit` writes one on the very first
+ * page load, often before this is read, which made every first-time visitor
+ * look like a returning one. So it counts sessions: two or more, or a record
+ * whose last activity is old enough that this load starts a new session
+ * (when `registerVisit` hasn't run yet on this load).
  */
 export function hasPriorSession(): boolean {
-  return read() !== null;
+  const record = read();
+  if (!record) return false;
+  return record.count >= 2 || Date.now() - record.last >= SESSION_GAP_MS;
 }
 
 /** Dev capture view only — forces the next load to look like a return visit. */

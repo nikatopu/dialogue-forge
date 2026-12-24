@@ -8,7 +8,7 @@ import { EditorLayout } from "@/components/organisms/EditorLayout";
 import { projectService } from "@/lib/services/projectService";
 import { analyticsService } from "@/lib/analytics/analyticsService";
 import { portraitService } from "@/lib/services/portraitService";
-import { applyProjectContent } from "@/store/projectContent";
+import { openCloudProjectContent, restoreLocalDraft } from "@/store/projectContent";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useProjectStore } from "@/store/useProjectStore";
 import style from "./ProjectEditorPage.module.scss";
@@ -22,13 +22,18 @@ export default function ProjectEditorPage() {
 
   useEffect(() => {
     if (!id) return;
+    // Set when the visitor leaves before the project has loaded, so a late
+    // response can't load into the local draft restored by the cleanup.
+    let left = false;
 
     async function load() {
       setStatus("loading");
       try {
         const project = await projectService.get(id);
+        if (left) return;
         if (!project) { setStatus("error"); return; }
-        applyProjectContent({
+        // Holds the local draft, so opening this project doesn't overwrite it (B-09).
+        openCloudProjectContent({
           nodes: project.graph.nodes,
           edges: project.graph.edges,
           variables: project.graph.variables,
@@ -51,15 +56,19 @@ export default function ProjectEditorPage() {
           })
           .catch(() => {});
       } catch {
-        setStatus("error");
+        if (!left) setStatus("error");
       }
     }
 
     load();
 
     return () => {
+      left = true;
+      // Detach from the cloud project first, so autosave can't send it the
+      // draft that's about to be restored.
       setCurrentProjectId(null);
       analyticsService.setProject(null);
+      restoreLocalDraft();
     };
   }, [id, setProjectName, setCurrentProjectId]);
 

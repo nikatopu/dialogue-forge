@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useGraphStore } from "@/store/useGraphStore";
 import { applyProjectContent, readProjectContent } from "@/store/projectContent";
@@ -77,6 +77,18 @@ export function useTopBarActions() {
     if (shouldShowEnginePopup()) { openEnginePicker("save"); return; }
     doSave(getLastEngineChoice() ?? { engine: "other" });
   }, [doSave, openEnginePicker]);
+
+  // Ctrl/Cmd+S, as the Save tooltip and the Shortcuts list promise. Anywhere in
+  // the editor, text fields included, instead of the browser's "Save page as".
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "s") return;
+      e.preventDefault();
+      if (!e.repeat) handleSave();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleSave]);
 
   const confirmEnginePicker = useCallback((choice: EngineChoice, dontShowAgain: boolean) => {
     setEnginePreference(choice, dontShowAgain);

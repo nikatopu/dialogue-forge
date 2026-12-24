@@ -1,0 +1,4 @@
+# Not the live site (staging, a preview or localhost). Served for /robots.txt
+# on every host but dialogueforge.org: see next.config.ts.
+User-agent: *
+Disallow: /

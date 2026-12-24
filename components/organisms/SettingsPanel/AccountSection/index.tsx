@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Cloud, CreditCard, Download, LogOut, GitBranch, Globe, Loader2, Upload, User } from "lucide-react";
 import Link from "next/link";
 import cn from "classnames";
@@ -55,7 +55,8 @@ export function AccountSection() {
     } finally { setSavingDraft(false); }
   }
 
-  useEffect(() => { if (!settingsOpen) setSavingDraft(false); }, [settingsOpen]);
+  // Closing Settings clears the spinner (adjusted while rendering, not in an effect).
+  if (!settingsOpen && savingDraft) setSavingDraft(false);
 
   return (
     <div>
@@ -65,7 +66,10 @@ export function AccountSection() {
           <div className={style.profileCard}>
             <div className={style.profileRow}>
               {user.avatarUrl
-                ? <img src={user.avatarUrl} alt="" className={style.profileAvatar} />
+                ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- a Google/GitHub avatar URL; next/image would put each one through Vercel's billed image optimisation
+                  <img src={user.avatarUrl} alt="" className={style.profileAvatar} />
+                )
                 : <div className={style.profileInitials}>{(user.fullName || user.email || "?")[0].toUpperCase()}</div>
               }
               <div className={style.profileMeta}>

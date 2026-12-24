@@ -107,7 +107,10 @@ export function SettingsModal() {
                     <div style={{ display: "flex", flexDirection: "column", gap: "0.625rem" }}>
                       <div className={style.profileCard}>
                         <div className={style.profileRow}>
-                          {user.avatarUrl ? <img src={user.avatarUrl} alt="" className={style.profileAvatar} /> : <div className={style.profileInitials}>{(user.fullName || user.email || "?")[0].toUpperCase()}</div>}
+                          {user.avatarUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element -- a Google/GitHub avatar URL; next/image would put each one through Vercel's billed image optimisation
+                            <img src={user.avatarUrl} alt="" className={style.profileAvatar} />
+                          ) : <div className={style.profileInitials}>{(user.fullName || user.email || "?")[0].toUpperCase()}</div>}
                           <div className={style.profileMeta}>
                             {user.fullName && <p className={style.profileName}>{user.fullName}</p>}
                             {user.email && <p className={style.profileEmail}>{user.email}</p>}
@@ -135,7 +138,7 @@ export function SettingsModal() {
                   <div className={style.sectionLabel}><Trash2 size={14} style={{ color: "color-mix(in oklch, var(--destructive) 70%, transparent)" }} /><span style={{ color: "color-mix(in oklch, var(--destructive) 70%, transparent)" }}>Danger Zone</span></div>
                   <div className={style.dangerCard}>
                     <div className={style.dangerRow}>
-                      <div><p className={style.dangerTitle}>Clear workspace</p><p className={style.dangerDesc}>Delete all nodes, edges, and undo history. This cannot be undone.</p></div>
+                      <div><p className={style.dangerTitle}>Clear workspace</p><p className={style.dangerDesc}>Delete all nodes, edges, characters, quests, chapters, variables and undo history. This cannot be undone.</p></div>
                       <Button size="sm" variant="destructive" style={{ flexShrink: 0, height: "1.75rem", padding: "0 0.75rem", fontSize: "0.75rem" }} disabled={nodes.length === 0} onClick={() => setConfirmClear(true)}>Clear all</Button>
                     </div>
                   </div>

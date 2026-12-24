@@ -30,7 +30,13 @@ export function useCloudSync() {
     const projectId = currentProjectId;
     let pendingSave = false;
 
+    /** False once the editor has left this project (see app/projects/[id]/page.tsx). */
+    const stillOpen = () => useEditorStore.getState().currentProjectId === projectId;
+
     function scheduleSync() {
+      // Leaving a project restores the local draft into the same stores before
+      // this subscription is torn down; never save that into the project.
+      if (!stillOpen()) return;
       if (timerRef.current) clearTimeout(timerRef.current);
 
       // This runs on every frame of a node drag. Setting the status when it is
@@ -43,6 +49,7 @@ export function useCloudSync() {
 
       timerRef.current = setTimeout(async () => {
         if (pendingSave) return; // prevent duplicate in-flight writes
+        if (!stillOpen()) return;
         pendingSave = true;
 
         const { projectName } = useEditorStore.getState();
@@ -67,9 +74,22 @@ export function useCloudSync() {
           setTimeout(() => setAutosaveStatus("idle"), 2000);
         } catch (err) {
           setAutosaveStatus("error");
-          const msg = err instanceof Error ? err.message : "";
+          // Supabase errors aren't always Error instances, but they have a message.
+          const msg =
+            err instanceof Error
+              ? err.message
+              : typeof err === "object" && err !== null && "message" in err
+                ? String((err as { message: unknown }).message)
+                : "";
           if (!navigator.onLine) {
             toast.warning("Offline — changes will sync when reconnected.");
+          } else if (/too large/i.test(msg)) {
+            // projectService's size check says how big the project is and what
+            // the limit is; a connection error would send people the wrong way (B-10).
+            toast.error(msg);
+          } else if (msg.includes("projects_graph_size_check")) {
+            // The database's own size check, if the request got that far.
+            toast.error("This project is too large to save (limit 5 MB). Split it into smaller projects.");
           } else if (msg.toLowerCase().includes("auth") || msg.toLowerCase().includes("jwt")) {
             toast.error("Session expired. Sign in again to continue saving.");
           } else {

@@ -16,11 +16,20 @@ export function JumpTargetSection({ nodeId }: { nodeId: string }) {
   const { pickingJumpFor, setPickingJumpFor } = useEditorStore();
   const isPicking = pickingJumpFor === nodeId;
 
+  // A speaker usually has many lines, so a character node shows the start of
+  // its line too: "Hero: "Where am I?"" rather than "Hero" three times.
   function nodeName(n: ForgeNode): string {
-    return n.type === "character" ? (n.data as CharacterNodeData).name || "Unnamed" : (n.data as ActionNodeData).label || "Action";
+    if (n.type === "character") {
+      const d = n.data as CharacterNodeData;
+      const line = (d.dialogue ?? "").replace(/\s+/g, " ").trim();
+      const snippet = line.length > 32 ? `${line.slice(0, 32).trimEnd()}…` : line;
+      return snippet ? `${d.name || "Unnamed"}: "${snippet}"` : d.name || "Unnamed";
+    }
+    return (n.data as ActionNodeData).label || "Action";
   }
 
-  const candidates = nodes.filter((n) => n.id !== nodeId);
+  // A Start node can't have incoming edges (validation error), so it isn't offered.
+  const candidates = nodes.filter((n) => n.id !== nodeId && n.type !== "start");
 
   return (
     <div className={fields.field}>

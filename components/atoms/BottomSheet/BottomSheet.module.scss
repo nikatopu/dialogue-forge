@@ -1,15 +1,15 @@
+// Portalled to <body>, so fixed is relative to the viewport. The sheet sits at
+// the bottom edge at full width; inset (not 100vh) keeps it above the phone
+// browser's toolbar.
 .container {
-  position: absolute;
-  width: 100vw;
-  height: 100vh;
+  position: fixed;
+  inset: 0;
   z-index: 90;
-  top: 0;
-  left: 0;
 
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  justify-content: flex-end;
+  align-items: stretch;
 }
 
 .backdrop {
@@ -21,7 +21,8 @@
 }
 
 .sheet {
-  right: 0;
+  position: relative;
+  width: 100%;
   z-index: 100;
   display: flex;
   flex-direction: column;

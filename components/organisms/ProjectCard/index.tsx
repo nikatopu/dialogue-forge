@@ -37,7 +37,9 @@ export function ProjectCard({ project, onDelete, onDuplicate, onRename, index = 
 
   const isCloud = project.mode === "cloud";
   const nodeCount = project.nodeCount;
-  const isRecent = Date.now() - new Date(project.updatedAt).getTime() < 86400000;
+  // When the card was first shown: "recent" doesn't need to tick while it's on screen.
+  const [shownAt] = useState(Date.now);
+  const isRecent = shownAt - new Date(project.updatedAt).getTime() < 86400000;
 
   function commitRename() {
     const trimmed = nameValue.trim();

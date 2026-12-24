@@ -27,6 +27,7 @@ import type {
   ProjectChapter,
 } from "@/types";
 import { migrateProject, CURRENT_VERSION } from "@/lib/migrations";
+import { localDraftStorage } from "./localDraft";
 import {
   createCharacter,
   charactersUsedBy,
@@ -253,6 +254,13 @@ interface GraphStore {
     settings?: ProjectSettings;
   }) => void;
   clearGraph: () => void;
+  /**
+   * Make one node the canvas selection (or none), with every edge deselected.
+   * For selections made outside React Flow (a new node, search, the quest
+   * map), so the canvas highlight, Delete and Copy agree with the inspector.
+   * Not an undo step.
+   */
+  selectOnlyNode: (id: string | null) => void;
 }
 
 function patchNode(
@@ -493,7 +501,8 @@ export const useGraphStore = create<GraphStore>()(
         set((s) => ({
           ...snap(s),
           nodes: patchNode(s.nodes, nodeId, (data) => {
-            const { [attrId]: _, ...rest } = data.attributes;
+            const rest = { ...data.attributes };
+            delete rest[attrId];
             return {
               ...data,
               attributeSchema: (data.attributeSchema ?? []).filter(
@@ -809,6 +818,12 @@ export const useGraphStore = create<GraphStore>()(
           future: [],
         })),
 
+      selectOnlyNode: (id) =>
+        set((s) => ({
+          nodes: s.nodes.map((n) => ((n.id === id) === !!n.selected ? n : { ...n, selected: n.id === id })),
+          edges: s.edges.some((e) => e.selected) ? s.edges.map((e) => (e.selected ? { ...e, selected: false } : e)) : s.edges,
+        })),
+
       clearGraph: () =>
         set((s) => ({
           ...snap(s),
@@ -870,6 +885,8 @@ export const useGraphStore = create<GraphStore>()(
     }),
     {
       name: "dialogue-forge-graph",
+      // Skips writes while a cloud project is open, so the local draft survives (B-09).
+      storage: localDraftStorage,
       partialize: (s) => ({
         _graphVersion: CURRENT_VERSION,
         characters: s.characters,

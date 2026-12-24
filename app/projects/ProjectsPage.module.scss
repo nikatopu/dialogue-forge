@@ -173,7 +173,7 @@
 }
 
 .backLink {
-  display: none;
+  display: flex;
   align-items: center;
   gap: 0.25rem;
   font-size: 0.75rem;
@@ -181,12 +181,24 @@
   text-decoration: none;
   cursor: pointer;
   transition: color 0.15s;
+  // A bigger tap target on phone, where only the arrow shows.
+  padding: 0.5rem;
+  margin: -0.5rem 0 -0.5rem -0.5rem;
 
   @media (min-width: 768px) {
-    display: flex;
+    padding: 0;
+    margin: 0;
   }
 
   &:hover { color: var(--foreground); }
+}
+
+.backLinkLabel {
+  display: none;
+
+  @media (min-width: 768px) {
+    display: inline;
+  }
 }
 
 .topBarDivider {

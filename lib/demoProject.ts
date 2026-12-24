@@ -158,7 +158,6 @@ const RAW_DEMO_NODES: SerialNode[] = [
     data: {
       actionType: "jump",
       label: "Loop: Back to Start",
-      jumpTarget: "char-hero",
       attributeSchema: [],
       attributes: {},
     },
@@ -295,6 +294,7 @@ export const DEMO_EDGES: SerialEdge[] = [
   { id: "e-refuse-elder2", source: "char-refuse", target: "char-elder-2", type: "dialogue", data: { optionText: "", conditions: {}, metadata: {} } },
   { id: "e-trigger-setvar", source: "act-trigger-1", target: "act-set-quest", type: "dialogue", data: { optionText: "", conditions: {}, metadata: {} } },
   { id: "e-setvar-jump", source: "act-set-quest", target: "act-jump-1", type: "dialogue", data: { optionText: "", conditions: {}, metadata: {} } },
+  { id: "e-jump-hero", source: "act-jump-1", target: "char-hero", type: "dialogue", data: { optionText: "", conditions: {}, metadata: {} } },
   { id: "e-elder2-end", source: "char-elder-2", target: "act-end-1", type: "dialogue", data: { optionText: "", conditions: {}, metadata: {} } },
 
   /* Combat */

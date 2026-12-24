@@ -61,7 +61,7 @@ export function GeneralSection({ onClose }: { onClose: () => void }) {
         <div className={style.dangerRow}>
           <div>
             <p className={style.dangerTitle}>Clear workspace</p>
-            <p className={style.dangerDesc}>Delete all nodes, edges, and undo history. This cannot be undone.</p>
+            <p className={style.dangerDesc}>Delete all nodes, edges, characters, quests, chapters, variables and undo history. This cannot be undone.</p>
           </div>
           <Button size="sm" variant="destructive" className={style.clearBtn} disabled={nodes.length === 0} onClick={() => setConfirmClear(true)}>Clear all</Button>
         </div>

@@ -355,7 +355,16 @@ function validateConditionGroup(
     }
 
     const condition = c as Condition;
-    if (!condition.variableId) continue;
+    if (!condition.variableId) {
+      // Evaluates as false, so the choice stays locked for good.
+      issues.push({
+        level: "warning",
+        code: "condition_no_variable",
+        message: "Condition has no variable picked, so this choice is always locked",
+        edgeId,
+      });
+      continue;
+    }
 
     // Quest conditions (v1.6)
     const quest = questMap.get(condition.variableId);

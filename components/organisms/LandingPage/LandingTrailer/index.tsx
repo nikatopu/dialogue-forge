@@ -52,6 +52,9 @@ export function LandingTrailer() {
       <motion.div className={style.frame} {...fadeIn}>
         {playing ? (
           <iframe
+            // The button that started it is gone, so focus moves to the player
+            // instead of falling back to <body>.
+            ref={(el) => el?.focus()}
             className={style.player}
             src={`https://www.youtube-nocookie.com/embed/${TRAILER.youtubeId}?autoplay=1&rel=0`}
             title={TRAILER.title}
@@ -64,7 +67,7 @@ export function LandingTrailer() {
             type="button"
             className={style.poster}
             onClick={play}
-            aria-label={`Play the trailer (${MINUTES} min ${SECONDS} s, from YouTube)`}
+            aria-label={`Play the trailer, ${DURATION}, from YouTube`}
           >
             <Image
               src={TRAILER.poster}

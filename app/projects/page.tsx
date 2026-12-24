@@ -39,8 +39,10 @@ export default function ProjectsPage() {
 
   const [filter, setFilter] = useState<SidebarFilter>("all");
   const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<SortMode>("updated");
+  const [sort] = useState<SortMode>("updated");
   const [sortAsc, setSortAsc] = useState(false);
+  // When the page opened: the "Recent" filter's 7 days count back from here.
+  const [openedAt] = useState(Date.now);
   const [signInOpen, setSignInOpen] = useState(false);
   const [migrationOpen, setMigrationOpen] = useState(false);
   const [firstLoginOpen, setFirstLoginOpen] = useState(false);
@@ -95,7 +97,7 @@ export default function ProjectsPage() {
     if (filter === "cloud") list = list.filter((p) => p.mode === "cloud");
     if (filter === "local") list = list.filter((p) => p.mode === "local");
     if (filter === "recent") {
-      const cutoff = Date.now() - 86400000 * 7;
+      const cutoff = openedAt - 86400000 * 7;
       list = list.filter((p) => new Date(p.updatedAt).getTime() > cutoff);
     }
     if (search) {
@@ -107,7 +109,7 @@ export default function ProjectsPage() {
       return sortAsc ? -cmp : cmp;
     });
     return list;
-  }, [allItems, filter, search, sort, sortAsc]);
+  }, [allItems, filter, search, sort, sortAsc, openedAt]);
 
   async function handleCreate() {
     if (!user) { setSignInOpen(true); return; }
@@ -151,10 +153,10 @@ export default function ProjectsPage() {
 
   const counts: Record<SidebarFilter, number> = useMemo(() => ({
     all:    allItems.length,
-    recent: allItems.filter((p) => Date.now() - new Date(p.updatedAt).getTime() < 86400000 * 7).length,
+    recent: allItems.filter((p) => openedAt - new Date(p.updatedAt).getTime() < 86400000 * 7).length,
     local:  allItems.filter((p) => p.mode === "local").length,
     cloud:  allItems.filter((p) => p.mode === "cloud").length,
-  }), [allItems]);
+  }), [allItems, openedAt]);
 
   return (
     <div className={style.layout}>
@@ -200,8 +202,8 @@ export default function ProjectsPage() {
 
       <div className={style.main}>
         <header className={style.topBar}>
-          <Link href="/editor" className={style.backLink}>
-            <ArrowLeft size={14} />Editor
+          <Link href="/editor" className={style.backLink} aria-label="Back to the editor">
+            <ArrowLeft size={14} /><span className={style.backLinkLabel}>Editor</span>
           </Link>
           <div className={style.topBarDivider} />
           <h1 className={style.pageTitle}>Projects</h1>
@@ -238,11 +240,12 @@ export default function ProjectsPage() {
         <div className={style.content}>
           {isProjectsLoading ? (
             <div className={style.loading}><Loader2 size={24} className="animate-spin" style={{ color: "var(--muted-foreground)" }} /></div>
-          ) : !user ? (
+          ) : !user && displayed.length === 0 ? (
             <GuestEmptyState onSignIn={() => setSignInOpen(true)} onContinueLocal={handleOpenLocal} />
           ) : displayed.length === 0 ? (
             <EmptyState filter={filter} search={search} onCreate={handleCreate} />
           ) : (
+            <>
             <div className={style.grid}>
               {displayed.map((project, i) =>
                 project.id === "__local__" ? (
@@ -267,6 +270,10 @@ export default function ProjectsPage() {
                 ),
               )}
             </div>
+            {!user && (
+              <GuestEmptyState onSignIn={() => setSignInOpen(true)} onContinueLocal={handleOpenLocal} />
+            )}
+            </>
           )}
         </div>
       </div>

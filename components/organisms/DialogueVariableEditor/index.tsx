@@ -14,43 +14,48 @@ interface DialogueVariableEditorProps {
 }
 
 export function DialogueVariableEditor({ value, onChange, placeholder, rows = 3 }: DialogueVariableEditorProps) {
-  const s = useDialogueAutocomplete(value, onChange);
-  const hasVariables = s.variables.length > 0;
+  const {
+    rootRef, textareaRef, variables, previewText,
+    pickerOpen, setPickerOpen, pickerSearch, setPickerSearch, filteredForPicker,
+    autocompleteVisible, autocompleteIndex, filteredForAutocomplete,
+    insertAtCursor, completeAutocomplete, handleTextareaChange, handleKeyDown,
+  } = useDialogueAutocomplete(value, onChange);
+  const hasVariables = variables.length > 0;
 
   return (
-    <div ref={s.rootRef} className={style.root}>
+    <div ref={rootRef} className={style.root}>
       {hasVariables && (
         <VariablePicker
-          open={s.pickerOpen}
-          onToggle={() => { s.setPickerOpen((o) => !o); s.setPickerSearch(""); }}
-          onClose={() => s.setPickerOpen(false)}
-          search={s.pickerSearch}
-          onSearchChange={s.setPickerSearch}
-          items={s.filteredForPicker}
-          onSelect={s.insertAtCursor}
+          open={pickerOpen}
+          onToggle={() => { setPickerOpen((o) => !o); setPickerSearch(""); }}
+          onClose={() => setPickerOpen(false)}
+          search={pickerSearch}
+          onSearchChange={setPickerSearch}
+          items={filteredForPicker}
+          onSelect={insertAtCursor}
         />
       )}
 
       <div className={style.textareaWrapper}>
         <textarea
-          ref={s.textareaRef}
+          ref={textareaRef}
           value={value}
-          onChange={hasVariables ? s.handleTextareaChange : (e) => onChange(e.target.value)}
-          onKeyDown={hasVariables ? s.handleKeyDown : undefined}
+          onChange={hasVariables ? handleTextareaChange : (e) => onChange(e.target.value)}
+          onKeyDown={hasVariables ? handleKeyDown : undefined}
           placeholder={placeholder}
           rows={rows}
           className={style.textarea}
         />
-        {hasVariables && s.autocompleteVisible && (
+        {hasVariables && autocompleteVisible && (
           <AutocompleteDropdown
-            items={s.filteredForAutocomplete}
-            activeIndex={s.autocompleteIndex}
-            onSelect={s.completeAutocomplete}
+            items={filteredForAutocomplete}
+            activeIndex={autocompleteIndex}
+            onSelect={completeAutocomplete}
           />
         )}
       </div>
 
-      {value && <PreviewStrip text={s.previewText} />}
+      {value && <PreviewStrip text={previewText} />}
     </div>
   );
 }

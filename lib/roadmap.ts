@@ -19,6 +19,77 @@ export interface ChangelogRelease {
 /** Every shipped release, newest first. Mirrors the GitHub release notes. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    version: "v1.6.3",
+    previousVersion: "v1.6.2",
+    title: "Safer Drafts, Lighter Site",
+    date: "Dec 24, 2026",
+    summary:
+      "Your local draft is safe when you open a cloud project, a project that's too big to save now tells you so, and the site does far less work for every visit. A full test pass also fixed selection, redo, the demo's jump and a set of phone and accessibility issues. Godot and Unity plugins move up to be the next release.",
+    sections: [
+      {
+        heading: "Your local draft stays put",
+        items: [
+          "Opening a cloud project no longer replaces your local draft. Leave the project and the draft is back, exactly as you left it, name and variables included",
+          "Leaving a cloud project before it has finished loading can't load it into your draft any more",
+          "Signed out, Projects now lists your local draft instead of only counting it",
+        ],
+      },
+      {
+        heading: "Saving",
+        items: [
+          "A cloud project too large to save (over 5 MB) now says so, with its size, instead of “Autosave failed. Check your connection”",
+          "Ctrl+S (Cmd+S on Mac) now saves, as the tooltip always said, instead of opening the browser's Save Page dialog",
+        ],
+      },
+      {
+        heading: "Editor",
+        items: [
+          "Delete and Copy act on the node shown in the inspector, also after you pick one from search, the quest map or the issues list. Escape clears the selection",
+          "Cmd+Shift+Z redoes on Mac instead of undoing a second time, and Ctrl+Shift+Z redoes on Windows and Linux",
+          "The demo's “Loop: Back to Start” jump loops again instead of ending the conversation. Older files that stored a jump the old way get their link back when opened",
+          "A condition with no variable picked is flagged, instead of silently locking the choice in Preview",
+          "Jump To shows the start of each line, so three “Hero” lines can be told apart, and no longer offers Start nodes, which can't be jumped to",
+          "Clear workspace also resets the project name, and Settings now lists everything it deletes",
+          "The action type list says “Set Variable”, as the canvas does",
+          "The What's New popup no longer shows on your very first visit, and Escape closes it",
+        ],
+      },
+      {
+        heading: "On your phone",
+        items: [
+          "The editor opens with the sidebar closed, so you see the canvas first",
+          "The Inspector, Characters and Quests sheets sit at the bottom at full width again, instead of a narrow card with the last field cut off",
+          "Projects has a back arrow to the editor",
+        ],
+      },
+      {
+        heading: "Accessibility",
+        items: [
+          "Footer text now meets the WCAG contrast minimum, and its dots no longer dangle when the links wrap",
+          "The home page has a Skip to content link, and focus moves into the trailer player when you press play",
+          "The What's New popup takes keyboard focus when it opens",
+        ],
+      },
+      {
+        heading: "A lighter site",
+        items: [
+          "Public pages, robots.txt and the sitemap are served straight from the cache, and the sign-in check only runs on the editor and project pages when you're signed in, never for link prefetches",
+          "SEO-tool crawlers that bring no visitors are asked to stay away; search engines and AI assistants are still welcome",
+          "Opening a project link while signed out no longer asks the database for it",
+          "Links to the editor show a preview picture on Discord, X and Reddit, and the 404 page's title no longer says “Dialogue Forge” twice",
+          "Basic security headers on every page, and /favicon.ico serves the site icon instead of a 404",
+        ],
+      },
+      {
+        heading: "Roadmap",
+        items: [
+          "Runtime Ecosystem is now v1.7, the next release: Godot and Unity plugins that play your export, and a React player for the web",
+          "Collaboration Workspace moves to v1.8",
+        ],
+      },
+    ],
+  },
+  {
     version: "v1.6.2",
     previousVersion: "v1.6.1",
     title: "Source Available",
@@ -676,8 +747,8 @@ export interface RoadmapItem {
 }
 
 export const ROADMAP: RoadmapItem[] = [
-  { version: "v1.7", title: "Collaboration Workspace", status: "planned" },
-  { version: "v1.8", title: "Runtime Ecosystem", status: "planned" },
+  { version: "v1.7", title: "Runtime Ecosystem", status: "planned" },
+  { version: "v1.8", title: "Collaboration Workspace", status: "planned" },
   { version: "v1.9", title: "Analytics & QA", status: "planned" },
   { version: "v2.0", title: "AI Narrative Assistant", status: "future" },
   { version: "Future", title: "Narrative Platform", status: "future" },

@@ -1,22 +1,17 @@
 import type { Metadata } from "next";
 import { EditorLayout } from "@/components/organisms/EditorLayout";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+// The editor is an application surface, not a page worth indexing: the landing
+// page at / is the entry point for search. It is still the link people share
+// most, so it gets the full Open Graph and Twitter preview.
+export const metadata: Metadata = pageMetadata({
   title: "Editor",
   description:
     "Build branching dialogue trees on an infinite canvas. Add character lines, branches, conditions and variables, preview the conversation, and export structured JSON.",
-  alternates: { canonical: "/editor" },
-  openGraph: {
-    title: "Editor | Dialogue Forge",
-    description:
-      "Visual node-based editor for branching dialogue. Design conversations as a graph and export structured JSON for any game engine.",
-    type: "website",
-    siteName: "Dialogue Forge",
-  },
-  // The editor is an application surface, not a page worth indexing — the
-  // landing page at / is the canonical entry point for search.
-  robots: { index: false, follow: true },
-};
+  path: "/editor",
+  index: false,
+});
 
 export default function EditorPage() {
   return <EditorLayout />;

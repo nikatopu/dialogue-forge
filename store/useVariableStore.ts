@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { localDraftStorage } from "./localDraft";
 import type { ProjectVariable, VariableType } from "@/types";
 
 function uid() {
@@ -57,6 +58,8 @@ export const useVariableStore = create<VariableStore>()(
     }),
     {
       name: "dialogue-forge-variables",
+      // Skips writes while a cloud project is open, so the local draft survives (B-09).
+      storage: localDraftStorage,
     },
   ),
 );

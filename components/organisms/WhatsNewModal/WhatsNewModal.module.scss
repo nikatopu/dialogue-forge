@@ -21,6 +21,7 @@
 
 .panel {
   position: relative;
+  outline: none; // focused on open (tabIndex -1), not a control
   z-index: 10;
   width: 100%;
   border-radius: 1rem 1rem 0 0;

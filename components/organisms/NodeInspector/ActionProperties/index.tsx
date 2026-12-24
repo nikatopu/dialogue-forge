@@ -1,7 +1,7 @@
 "use client";
 
 import type { ActionNodeData, ActionType } from "@/types";
-import { ACTION_TYPES } from "../nodeInspectorConfig";
+import { ACTION_STRIP, ACTION_TYPES } from "../nodeInspectorConfig";
 import { InlineInput } from "../InlineInput";
 import { TriggerSection } from "./TriggerSection";
 import { BranchOptionsSection } from "./BranchOptionsSection";
@@ -25,7 +25,7 @@ export function ActionProperties({ nodeId, data, onUpdate }: ActionPropertiesPro
       <div className={fields.field}>
         <p className={fields.fieldLabel}>Action Type</p>
         <select value={data.actionType} onChange={(e) => onUpdate({ actionType: e.target.value as ActionType })} aria-label="Action type" className={fields.select}>
-          {ACTION_TYPES.map((t) => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
+          {ACTION_TYPES.map((t) => <option key={t} value={t}>{ACTION_STRIP[t].label}</option>)}
         </select>
       </div>
       {data.actionType === "trigger" && <TriggerSection data={data} onUpdate={onUpdate} />}

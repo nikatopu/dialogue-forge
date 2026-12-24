@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { heldDraftName } from "./localDraft";
 import type { Theme, ThemeMode, AutosaveStatus, ForgeNodeType } from "@/types";
 
 interface ContextMenuState {
@@ -189,10 +190,20 @@ export const useEditorStore = create<EditorStore>()(
         }
         return s;
       },
+      // On a phone the sidebar is a drawer over the canvas, so every visit
+      // starts with it closed; the saved value only applies on wider screens.
+      merge: (persisted, current) => {
+        const merged = { ...current, ...(persisted as Partial<EditorStore>) };
+        if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
+          merged.sidebarOpen = false;
+        }
+        return merged;
+      },
       partialize: (s) => ({
         sidebarOpen: s.sidebarOpen,
         inspectorOpen: s.inspectorOpen,
-        projectName: s.projectName,
+        // While a cloud project is open, keep the local draft's name (B-09).
+        projectName: heldDraftName() ?? s.projectName,
         theme: s.theme,
         mode: s.mode,
       }),

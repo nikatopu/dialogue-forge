@@ -1,26 +1,29 @@
 import type { MetadataRoute } from "next";
-import { headers } from "next/headers";
-import { isProductionHost } from "@/lib/productionHost";
 import { absoluteUrl } from "@/lib/seo";
 
 /**
- * Dynamic rather than a static `public/robots.txt` so it can read the
- * actual request host — reading `headers()` here is what makes this render
- * per-request instead of once at build time. See `lib/productionHost.ts`
- * for why the host is the thing being checked.
+ * Production's robots.txt, built once at build time. Staging, previews and
+ * localhost get public/robots-noindex.txt instead, through a host rewrite in
+ * next.config.ts, so this never has to read the request (which would make it
+ * render on every crawler visit).
  */
-export default async function robots(): Promise<MetadataRoute.Robots> {
-  const host = (await headers()).get("host");
-
-  if (!isProductionHost(host)) {
-    return { rules: { userAgent: "*", disallow: "/" } };
-  }
-
-  // Every crawler, AI search bots included (OAI-SearchBot, PerplexityBot,
-  // Claude-SearchBot…): being readable by them is how Dialogue Forge gets
-  // recommended in AI answers. /api and /auth have nothing to index.
+export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/auth/"] },
+    rules: [
+      // SEO tools' crawlers bring no visitors, and every page they fetch
+      // costs server time.
+      { userAgent: ["AhrefsBot", "MJ12bot", "SemrushBot", "DotBot"], disallow: "/" },
+      // Every other crawler, AI search bots included (OAI-SearchBot,
+      // PerplexityBot, Claude-SearchBot…): being readable by them is how
+      // Dialogue Forge gets recommended in AI answers. /api and /auth have
+      // nothing to index; /projects/ is each person's own cloud projects.
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/api/", "/auth/", "/projects/", "/dev/"],
+        crawlDelay: 10,
+      },
+    ],
     sitemap: absoluteUrl("/sitemap.xml"),
   };
 }
