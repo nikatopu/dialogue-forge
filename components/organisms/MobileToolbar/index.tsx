@@ -18,6 +18,7 @@ import { track } from "@/lib/analytics";
 import { choiceCounts } from "@/lib/analytics/funnel";
 import cn from "classnames";
 import style from "./MobileToolbar.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 interface ToolBtn {
   icon: React.ElementType;
@@ -45,7 +46,26 @@ export function MobileToolbar() {
     setCharactersPanelOpen,
     questsPanelOpen,
     setQuestsPanelOpen,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      sidebarOpen: s.sidebarOpen,
+      setSidebarOpen: s.setSidebarOpen,
+      mobileInspectorOpen: s.mobileInspectorOpen,
+      setMobileInspectorOpen: s.setMobileInspectorOpen,
+      setNodeSheetOpen: s.setNodeSheetOpen,
+      setPreviewOpen: s.setPreviewOpen,
+      searchOpen: s.searchOpen,
+      setSearchOpen: s.setSearchOpen,
+      setSettingsOpen: s.setSettingsOpen,
+      selectedNodeId: s.selectedNodeId,
+      variablesPanelOpen: s.variablesPanelOpen,
+      setVariablesPanelOpen: s.setVariablesPanelOpen,
+      charactersPanelOpen: s.charactersPanelOpen,
+      setCharactersPanelOpen: s.setCharactersPanelOpen,
+      questsPanelOpen: s.questsPanelOpen,
+      setQuestsPanelOpen: s.setQuestsPanelOpen,
+    })),
+  );
 
   // One overlay at a time on a phone.
   const showOnly = (panel: "cast" | "quests" | "vars") => {

@@ -9,6 +9,7 @@ import { useEditorStore } from "@/store/useEditorStore";
 import cn from "classnames";
 import type { IssueLevel, ValidationIssue } from "@/lib/validate";
 import style from "./ValidationBar.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 const LEVEL_CONFIG: Record<IssueLevel, { icon: React.ElementType; colorClass: string; label: string }> = {
   error:   { icon: AlertCircle,   colorClass: style.colorError,   label: "Error" },
@@ -19,7 +20,17 @@ const LEVEL_CONFIG: Record<IssueLevel, { icon: React.ElementType; colorClass: st
 export function ValidationBar() {
   const [open, setOpen] = useState(false);
   const { issues } = useValidationStore();
-  const { setFocusNodeId, openCharacter, openQuest } = useEditorStore();
+  const {
+    setFocusNodeId,
+    openCharacter,
+    openQuest,
+  } = useEditorStore(
+    useShallow((s) => ({
+      setFocusNodeId: s.setFocusNodeId,
+      openCharacter: s.openCharacter,
+      openQuest: s.openQuest,
+    })),
+  );
 
   // Jump to the node; a character or quest issue also opens it in its panel.
   function show(issue: ValidationIssue) {

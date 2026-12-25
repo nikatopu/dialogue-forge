@@ -7,13 +7,24 @@ import { useProjectStore } from "@/store/useProjectStore";
 import { FREE_PLAN_CLOUD_LIMIT } from "@/lib/services/projectService";
 import cn from "classnames";
 import style from "./UserMenu.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 interface UserMenuProps { onSettings: () => void; }
 
 export function UserMenu({ onSettings }: UserMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const { user, signOut, cloudProjectCount } = useProjectStore();
+  const {
+    user,
+    signOut,
+    cloudProjectCount,
+  } = useProjectStore(
+    useShallow((s) => ({
+      user: s.user,
+      signOut: s.signOut,
+      cloudProjectCount: s.cloudProjectCount,
+    })),
+  );
   useEffect(() => {
     function handler(e: MouseEvent) { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); }
     document.addEventListener("mousedown", handler);

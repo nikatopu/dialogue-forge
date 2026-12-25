@@ -1,0 +1,62 @@
+{
+  "name": "dialogue-forge",
+  "version": "0.1.0",
+  "description": "Play Dialogue Forge exports (.forge.json) in JavaScript and React: lines, choices, conditions, variables, quests and triggers.",
+  "license": "MIT",
+  "author": "Nikoloz Topuridze",
+  "homepage": "https://dialogueforge.org/guides/react",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nikatopu/dialogue-forge.git",
+    "directory": "packages/dialogue-forge"
+  },
+  "bugs": "https://github.com/nikatopu/dialogue-forge/issues",
+  "keywords": [
+    "dialogue",
+    "dialogue-system",
+    "branching-dialogue",
+    "visual-novel",
+    "game-dev",
+    "react",
+    "interactive-fiction",
+    "dialogue-forge"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "test": "tsx test/cli.ts",
+    "prepublishOnly": "npm test && npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

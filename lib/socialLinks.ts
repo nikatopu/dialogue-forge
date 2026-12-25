@@ -23,5 +23,5 @@ export const SOCIAL_LINKS: SocialLink[] = [
   { name: "X", href: "https://x.com/ForgeDialogue", icon: faXTwitter },
   { name: "Bluesky", href: "https://bsky.app/profile/dialogueforge.bsky.social", icon: faBluesky },
   { name: "LinkedIn", href: null, icon: faLinkedinIn },
-  { name: "YouTube", href: null, icon: faYoutube },
+  { name: "YouTube", href: "https://www.youtube.com/@DialogueForgeTool", icon: faYoutube },
 ];

@@ -33,11 +33,37 @@ import { ProjectNameField } from "./ProjectNameField";
 import { MoreMenu } from "./MoreMenu";
 import { AutosaveIndicator } from "./AutosaveIndicator";
 import style from "./TopBar.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 export function TopBar() {
-  const { autosaveStatus, setPreviewOpen, setSettingsOpen, openTimeline } = useEditorStore();
-  const { undo, redo, past, future, nodes } = useGraphStore();
-  const { user, isAuthLoading } = useProjectStore();
+  const {
+    autosaveStatus,
+    setPreviewOpen,
+    setSettingsOpen,
+    openTimeline,
+  } = useEditorStore(
+    useShallow((s) => ({
+      autosaveStatus: s.autosaveStatus,
+      setPreviewOpen: s.setPreviewOpen,
+      setSettingsOpen: s.setSettingsOpen,
+      openTimeline: s.openTimeline,
+    })),
+  );
+  // Counts, not the arrays: the bar re-renders when they change, not on every edit.
+  const undo = useGraphStore((s) => s.undo);
+  const redo = useGraphStore((s) => s.redo);
+  const canUndo = useGraphStore((s) => s.past.length > 0);
+  const canRedo = useGraphStore((s) => s.future.length > 0);
+  const nodeCount = useGraphStore((s) => s.nodes.length);
+  const {
+    user,
+    isAuthLoading,
+  } = useProjectStore(
+    useShallow((s) => ({
+      user: s.user,
+      isAuthLoading: s.isAuthLoading,
+    })),
+  );
   const [signInOpen, setSignInOpen] = useState(false);
   const [profileSheetOpen, setProfileSheetOpen] = useState(false);
 
@@ -59,7 +85,8 @@ export function TopBar() {
   } = useTopBarActions();
 
   function openPreview() {
-    track("preview_run", { surface: "toolbar", node_count: nodes.length, ...choiceCounts(nodes, useGraphStore.getState().edges) });
+    const { nodes, edges } = useGraphStore.getState();
+    track("preview_run", { surface: "toolbar", node_count: nodes.length, ...choiceCounts(nodes, edges) });
     setPreviewOpen(true);
   }
 
@@ -99,13 +126,13 @@ export function TopBar() {
           icon={Undo2}
           tooltip="Undo (Ctrl+Z)"
           onClick={undo}
-          disabled={past.length === 0}
+          disabled={!canUndo}
         />
         <ToolbarButton
           icon={Redo2}
           tooltip="Redo (Ctrl+Y)"
           onClick={redo}
-          disabled={future.length === 0}
+          disabled={!canRedo}
         />
         <Separator
           orientation="vertical"
@@ -137,14 +164,14 @@ export function TopBar() {
           onExport={handleExport}
           onSettings={() => setSettingsOpen(true)}
           onClearWorkspace={() => setConfirmClear(true)}
-          nodesCount={nodes.length}
+          nodesCount={nodeCount}
         />
 
         <ToolbarButton
           icon={AlignLeft}
           tooltip="Timeline"
           onClick={() => openTimeline()}
-          disabled={nodes.length === 0}
+          disabled={nodeCount === 0}
           className={style.mobileOnly}
         />
         <ToolbarButton

@@ -9,6 +9,7 @@ import { useGraphStore } from "@/store/useGraphStore";
 import cn from "classnames";
 import type { AttributeDefinition, AttributeType } from "@/types";
 import style from "./AttributeEditor.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 const ATTRIBUTE_TYPES: { value: AttributeType; label: string }[] = [
   { value: "text", label: "Text" }, { value: "number", label: "Number" },
@@ -33,7 +34,23 @@ interface AttributeEditorProps {
 }
 
 export function AttributeEditor({ nodeId, schema, values }: AttributeEditorProps) {
-  const { addAttribute, removeAttribute, renameAttribute, changeAttributeType, setAttributeOptions, setAttributeValue } = useGraphStore();
+  const {
+    addAttribute,
+    removeAttribute,
+    renameAttribute,
+    changeAttributeType,
+    setAttributeOptions,
+    setAttributeValue,
+  } = useGraphStore(
+    useShallow((s) => ({
+      addAttribute: s.addAttribute,
+      removeAttribute: s.removeAttribute,
+      renameAttribute: s.renameAttribute,
+      changeAttributeType: s.changeAttributeType,
+      setAttributeOptions: s.setAttributeOptions,
+      setAttributeValue: s.setAttributeValue,
+    })),
+  );
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newType, setNewType] = useState<AttributeType>("text");

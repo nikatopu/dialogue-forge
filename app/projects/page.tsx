@@ -22,6 +22,7 @@ import { toast } from "@/lib/toast";
 import cn from "classnames";
 import type { CloudProject } from "@/types";
 import style from "./ProjectsPage.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 type SidebarFilter = "all" | "recent" | "cloud" | "local";
 type SortMode = "updated" | "name";
@@ -29,13 +30,34 @@ type SortMode = "updated" | "name";
 export default function ProjectsPage() {
   const router = useRouter();
   const {
-    user, isAuthLoading,
-    projects, isProjectsLoading,
-    initAuth, createProject, deleteProject, duplicateProject, renameProject,
-    canCreateCloudProject, cloudProjectCount,
-  } = useProjectStore();
-  const { setCurrentProjectId } = useEditorStore();
-  const { nodes, edges } = useGraphStore();
+    user,
+    isAuthLoading,
+    projects,
+    isProjectsLoading,
+    initAuth,
+    createProject,
+    deleteProject,
+    duplicateProject,
+    renameProject,
+    canCreateCloudProject,
+    cloudProjectCount,
+  } = useProjectStore(
+    useShallow((s) => ({
+      user: s.user,
+      isAuthLoading: s.isAuthLoading,
+      projects: s.projects,
+      isProjectsLoading: s.isProjectsLoading,
+      initAuth: s.initAuth,
+      createProject: s.createProject,
+      deleteProject: s.deleteProject,
+      duplicateProject: s.duplicateProject,
+      renameProject: s.renameProject,
+      canCreateCloudProject: s.canCreateCloudProject,
+      cloudProjectCount: s.cloudProjectCount,
+    })),
+  );
+  const { setCurrentProjectId } = useEditorStore(useShallow((s) => ({ setCurrentProjectId: s.setCurrentProjectId })));
+  const { nodes, edges } = useGraphStore(useShallow((s) => ({ nodes: s.nodes, edges: s.edges })));
 
   const [filter, setFilter] = useState<SidebarFilter>("all");
   const [search, setSearch] = useState("");

@@ -24,7 +24,17 @@ import { TemplateActionModal } from "./TemplateActionModal";
 import style from "./Sidebar.module.scss";
 
 export function Sidebar() {
-  const { sidebarOpen, setSidebarOpen, setProjectName } = useEditorStore();
+  const {
+    sidebarOpen,
+    setSidebarOpen,
+    setProjectName,
+  } = useEditorStore(
+    useShallow((s) => ({
+      sidebarOpen: s.sidebarOpen,
+      setSidebarOpen: s.setSidebarOpen,
+      setProjectName: s.setProjectName,
+    })),
+  );
   const { nodes, insertGraph, chapterCount } = useGraphStore(useShallow((s) => ({
     nodes: s.nodes,
     insertGraph: s.insertGraph,

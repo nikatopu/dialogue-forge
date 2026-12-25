@@ -4,9 +4,18 @@ import { useState } from "react";
 import { Pencil } from "lucide-react";
 import { useEditorStore } from "@/store/useEditorStore";
 import style from "./ProjectNameField.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 export function ProjectNameField() {
-  const { projectName, setProjectName } = useEditorStore();
+  const {
+    projectName,
+    setProjectName,
+  } = useEditorStore(
+    useShallow((s) => ({
+      projectName: s.projectName,
+      setProjectName: s.setProjectName,
+    })),
+  );
   const [editing, setEditing] = useState(false);
   const [nameValue, setNameValue] = useState(projectName);
 

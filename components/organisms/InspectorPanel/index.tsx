@@ -13,6 +13,7 @@ import { useIsMobile } from "@/hooks/useBreakpoint";
 import cn from "classnames";
 import type { ForgeNode } from "@/types";
 import style from "./InspectorPanel.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 const NODE_TYPE_BADGE: Record<string, string> = {
   character: style.badgeIndigo,
@@ -21,8 +22,22 @@ const NODE_TYPE_BADGE: Record<string, string> = {
 };
 
 export function InspectorPanel() {
-  const { inspectorOpen, selectedNodeId, selectedEdgeId, mobileInspectorOpen, setMobileInspectorOpen } = useEditorStore();
-  const { nodes } = useGraphStore();
+  const {
+    inspectorOpen,
+    selectedNodeId,
+    selectedEdgeId,
+    mobileInspectorOpen,
+    setMobileInspectorOpen,
+  } = useEditorStore(
+    useShallow((s) => ({
+      inspectorOpen: s.inspectorOpen,
+      selectedNodeId: s.selectedNodeId,
+      selectedEdgeId: s.selectedEdgeId,
+      mobileInspectorOpen: s.mobileInspectorOpen,
+      setMobileInspectorOpen: s.setMobileInspectorOpen,
+    })),
+  );
+  const { nodes } = useGraphStore(useShallow((s) => ({ nodes: s.nodes })));
   const isMobile = useIsMobile();
 
   const selectedNode = selectedNodeId ? (nodes.find((n) => n.id === selectedNodeId) ?? null) : null;

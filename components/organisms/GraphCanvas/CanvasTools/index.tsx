@@ -6,10 +6,21 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/atoms/Tool
 import { useGraphStore } from "@/store/useGraphStore";
 import { computeAutoLayout } from "@/lib/autoLayout";
 import style from "./CanvasTools.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 /** Viewport-level tools, docked directly above the minimap. */
 export function CanvasTools() {
-  const { nodes, edges, setNodePositions } = useGraphStore();
+  const {
+    nodes,
+    edges,
+    setNodePositions,
+  } = useGraphStore(
+    useShallow((s) => ({
+      nodes: s.nodes,
+      edges: s.edges,
+      setNodePositions: s.setNodePositions,
+    })),
+  );
 
   return (
     <Panel position="bottom-right" className={style.cluster}>

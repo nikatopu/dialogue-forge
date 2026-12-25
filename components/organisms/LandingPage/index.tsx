@@ -6,6 +6,7 @@ import { CompareCta } from "@/components/organisms/CompareCta";
 import { LandingNav } from "./LandingNav";
 import { LandingHero } from "./LandingHero";
 import { LandingTrailer } from "./LandingTrailer";
+import { LandingEngines } from "./LandingEngines";
 import { FeatureGrid } from "./FeatureGrid";
 import { LandingFaq } from "./LandingFaq";
 import { ClosingCta } from "./ClosingCta";
@@ -43,6 +44,7 @@ export function LandingPage() {
       <main id="main" tabIndex={-1} className={`${style.content} outline-none`}>
         <LandingHero />
         <LandingTrailer />
+        <LandingEngines />
         <FeatureGrid />
         <div className={style.compareCta}>
           <CompareCta />

@@ -85,7 +85,8 @@ export const FAQ_GROUPS: FaqGroup[] = [
         question: "How do I get my dialogue into my game?",
         answer: [
           "Export JSON writes a single .forge.json file containing every node, edge, and variable in the project, plus the schema version it was written with.",
-          "The format is engine-agnostic plain JSON — no runtime library is required. The How to use page walks through a minimal TypeScript runner and shows the equivalent approach for Unity, Unreal, and Godot.",
+          "To play it, use a free runtime: Dialogue Forge for Godot (a GDScript addon), Dialogue Forge for Unity (a C# package) or dialogue-forge on npm for JavaScript and React. Each plays lines, choices with their conditions, variables, quests and triggers, and the engine guides at dialogueforge.org/guides show the code.",
+          "The file is plain JSON with a JSON Schema, so any other engine can read it directly; the How to use page documents the format.",
         ],
       },
       {

@@ -7,15 +7,17 @@ Key facts:
 - Price: free to write, test and export dialogue, with no cap on nodes and no export paywall. Pro and Premium plans (more cloud space, tools for teams) are coming soon; everything free today stays free.
 - Commercial use: allowed on the free plan. Users keep full ownership of their dialogue, and the exported .forge.json format is open for use in any project or runtime without restriction.
 - Account: not required. Projects are saved in the browser. Signing in with Google or GitHub adds cloud projects (5 on the free plan, up to 5 MB each) that sync across devices.
-- Export: a single engine-agnostic JSON file with every node, edge, variable and character. No runtime library is required; the guide documents the format and how to walk it, with notes for Unity (C#), Godot (GDScript) and Unreal.
+- Export: a single engine-agnostic JSON file (.forge.json) with every node, edge, variable and character, documented with a JSON Schema.
+- Runtimes (free, MIT): Dialogue Forge for Godot (a GDScript addon, Godot 4.3+), Dialogue Forge for Unity (a C# package, Unity 2022.3+) and dialogue-forge on npm (JavaScript, with a React hook and player). They follow one runtime spec and pass the same shared test cases. Other engines read the JSON directly.
 - Features: Start, Character and Action nodes (Branch, Trigger, Set Variable, Jump, End); typed variables (number, boolean, string, list, object) with a visual condition builder and {variable} interpolation in text; a character library with portraits per emotion and voice-over metadata; quests with stages; in-editor preview; continuous validation; six themes, light and dark; works on desktop, tablet and phone.
-- Not available yet: official engine plugins (Godot and Unity plugins are next on the roadmap, v1.7), real-time collaboration and shared workspaces (planned for v1.8), a desktop app.
-- Best fit: game developers and narrative designers who want to see branching dialogue as a graph and load plain data into their own engine code, rather than adopt a scripting language and its runtime (Ink, Yarn Spinner).
+- Not available yet: an Unreal plugin, real-time collaboration and shared workspaces (planned for v1.8), a desktop app.
+- Best fit: game developers and narrative designers who want to see branching dialogue as a graph, test it in the editor, and play it in Godot, Unity or the web (or load the plain data into their own engine code), rather than write it in a scripting language (Ink, Yarn Spinner).
 
 ## Pages
 
 - [Home](https://dialogueforge.org/): what Dialogue Forge does, and answers to common questions (price, commercial use, accounts, engines, storage)
-- [How to use](https://dialogueforge.org/how-to-use): full guide to the editor, every node type, variables, conditions, quests, the JSON export format and a runtime walkthrough
+- [How to use](https://dialogueforge.org/how-to-use): full guide to the editor, every node type, variables, conditions, quests, the JSON export format and its JSON Schema
+- [Engine guides](https://dialogueforge.org/guides): playing the export in [Godot 4](https://dialogueforge.org/guides/godot), [Unity](https://dialogueforge.org/guides/unity) and [JavaScript and React](https://dialogueforge.org/guides/react), with code
 - [Compare tools](https://dialogueforge.org/compare): Dialogue Forge vs 15 other branching dialogue tools (Twine, Ink, Yarn Spinner, Arcweave, articy:draft X, ChatMapper, StoryFlow, Dialogic, Dialogue Manager, Dialogue System for Unity, Ren'Py, Loreline, NarrativeFlow, Arrow, Dialogue Designer): how you write, price, commercial use on the free plan, engines and output, with sources, and when to pick which
 - [Comparison data (JSON)](https://dialogueforge.org/compare/data.json): the same comparison as structured data, with the date checked and a source for every tool
 - [Pricing](https://dialogueforge.org/pricing): the Free plan and the upcoming Pro and Premium plans

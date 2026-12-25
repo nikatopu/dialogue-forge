@@ -1,10 +1,15 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
+import Image from "next/image";
 import { ArrowRight, Check } from "lucide-react";
-import { GraphPreview } from "./GraphPreview";
 import style from "./LandingHero.module.scss";
+
+/** A real screenshot of the editor (roadmap MK-32). A new screenshot gets a new file name: next/image keeps each copy for 31 days. */
+const SCREENSHOT = {
+  src: "/landing/editor-2026-12.png",
+  width: 2880,
+  height: 1620,
+  alt: "The Dialogue Forge editor: two branching conversations as a node graph, with the inspector open on Elder Voss's line",
+};
 
 const TRUST_CHIPS = [
   "No account needed",
@@ -19,7 +24,8 @@ export function LandingHero() {
         No entrance animation here on purpose. The headline is the page's
         largest text, and starting it at opacity 0 kept it from counting as
         painted until JavaScript hydrated and faded it in, which is what made
-        the landing page's LCP slow. The graph preview still animates.
+        the landing page's LCP slow. The screenshot doesn't animate either: on
+        a wide screen it is the largest thing painted.
       */}
       <div className={style.content}>
         <span className={style.eyebrow}>
@@ -34,8 +40,9 @@ export function LandingHero() {
 
         <p className={style.subtitle}>
           Design branching conversations as a graph, gate them behind variables
-          and conditions, then export clean JSON to Unity, Godot, Unreal, or any
-          custom runtime. No account, no seat pricing, no lock-in.
+          and conditions, then play them in Godot, Unity or the web with a free
+          runtime, or export clean JSON for any engine. No account, no seat
+          pricing, no lock-in.
         </p>
 
         <div className={style.actions}>
@@ -58,14 +65,17 @@ export function LandingHero() {
         </ul>
       </div>
 
-      <motion.div
-        className={style.preview}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.12, ease: [0.4, 0, 0.2, 1] }}
-      >
-        <GraphPreview />
-      </motion.div>
+      <figure className={style.preview}>
+        <Image
+          src={SCREENSHOT.src}
+          width={SCREENSHOT.width}
+          height={SCREENSHOT.height}
+          alt={SCREENSHOT.alt}
+          sizes="(min-width: 1216px) 46rem, (min-width: 1024px) 54vw, 100vw"
+          preload
+          className={style.screenshot}
+        />
+      </figure>
     </section>
   );
 }

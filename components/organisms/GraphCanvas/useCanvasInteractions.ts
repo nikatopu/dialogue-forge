@@ -9,6 +9,7 @@ import { optionData, type NodeOption } from "@/components/nodes/nodeOptions";
 import type { ConnectMenuState } from "./ConnectMenu";
 import { ACTION_STRIP } from "@/components/organisms/NodeInspector/nodeInspectorConfig";
 import type { ForgeNodeType, ForgeNode, ActionType } from "@/types";
+import { useShallow } from "zustand/react/shallow";
 
 /** Rough footprint of a freshly created node, before React Flow measures it. */
 const NEW_NODE_SIZE = { width: 220, height: 120 };
@@ -17,12 +18,49 @@ export function useCanvasInteractions() {
   const { screenToFlowPosition, fitView, setCenter, getZoom, getNode, getEdge } = useReactFlow();
   const isMobile = useIsMobile();
   const {
-    setSelectedNodeId, setContextMenu, setSearchOpen, setPickingJumpFor, setMobileInspectorOpen,
-  } = useEditorStore();
+    setSelectedNodeId,
+    setContextMenu,
+    setSearchOpen,
+    setPickingJumpFor,
+    setMobileInspectorOpen,
+  } = useEditorStore(
+    useShallow((s) => ({
+      setSelectedNodeId: s.setSelectedNodeId,
+      setContextMenu: s.setContextMenu,
+      setSearchOpen: s.setSearchOpen,
+      setPickingJumpFor: s.setPickingJumpFor,
+      setMobileInspectorOpen: s.setMobileInspectorOpen,
+    })),
+  );
   const {
-    nodes, addNode, addConnectedNode, duplicateNode, removeNodes, copySelected, pasteSelected,
-    setJumpTarget, undo, redo, saveSnapshot, setNodePositions,
-  } = useGraphStore();
+    nodes,
+    addNode,
+    addConnectedNode,
+    duplicateNode,
+    removeNodes,
+    copySelected,
+    pasteSelected,
+    setJumpTarget,
+    undo,
+    redo,
+    saveSnapshot,
+    setNodePositions,
+  } = useGraphStore(
+    useShallow((s) => ({
+      nodes: s.nodes,
+      addNode: s.addNode,
+      addConnectedNode: s.addConnectedNode,
+      duplicateNode: s.duplicateNode,
+      removeNodes: s.removeNodes,
+      copySelected: s.copySelected,
+      pasteSelected: s.pasteSelected,
+      setJumpTarget: s.setJumpTarget,
+      undo: s.undo,
+      redo: s.redo,
+      saveSnapshot: s.saveSnapshot,
+      setNodePositions: s.setNodePositions,
+    })),
+  );
   const [connectMenu, setConnectMenu] = useState<ConnectMenuState | null>(null);
 
   const reactFlowWrapper = useRef<HTMLDivElement>(null);

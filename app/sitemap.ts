@@ -10,6 +10,10 @@ import { absoluteUrl } from "@/lib/seo";
 const PUBLIC_PATHS: { path: string; priority: number }[] = [
   { path: "/", priority: 1 },
   { path: "/how-to-use", priority: 0.9 },
+  { path: "/guides", priority: 0.8 },
+  { path: "/guides/godot", priority: 0.8 },
+  { path: "/guides/unity", priority: 0.8 },
+  { path: "/guides/react", priority: 0.7 },
   { path: "/compare", priority: 0.8 },
   { path: "/pricing", priority: 0.7 },
   { path: "/roadmap", priority: 0.6 },

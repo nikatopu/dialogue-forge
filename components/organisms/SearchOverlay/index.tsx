@@ -9,6 +9,7 @@ import { useGraphStore } from "@/store/useGraphStore";
 import cn from "classnames";
 import type { ForgeNode, CharacterNodeData, ActionNodeData, StartNodeData } from "@/types";
 import style from "./SearchOverlay.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 function getNodeLabel(node: ForgeNode): string {
   if (node.type === "character") return (node.data as CharacterNodeData).name || "Unnamed";
@@ -31,8 +32,18 @@ function nodeMatchesQuery(node: ForgeNode, query: string): boolean {
 }
 
 export function SearchOverlay() {
-  const { searchOpen, setSearchOpen, setSelectedNodeId } = useEditorStore();
-  const { nodes } = useGraphStore();
+  const {
+    searchOpen,
+    setSearchOpen,
+    setSelectedNodeId,
+  } = useEditorStore(
+    useShallow((s) => ({
+      searchOpen: s.searchOpen,
+      setSearchOpen: s.setSearchOpen,
+      setSelectedNodeId: s.setSelectedNodeId,
+    })),
+  );
+  const { nodes } = useGraphStore(useShallow((s) => ({ nodes: s.nodes })));
   const { setCenter, getNode } = useReactFlow();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);

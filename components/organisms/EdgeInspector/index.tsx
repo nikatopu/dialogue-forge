@@ -25,7 +25,7 @@ export function EdgeInspector({ edgeId }: EdgeInspectorProps) {
       removeEdge: s.removeEdge,
     })),
   );
-  const { setSelectedEdgeId } = useEditorStore();
+  const { setSelectedEdgeId } = useEditorStore(useShallow((s) => ({ setSelectedEdgeId: s.setSelectedEdgeId })));
 
   const edge = edges.find((e) => e.id === edgeId);
   if (!edge) return null;

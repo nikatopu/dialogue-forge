@@ -32,9 +32,9 @@ export const FEATURES: LandingFeature[] = [
   },
   {
     icon: FileJson,
-    title: "Engine-agnostic export",
+    title: "Runs in your engine",
     description:
-      "One structured JSON file with no runtime library attached. Traverse it from Unity, Godot, Unreal or your own loop.",
+      "Free runtimes play the export in Godot, Unity and the web, with choices, conditions and triggers. Or read the plain JSON yourself.",
   },
   {
     icon: Cloud,
@@ -127,9 +127,9 @@ export const LANDING_FAQ: LandingFaqEntry[] = [
   {
     question: "Which game engines does it work with?",
     answer: [
-      "Any engine or framework that can read JSON. Export writes one .forge.json file with every node, edge, variable and character in the project, and no runtime library is required. The guide documents the format and shows how to walk it, with notes for Unity, Godot and Unreal.",
+      "Godot 4, Unity and anything that runs JavaScript have free, MIT-licensed runtimes that play the export directly: lines, choices, conditions, variables, quests and triggers. Any other engine can read the .forge.json file itself: it is plain JSON, documented with a JSON Schema.",
     ],
-    link: { href: "/how-to-use#runtime", label: "Read the export guide" },
+    link: { href: "/guides", label: "See the engine guides" },
   },
   {
     question: "Where are my projects stored?",
@@ -140,7 +140,7 @@ export const LANDING_FAQ: LandingFaqEntry[] = [
   {
     question: "How is it different from Twine, Ink, Yarn Spinner or Arcweave?",
     answer: [
-      "Ink and Yarn Spinner are writing languages: you write dialogue as a script and run it with their runtime in your engine. Twine publishes interactive stories as web pages. Arcweave is a collaborative browser tool whose free plan does not allow commercial projects. Dialogue Forge is a visual node editor that exports plain JSON with no runtime, and its free plan includes commercial use.",
+      "Ink and Yarn Spinner are writing languages: you write dialogue as a script and run it with their runtime in your engine. Twine publishes interactive stories as web pages. Arcweave is a collaborative browser tool whose free plan does not allow commercial projects. Dialogue Forge is a visual node editor that exports plain JSON, with free runtimes for Godot, Unity and the web, and its free plan includes commercial use.",
     ],
     link: { href: "/compare", label: "Compare them side by side" },
   },

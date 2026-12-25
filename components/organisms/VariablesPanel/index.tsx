@@ -21,7 +21,15 @@ import { VariableList } from "./VariableList";
 import style from "./VariablesPanel.module.scss";
 
 export function VariablesPanel() {
-  const { variablesPanelOpen, setVariablesPanelOpen } = useEditorStore();
+  const {
+    variablesPanelOpen,
+    setVariablesPanelOpen,
+  } = useEditorStore(
+    useShallow((s) => ({
+      variablesPanelOpen: s.variablesPanelOpen,
+      setVariablesPanelOpen: s.setVariablesPanelOpen,
+    })),
+  );
   const { variables, addVariable, updateVariable, removeVariable } = useVariableStore();
   const { nodes, edges, loadGraph } = useGraphStore(
     useShallow((s) => ({ nodes: s.nodes, edges: s.edges, loadGraph: s.loadGraph })),

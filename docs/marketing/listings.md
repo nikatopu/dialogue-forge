@@ -1,6 +1,6 @@
-# Listings: GitHub lists, AlternativeTo, itch.io
+# Listings: GitHub lists, AlternativeTo, itch.io, engine stores
 
-**Updated:** 16 Dec 2026 · **Tracking:** MK-30 (listings), MK-17 (itch.io), B-11 (license) in [release-roadmap.xlsx](../planning/release-roadmap.xlsx)
+**Updated:** 25 Dec 2026 · **Tracking:** MK-30 (listings), MK-17 (itch.io), B-11 (license), 1.8-08 (engine stores, §6–8), MK-38 (names) in [release-roadmap.xlsx](../planning/release-roadmap.xlsx)
 
 Ready-to-paste text for each listing, plus each site's rules (checked 16 Dec 2026). The copy restates what the site already says: change [the landing FAQ](../../components/organisms/LandingPage/landingContent.ts) or [/compare](../../app/compare/page.tsx) first if a fact changes.
 
@@ -225,3 +225,112 @@ Board: [Release Announcements](https://itch.io/board/10022/release-announcements
 > **A question for you:** how do you handle branching dialogue in your current project: a tool, a spreadsheet, or straight in code? It's a small project, so the roadmap follows what people actually need.
 >
 > Try it in the browser: https://dialogueforge.org/editor?utm_source=itch&utm_medium=community&utm_campaign=release-announcement
+
+---
+
+## 6. Godot Asset Store (Dialogue Forge for Godot)
+
+**Where:** [store.godotengine.org](https://store.godotengine.org), signed in as the publisher. It replaces the old Asset Library, which goes read-only (research §4.8). **Submit after v1.7.0 is on production**, so every link in the README works.
+
+**The store's rules** ([guidelines](https://store.godotengine.org/guidelines/), checked 24 Dec 2026), and how the listing meets them:
+
+| Rule | This listing |
+| --- | --- |
+| The licence matches and ships inside the download, with a copyright line | `addons/dialogue_forge/LICENSE`: MIT, "Copyright (c) 2026 Nikoloz Topuridze" |
+| The description is more than a URL | The text below |
+| Tags aren't the asset's name | `dialogue`, `branching-dialogue`, `dialogue-system`, `narrative`, `visual-novel`, `rpg` |
+| A 16:9 thumbnail, not dominated by text | [store/godot-thumbnail-1920x1080.png](store/godot-thumbnail-1920x1080.png): the editor, and the sample scene playing it. Source: [store/godot-thumbnail.html](store/godot-thumbnail.html) |
+
+**Before submitting:**
+1. Tag the release in the plugin repository, so the download is a fixed version: `git tag v0.1.0 && git push origin v0.1.0`, then a GitHub release named "0.1.0".
+2. The release ZIP leaves out `tests/`, `.github/`, `docs/` and `project.godot` (`.gitattributes` export-ignore), so it holds `addons/dialogue_forge`, the sample and the licence.
+
+**Name:** Dialogue Forge for Godot
+
+**Short description:**
+
+```text
+Play branching dialogue written in the free Dialogue Forge editor: lines, choices with conditions, variables, quests and triggers, with signals for your own UI.
+```
+
+**Description:**
+
+```text
+Dialogue Forge for Godot plays dialogue written in Dialogue Forge (dialogueforge.org), a free visual editor for branching game dialogue that runs in the browser.
+
+Write the conversation as a graph, test it in the editor's Preview, export a .forge.json and drop it into your project. Add a DialogueForgeRunner node, set its Dialogue property to the file and connect its signals: line_shown gives you the speaker, the text and the choices, and your scene draws them however you like.
+
+What it plays:
+- Lines, with speakers, emotions, colours and portraits from the character library
+- Choices, with their conditions (locked choices are listed, so you can show them greyed out)
+- Variables, {variable} interpolation in text, and Set Variable nodes
+- Quests and their stages
+- Jumps and several entry points (Start nodes)
+- Triggers for music, animation and game events, at their timing: immediate, before the next line, or after it
+
+Pure GDScript, no dependencies, Godot 4.3 and later. Save and load the dialogue state with your game. A sample scene plays the editor's demo project.
+
+It follows the Dialogue Forge runtime spec and passes the same 367 shared test cases as the Unity package and the npm package, so a dialogue plays the same in each.
+
+Guide: https://dialogueforge.org/guides/godot
+Source and issues: https://github.com/nikatopu/dialogue-forge-godot
+MIT licence.
+```
+
+**Category:** Tools (or Scripts, if the store has no Tools category for addons). **Godot version:** 4.3 and later.
+
+---
+
+## 7. OpenUPM (Dialogue Forge for Unity)
+
+**Where:** [openupm.com/packages/add](https://openupm.com/packages/add/). OpenUPM requires "The package must be open-source and hosted on GitHub" ([docs](https://openupm.com/docs/adding-upm-package.html)): MIT on GitHub qualifies. It builds a version from each Git tag, so **tag first**: `git tag v0.1.0 && git push origin v0.1.0` in the Unity repository. Submit after v1.7.0 is on production.
+
+| Field | Value |
+| --- | --- |
+| Repository | `https://github.com/nikatopu/dialogue-forge-unity` |
+| Package name | `org.dialogueforge.unity` (read from `package.json`) |
+| Display name | Dialogue Forge for Unity |
+| Licence | MIT |
+| Topics | Utilities, Scripting (whichever OpenUPM lists for runtime tools) |
+| Hunter | Nikoloz Topuridze |
+
+**Description** (OpenUPM shows the `package.json` description, then the README):
+
+```text
+Play branching dialogue written in Dialogue Forge (dialogueforge.org): lines, choices, conditions, variables, quests and triggers. Load a .forge.json export as a TextAsset and subscribe to C# events. Passes the Dialogue Forge runtime spec's shared test cases.
+```
+
+Once it's live, add the OpenUPM install line to the Unity README and /guides/unity:
+
+```text
+openupm add org.dialogueforge.unity
+```
+
+No Unity Asset Store listing for now (1.8-08 note): it requires Unity's standard EULA instead of MIT.
+
+---
+
+## 8. npm (dialogue-forge)
+
+**Where:** npm, from `packages/dialogue-forge` in this repository. The unscoped name `dialogue-forge` was free on 25 Dec 2026 (`npm view dialogue-forge` → 404); `@magicborn/dialogue-forge` is someone else's package (MK-38).
+
+**Publish** (after v1.7.0 is on production, so the README's links to `blob/main` work):
+
+```bash
+npm login                      # once, as the owner
+cd packages/dialogue-forge
+npm test                       # the 367 shared cases
+npm publish --access public    # runs the build first (prepublishOnly)
+```
+
+The listing is the package's own `package.json` and README:
+
+| Field | Value |
+| --- | --- |
+| Name | `dialogue-forge` |
+| Description | Play Dialogue Forge exports (.forge.json) in JavaScript and React: lines, choices, conditions, variables, quests and triggers. |
+| Keywords | dialogue, dialogue-system, branching-dialogue, visual-novel, game-dev, react, interactive-fiction, dialogue-forge |
+| Homepage | https://dialogueforge.org/guides/react |
+| Repository | github.com/nikatopu/dialogue-forge, directory `packages/dialogue-forge` |
+| Licence | MIT |
+

@@ -14,9 +14,18 @@ import { ShortcutsSection } from "./ShortcutsSection";
 import { AccountSection } from "./AccountSection";
 import { AboutSection } from "./AboutSection";
 import style from "./SettingsPanel.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 export function SettingsPanel() {
-  const { settingsOpen, setSettingsOpen } = useEditorStore();
+  const {
+    settingsOpen,
+    setSettingsOpen,
+  } = useEditorStore(
+    useShallow((s) => ({
+      settingsOpen: s.settingsOpen,
+      setSettingsOpen: s.setSettingsOpen,
+    })),
+  );
   const [section, setSection] = useState<SettingsSection>("general");
 
   useEffect(() => {

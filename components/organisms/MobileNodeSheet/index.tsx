@@ -6,10 +6,21 @@ import { useGraphStore } from "@/store/useGraphStore";
 import { trackNodeAdded } from "@/lib/analytics/funnel";
 import { NODE_OPTIONS, optionData, type NodeOption } from "@/components/nodes/nodeOptions";
 import style from "./MobileNodeSheet.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 export function MobileNodeSheet() {
-  const { nodeSheetOpen, setNodeSheetOpen, setSelectedNodeId } = useEditorStore();
-  const { addNode, nodes } = useGraphStore();
+  const {
+    nodeSheetOpen,
+    setNodeSheetOpen,
+    setSelectedNodeId,
+  } = useEditorStore(
+    useShallow((s) => ({
+      nodeSheetOpen: s.nodeSheetOpen,
+      setNodeSheetOpen: s.setNodeSheetOpen,
+      setSelectedNodeId: s.setSelectedNodeId,
+    })),
+  );
+  const { addNode, nodes } = useGraphStore(useShallow((s) => ({ addNode: s.addNode, nodes: s.nodes })));
 
   function handleAdd(opt: NodeOption) {
     const offset = nodes.length * 28;

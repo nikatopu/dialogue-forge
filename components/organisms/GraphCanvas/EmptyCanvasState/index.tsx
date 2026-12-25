@@ -6,6 +6,7 @@ import { useEditorStore } from "@/store/useEditorStore";
 import { applyProjectContent } from "@/store/projectContent";
 import { DEMO_PROJECT_CONTENT, DEMO_PROJECT_NAME } from "@/lib/demoProject";
 import style from "./EmptyCanvasState.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 function KbdHint({ keys, label }: { keys: string[]; label: string }) {
   return (
@@ -17,7 +18,7 @@ function KbdHint({ keys, label }: { keys: string[]; label: string }) {
 }
 
 export function EmptyCanvasState() {
-  const { setProjectName } = useEditorStore();
+  const { setProjectName } = useEditorStore(useShallow((s) => ({ setProjectName: s.setProjectName })));
   const { fitView } = useReactFlow();
 
   function loadDemo() {

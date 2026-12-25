@@ -144,6 +144,19 @@ The four ideas the voice keeps coming back to: **local-first · engine-agnostic 
 | X | [@ForgeDialogue](https://x.com/ForgeDialogue) |
 | Bluesky | [@dialogueforge.bsky.social](https://bsky.app/profile/dialogueforge.bsky.social) |
 | Instagram | [@dialogue.forge](https://www.instagram.com/dialogue.forge/) |
-| GitHub | [nikatopu/dialogue-forge](https://github.com/nikatopu/dialogue-forge) |
+| YouTube | [@DialogueForgeTool](https://www.youtube.com/@DialogueForgeTool) (`@DialogueForge` is taken by someone else) |
+| GitHub | [nikatopu/dialogue-forge](https://github.com/nikatopu/dialogue-forge): the editor, plus the npm package and the runtime spec |
+| GitHub Discussions | [nikatopu/dialogue-forge/discussions](https://github.com/nikatopu/dialogue-forge/discussions): questions and showcase |
+| Godot addon | **Dialogue Forge for Godot**: [nikatopu/dialogue-forge-godot](https://github.com/nikatopu/dialogue-forge-godot) |
+| Unity package | **Dialogue Forge for Unity**: [nikatopu/dialogue-forge-unity](https://github.com/nikatopu/dialogue-forge-unity), package `org.dialogueforge.unity` |
+| npm | [`dialogue-forge`](https://www.npmjs.com/package/dialogue-forge) (unscoped; `@magicborn/dialogue-forge` is an unrelated package) |
 | Support | hello@dialogueforge.org |
-| LinkedIn, YouTube | Not created yet. Add the URLs to [`lib/socialLinks.ts`](../../lib/socialLinks.ts) when they exist. |
+| LinkedIn | Not created yet. Add the URL to [`lib/socialLinks.ts`](../../lib/socialLinks.ts) when it exists. |
+
+### Names (MK-38)
+
+Other things are called Dialogue Forge too: two itch.io tools, an npm package under another scope and an arXiv paper. So:
+
+- **In listings, bios and store pages, write "Dialogue Forge (dialogueforge.org)"** the first time, so the name always comes with the site.
+- **Plugins pair the brand and the engine:** "Dialogue Forge for Godot", "Dialogue Forge for Unity". Never just "Dialogue Forge" for a plugin.
+- **The npm package is `dialogue-forge`**, described as "Play Dialogue Forge exports in JavaScript and React", so it reads as the runtime, not the editor.

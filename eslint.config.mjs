@@ -14,7 +14,14 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Claude Code worktrees: other checkouts of this repo, with their own builds.
     ".claude/**",
+    // The npm package's build output.
+    "packages/*/dist/**",
   ]),
+  {
+    // The npm package isn't a Next.js app: it renders plain <img> for portraits.
+    files: ["packages/**"],
+    rules: { "@next/next/no-img-element": "off" },
+  },
 ]);
 
 export default eslintConfig;

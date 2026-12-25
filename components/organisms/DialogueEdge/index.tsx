@@ -16,11 +16,15 @@ function DialogueEdgeComponent({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const { updateEdgeLabel } = useGraphStore();
-  const { selectedEdgeId, setSelectedEdgeId, setSelectedNodeId } = useEditorStore();
+  // Narrow selectors: every edge is mounted at once, so a whole-store
+  // subscription re-rendered all of them on each keystroke and selection.
+  const updateEdgeLabel = useGraphStore((s) => s.updateEdgeLabel);
+  const isSelectedEdge = useEditorStore((s) => s.selectedEdgeId === id);
+  const setSelectedEdgeId = useEditorStore((s) => s.setSelectedEdgeId);
+  const setSelectedNodeId = useEditorStore((s) => s.setSelectedNodeId);
 
   const [edgePath, labelX, labelY] = getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition });
-  const active = selected || hovered || selectedEdgeId === id;
+  const active = selected || hovered || isSelectedEdge;
   const hasCondition = !!(data?.conditionGroup);
 
   const startEdit = useCallback(() => {
@@ -35,9 +39,9 @@ function DialogueEdgeComponent({
   }, [id, draft, updateEdgeLabel]);
 
   const handleClick = useCallback(() => {
-    setSelectedEdgeId(selectedEdgeId === id ? null : id);
+    setSelectedEdgeId(isSelectedEdge ? null : id);
     setSelectedNodeId(null);
-  }, [id, selectedEdgeId, setSelectedEdgeId, setSelectedNodeId]);
+  }, [id, isSelectedEdge, setSelectedEdgeId, setSelectedNodeId]);
 
   return (
     <>

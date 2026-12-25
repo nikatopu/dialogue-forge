@@ -6,6 +6,7 @@ import style from "./LandingNav.module.scss";
 
 const LINKS = [
   { href: "/how-to-use", label: "How to use" },
+  { href: "/guides", label: "Engines" },
   { href: "/roadmap", label: "Roadmap" },
   { href: "/compare", label: "Compare" },
   { href: "/pricing", label: "Pricing" },

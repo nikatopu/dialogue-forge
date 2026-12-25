@@ -15,6 +15,7 @@ import {
   type EngineChoice,
 } from "@/lib/enginePreference";
 import type { ProjectContent } from "@/types";
+import { useShallow } from "zustand/react/shallow";
 
 type PendingImport = (ProjectContent & { name?: string }) | null;
 
@@ -28,7 +29,15 @@ function currentChoiceCounts() {
 type PendingEngineAction = "export" | "save" | null;
 
 export function useTopBarActions() {
-  const { projectName, setProjectName } = useEditorStore();
+  const {
+    projectName,
+    setProjectName,
+  } = useEditorStore(
+    useShallow((s) => ({
+      projectName: s.projectName,
+      setProjectName: s.setProjectName,
+    })),
+  );
   const nodeCount = useGraphStore((s) => s.nodes.length);
 
   const fileInputRef = useRef<HTMLInputElement>(null);

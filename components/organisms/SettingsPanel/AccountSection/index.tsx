@@ -18,12 +18,35 @@ import { useEmailPreference } from "@/hooks/useEmailPreference";
 import { toast } from "@/lib/toast";
 import sections from "../sections.module.scss";
 import style from "./AccountSection.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 export function AccountSection() {
-  const { settingsOpen } = useEditorStore();
-  const { user, signOut, cloudProjectCount, canCreateCloudProject, loadProjects } = useProjectStore();
-  const { nodes } = useGraphStore();
-  const { currentProjectId, setCurrentProjectId } = useEditorStore();
+  const { settingsOpen } = useEditorStore(useShallow((s) => ({ settingsOpen: s.settingsOpen })));
+  const {
+    user,
+    signOut,
+    cloudProjectCount,
+    canCreateCloudProject,
+    loadProjects,
+  } = useProjectStore(
+    useShallow((s) => ({
+      user: s.user,
+      signOut: s.signOut,
+      cloudProjectCount: s.cloudProjectCount,
+      canCreateCloudProject: s.canCreateCloudProject,
+      loadProjects: s.loadProjects,
+    })),
+  );
+  const { nodes } = useGraphStore(useShallow((s) => ({ nodes: s.nodes })));
+  const {
+    currentProjectId,
+    setCurrentProjectId,
+  } = useEditorStore(
+    useShallow((s) => ({
+      currentProjectId: s.currentProjectId,
+      setCurrentProjectId: s.setCurrentProjectId,
+    })),
+  );
   const [signInOpen, setSignInOpen] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
   const isLocalDraft = !currentProjectId && nodes.length > 0;

@@ -37,6 +37,7 @@ import { useBackDestination } from "@/lib/backDestination";
 import { CompareCta } from "@/components/organisms/CompareCta";
 import { childVariant } from "@/lib/motionVariants";
 import { CURRENT_VERSION } from "@/types/migrations";
+import { CASES_URL, RUNTIME_CASE_COUNT, RUNTIMES, SPEC_URL } from "@/lib/runtimes";
 
 /** The export's JSON Schema, one file per format version (public/schema). */
 const SCHEMA_URL = `https://dialogueforge.org/schema/forge-${CURRENT_VERSION}.schema.json`;
@@ -1429,210 +1430,79 @@ export function HowToUseContent() {
                 title="Using the JSON in Your Game"
               />
               <p className="text-sm text-muted-foreground mt-2 mb-5">
-                The graph is a directed acyclic graph (DAG). At runtime, load
-                the JSON, find the entry node, and walk edges until you hit an{" "}
-                <em>end</em> action. Below is a complete, copy-pasteable
-                TypeScript runtime.
+                You don&apos;t have to write a runtime. Three free, open-source
+                (MIT) runtimes play a{" "}
+                <code className="text-[11px] bg-muted/60 px-1 rounded">.forge.json</code>{" "}
+                the way Preview does: lines, choices and their conditions,
+                variables and interpolation, quests, jumps, and triggers with
+                their timing. Your game draws the dialogue box; the runtime
+                tells it what to show.
               </p>
 
-              <Label>Step 1 — TypeScript types</Label>
-              <CodeBlock>{`interface Character {
-  id: string;
-  name: string;
-  color: string;
-  description: string;
-  portrait: string;
-  emotionPortraits: Record<string, string>;
-  tags: string[];
-  voiceActor: string;
-  voiceNotes: string;
+              <div className="grid gap-3 sm:grid-cols-3">
+                {RUNTIMES.map((r) => (
+                  <Link
+                    key={r.id}
+                    href={r.guidePath}
+                    className="rounded-xl border border-border/60 bg-card/60 p-4 hover:border-primary/40 transition-colors"
+                  >
+                    <p className="text-sm font-semibold text-foreground">{r.name}</p>
+                    <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{r.summary} {r.requires}.</p>
+                    <p className="text-xs text-primary mt-2">Read the guide →</p>
+                  </Link>
+                ))}
+              </div>
+
+              <Label className="mt-6">Godot 4 (GDScript)</Label>
+              <CodeBlock>{`@onready var dialogue: DialogueForgeRunner = $DialogueForgeRunner
+
+func _ready() -> void:
+	dialogue.line_shown.connect(func(line, choices):
+		print(line.speaker, ": ", line.text))
+	dialogue.trigger_fired.connect(func(event_name, params, _node, _mode):
+		if event_name == "PlayMusic": play_music(params["track"]))
+	dialogue.start()
+# then dialogue.advance(), or dialogue.choose(index)`}</CodeBlock>
+
+              <Label className="mt-6">Unity (C#)</Label>
+              <CodeBlock>{`[SerializeField] DialogueForgePlayer player;   // its Dialogue field takes the .forge.json
+
+void Awake()
+{
+    player.LineShown += (line, choices) => Debug.Log($"{line.Speaker}: {line.Text}");
+    player.TriggerFired += t => { if (t.Name == "PlayMusic") PlayMusic(t.Params["track"]); };
 }
+// then player.Continue(), or player.Choose(index)`}</CodeBlock>
 
-interface NodeData {
-  /** Character lines — the speaker's id in graph.characters */
-  characterId?: string;
-  name?: string;
-  dialogue?: string;
-  emotion?: string;
-  /** Character lines — overrides the character's portrait for this line */
-  portrait?: string;
-  voLineId?: string;
-  audioFile?: string;
-  actionType?: "branch" | "trigger" | "jump" | "end" | "setVariable";
-  label?: string;
-  /** Trigger only — the single event name emitted to your engine */
-  event?: string;
-  /** Trigger only — flat payload sent with the event */
-  params?: Record<string, string>;
-  /** Trigger only — "immediate" | "beforeNext" | "afterNext" */
-  executionMode?: string;
-  /** Start nodes only — the chapter, in graph.chapters */
-  chapterId?: string;
-  attributes?: Record<string, unknown>;
-}
+              <Label className="mt-6">Web and React (npm install dialogue-forge)</Label>
+              <CodeBlock>{`import { DialogueRunner } from "dialogue-forge";
 
-interface QuestStage {
-  id: string;
-  name: string;
-  description: string;
-  outcome?: "success" | "failure";   // reaching this stage ends the quest
-}
+const runner = new DialogueRunner(project, { onEvent: (e) => console.log(e) });
+let step = runner.start();
+// step.kind is "line", "choices" or "end": then runner.continue(), or runner.choose(index)`}</CodeBlock>
 
-interface Quest {
-  id: string;
-  name: string;
-  description: string;
-  stages: QuestStage[];              // in story order
-}
-
-interface DialogueNode {
-  id: string;
-  type: "character" | "action";
-  data: NodeData;
-}
-
-interface DialogueEdge {
-  id: string;
-  source: string;
-  target: string;
-  data: { optionText: string; conditions: object; metadata: object };
-}
-
-interface DialogueGraph {
-  version: string;
-  name: string;
-  characters?: Character[];   // absent in files saved before 1.5.0
-  quests?: Quest[];           // absent in files saved before 1.6.0
-  chapters?: { id: string; name: string; description: string }[];
-  nodes: DialogueNode[];
-  edges: DialogueEdge[];
-}`}</CodeBlock>
-
-              <Label className="mt-6">Step 2 — Build lookup maps</Label>
-              <CodeBlock>{`import graphJson from "./my-dialogue.forge.json";
-
-const graph = graphJson as DialogueGraph;
-
-// O(1) lookups by id
-const nodeById = new Map(graph.nodes.map((n) => [n.id, n]));
-const characterById = new Map((graph.characters ?? []).map((c) => [c.id, c]));
-
-/** The speaker and portrait for a character line. */
-function speakerOf(node: DialogueNode) {
-  const c = node.data.characterId ? characterById.get(node.data.characterId) : undefined;
-  const emotion = (node.data.emotion ?? "").trim().toLowerCase();
-  return {
-    name: c?.name ?? node.data.name ?? "",
-    color: c?.color,
-    portrait: node.data.portrait || c?.emotionPortraits[emotion] || c?.portrait || "",
-  };
-}
-
-// Outgoing edges grouped by source node
-const edgesFrom = new Map<string, DialogueEdge[]>();
-for (const edge of graph.edges) {
-  if (!edgesFrom.has(edge.source)) edgesFrom.set(edge.source, []);
-  edgesFrom.get(edge.source)!.push(edge);
-}`}</CodeBlock>
-
-              <Label className="mt-6">Step 3 — Find the entry node</Label>
-              <CodeBlock>{`function findStartNode(graph: DialogueGraph): DialogueNode {
-  const hasIncoming = new Set(graph.edges.map((e) => e.target));
-  // Root nodes have no incoming edges
-  return graph.nodes.find((n) => !hasIncoming.has(n.id)) ?? graph.nodes[0];
-}`}</CodeBlock>
-
-              <Label className="mt-6">Step 4 — Dialogue runner</Label>
-              <CodeBlock>{`class DialogueRunner {
-  private currentId: string;
-
-  constructor(startNode: DialogueNode) {
-    this.currentId = startNode.id;
-  }
-
-  get current(): DialogueNode        { return nodeById.get(this.currentId)!; }
-  get choices(): DialogueEdge[]      { return edgesFrom.get(this.currentId) ?? []; }
-  get isEnded(): boolean {
-    const n = this.current;
-    return n.type === "action" && n.data.actionType === "end";
-  }
-
-  /** Move to the next node. Pass a choiceIndex for branch nodes. */
-  advance(choiceIndex = 0): boolean {
-    if (this.isEnded) return false;
-    const edge = this.choices[choiceIndex];
-    if (!edge) return false;
-    this.currentId = edge.target;
-    return true;
-  }
-}
-
-// ── Example traversal loop ─────────────────────────────────────
-const runner = new DialogueRunner(findStartNode(graph));
-
-while (!runner.isEnded) {
-  const node = runner.current;
-
-  if (node.type === "character") {
-    const speaker = speakerOf(node);
-    console.log(\`\${speaker.name}: \${node.data.dialogue}\`);
-    if (node.data.audioFile) playVoiceOver(node.data.audioFile);
-    runner.advance();                    // auto-advance (single outgoing edge)
-
-  } else if (node.data.actionType === "branch") {
-    runner.choices.forEach((e, i) =>
-      console.log(\`  [\${i}] \${e.data.optionText}\`)
-    );
-    const playerChoice = 0;             // ← replace with real player input
-    runner.advance(playerChoice);
-
-  } else if (node.data.actionType === "trigger") {
-    // A trigger emits exactly one named event, with an optional payload.
-    fireGameEvent(node.data.event!, node.data.params ?? {});
-    runner.advance();
-
-  } else if (node.data.actionType === "jump") {
-    runner.advance();                    // follows the single outgoing edge
-  }
-}`}</CodeBlock>
-
-              <Label className="mt-6">Other engines</Label>
+              <Label className="mt-6">Writing your own runtime</Label>
               <div className="rounded-xl border border-border/50 bg-card/40 p-4 text-sm text-muted-foreground space-y-2">
                 <p>
-                  <strong className="text-foreground">Unity (C#)</strong> — use{" "}
-                  <code className="text-[11px] bg-muted/60 px-1 rounded">
-                    Newtonsoft.Json
-                  </code>{" "}
-                  or{" "}
-                  <code className="text-[11px] bg-muted/60 px-1 rounded">
-                    System.Text.Json
-                  </code>{" "}
-                  to deserialize into equivalent C# classes. The traversal logic
-                  maps 1-to-1.
+                  For another engine (Unreal, GameMaker, Defold, your own), follow
+                  the{" "}
+                  <a href={SPEC_URL} className="text-primary hover:underline">
+                    runtime spec
+                  </a>
+                  . It writes down how a graph plays: where play starts, when an
+                  edge is a choice and when it&apos;s followed automatically,
+                  how every condition operator compares values, how{" "}
+                  <code className="text-[11px] bg-muted/60 px-1 rounded">{"{variables}"}</code>{" "}
+                  are filled in, and when each kind of trigger fires.
                 </p>
                 <p>
-                  <strong className="text-foreground">Godot (GDScript)</strong>{" "}
-                  — use{" "}
-                  <code className="text-[11px] bg-muted/60 px-1 rounded">
-                    JSON.parse_string()
-                  </code>{" "}
-                  and store nodes/edges in Dictionary arrays. GDScript&apos;s
-                  dynamic typing makes traversal straightforward.
-                </p>
-                <p>
-                  <strong className="text-foreground">
-                    Unreal (C++/Blueprints)
-                  </strong>{" "}
-                  — deserialize with{" "}
-                  <code className="text-[11px] bg-muted/60 px-1 rounded">
-                    FJsonSerializer
-                  </code>{" "}
-                  into{" "}
-                  <code className="text-[11px] bg-muted/60 px-1 rounded">
-                    TMap
-                  </code>{" "}
-                  structures. Blueprint-callable functions can wrap the runner
-                  pattern.
+                  It comes with {RUNTIME_CASE_COUNT}{" "}
+                  <a href={CASES_URL} className="text-primary hover:underline">
+                    test cases
+                  </a>{" "}
+                  in JSON: a graph, the player&apos;s inputs and the events
+                  expected. The three runtimes above pass all of them, and
+                  yours can too. The spec and the cases are MIT.
                 </p>
               </div>
 
@@ -1642,15 +1512,15 @@ while (!runner.isEnded) {
                   <li>
                     The{" "}
                     <code className="bg-muted/60 px-1 rounded">position</code>{" "}
-                    field on each node is only for the editor canvas — safely
-                    ignore it at runtime.
+                    field on each node is only for the editor canvas: ignore it
+                    at runtime.
                   </li>
                   <li>
+                    An edge&apos;s{" "}
+                    <code className="bg-muted/60 px-1 rounded">conditionGroup</code>{" "}
+                    decides whether the choice is available;{" "}
                     <code className="bg-muted/60 px-1 rounded">conditions</code>{" "}
-                    and{" "}
-                    <code className="bg-muted/60 px-1 rounded">metadata</code>{" "}
-                    on edges are reserved for future runtime logic, e.g. only
-                    show a branch choice if the player has enough gold.
+                    is a legacy field, always empty.
                   </li>
                   <li>
                     Character{" "}
@@ -1658,16 +1528,20 @@ while (!runner.isEnded) {
                     mirror the{" "}
                     <code className="bg-muted/60 px-1 rounded">
                       attributeSchema
-                    </code>{" "}
-                    — use the schema to know each value&apos;s type before
+                    </code>
+                    : use the schema to know each value&apos;s type before
                     reading it.
                   </li>
                   <li>
                     Files are versioned (
                     <code className="bg-muted/60 px-1 rounded">
-                      &quot;version&quot;: &quot;1.5.0&quot;
+                      &quot;version&quot;: &quot;{CURRENT_VERSION}&quot;
                     </code>
-                    ) so you can handle format migrations as the tool evolves.
+                    ) and checked by the{" "}
+                    <a href="#json-schema" className="text-primary hover:underline">
+                      JSON Schema
+                    </a>
+                    .
                   </li>
                 </ul>
               </div>

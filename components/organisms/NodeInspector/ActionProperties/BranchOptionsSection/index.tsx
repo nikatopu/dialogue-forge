@@ -12,7 +12,15 @@ import style from "./BranchOptionsSection.module.scss";
 export function BranchOptionsSection({ nodeId }: { nodeId: string }) {
   const edges = useGraphStore(useShallow((s) => s.edges.filter((e) => e.source === nodeId)));
   const nodes = useGraphStore(useShallow((s) => s.nodes));
-  const { updateEdgeLabel, removeEdge } = useGraphStore();
+  const {
+    updateEdgeLabel,
+    removeEdge,
+  } = useGraphStore(
+    useShallow((s) => ({
+      updateEdgeLabel: s.updateEdgeLabel,
+      removeEdge: s.removeEdge,
+    })),
+  );
 
   function targetName(targetId: string): string {
     const n = nodes.find((x) => x.id === targetId);

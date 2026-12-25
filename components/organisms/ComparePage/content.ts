@@ -17,7 +17,7 @@ export interface Pick {
 }
 
 export const PICKS: Pick[] = [
-  { need: "A visual graph and plain JSON", ids: ["dialogue-forge"], why: "Free for commercial use. No account, no runtime." },
+  { need: "A visual graph and plain JSON", ids: ["dialogue-forge"], why: "Free for commercial use, no account. Runtimes for Godot, Unity and the web." },
   { need: "Writing a script, not boxes", ids: ["ink", "yarn-spinner"], why: "Free, with a ready-made runtime." },
   { need: "Real-time co-writing", ids: ["arcweave"], why: "Paid once your game is commercial." },
   { need: "A standalone web story", ids: ["twine"], why: "Free; publishes a playable web page." },
@@ -33,7 +33,7 @@ export interface Point {
 }
 
 export const WEAKER: Point[] = [
-  { title: "No engine plugin yet.", body: "You write a small loader; Godot and Unity plugins come in v1.7." },
+  { title: "No Unreal plugin.", body: "Godot, Unity and the web have runtimes; in Unreal you read the JSON yourself." },
   { title: "No real-time collaboration.", body: "Planned for v1.8; Arcweave has it today." },
   { title: "Browser only.", body: "No desktop app." },
   { title: "Newer and smaller.", body: "Fewer tutorials and shipped games than Twine, Ink or Yarn Spinner." },
@@ -41,7 +41,7 @@ export const WEAKER: Point[] = [
 
 export const STRONGER: Point[] = [
   { title: "Free, commercial use included.", body: `No account, no node cap, no export paywall; ${FREE.cloudProjects} free cloud projects.` },
-  { title: "No runtime to adopt.", body: "One plain JSON file for any engine." },
+  { title: "Plain JSON, with runtimes.", body: "Free MIT runtimes for Godot, Unity and the web, or read the file yourself." },
   { title: "Test before you export.", body: "Play it in the editor; the validator catches dead ends." },
   { title: "Built for game dialogue.", body: "Portraits, voice-over line IDs, quests and several entry points." },
 ];
@@ -50,19 +50,19 @@ export const COMPARE_FAQ: FaqLike[] = [
   {
     question: "Is there a free Arcweave alternative for commercial games?",
     answer: [
-      "Yes. Arcweave’s free plan can’t be used for commercial projects; Dialogue Forge’s can, with no node cap. Arcweave still leads on real-time co-editing and engine plugins.",
+      "Yes. Arcweave’s free plan can’t be used for commercial projects; Dialogue Forge’s can, with no node cap. Arcweave still leads on real-time co-editing, and has an Unreal plugin.",
     ],
   },
   {
     question: "What’s the best dialogue tool for Godot?",
     answer: [
-      "Inside Godot: Dialogue Manager (text) or Dialogic 2 (visual, still in alpha). Dialogue Forge exports JSON that a short GDScript loader reads; a Godot plugin comes in v1.7.",
+      "Inside Godot: Dialogue Manager (text) or Dialogic 2 (visual, still in alpha). Dialogue Forge is a visual editor in the browser, with a free GDScript addon that plays its exports in Godot 4.",
     ],
   },
   {
     question: "What’s the best dialogue tool for Unity?",
     answer: [
-      "Ink and Yarn Spinner are free with Unity runtimes; Dialogue System for Unity ($95) is a full paid system. Dialogue Forge’s JSON loads with a short C# loader; a Unity plugin comes in v1.7.",
+      "Ink and Yarn Spinner are free with Unity runtimes; Dialogue System for Unity ($95) is a full paid system. Dialogue Forge is a visual editor in the browser, with a free C# package that plays its exports in Unity.",
     ],
   },
   {

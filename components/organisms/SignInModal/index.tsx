@@ -6,9 +6,20 @@ import { X, GitBranch, Globe, Workflow } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { useProjectStore } from "@/store/useProjectStore";
 import style from "./SignInModal.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 export function SignInModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { signInWithGoogle, signInWithGitHub, isAuthLoading } = useProjectStore();
+  const {
+    signInWithGoogle,
+    signInWithGitHub,
+    isAuthLoading,
+  } = useProjectStore(
+    useShallow((s) => ({
+      signInWithGoogle: s.signInWithGoogle,
+      signInWithGitHub: s.signInWithGitHub,
+      isAuthLoading: s.isAuthLoading,
+    })),
+  );
   async function handleGoogle() { await signInWithGoogle(); onClose(); }
   async function handleGitHub() { await signInWithGitHub(); onClose(); }
   /* Portalled for the same reason as BottomSheet — TopBar renders this inside a

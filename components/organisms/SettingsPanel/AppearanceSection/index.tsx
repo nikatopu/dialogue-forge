@@ -7,9 +7,22 @@ import { applyTheme } from "@/lib/applyTheme";
 import { THEMES, THEME_SWATCH_COLORS, MODES } from "../settingsConfig";
 import sections from "../sections.module.scss";
 import style from "./AppearanceSection.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 export function AppearanceSection() {
-  const { theme, setTheme, mode, setMode } = useEditorStore();
+  const {
+    theme,
+    setTheme,
+    mode,
+    setMode,
+  } = useEditorStore(
+    useShallow((s) => ({
+      theme: s.theme,
+      setTheme: s.setTheme,
+      mode: s.mode,
+      setMode: s.setMode,
+    })),
+  );
   const swatches = THEME_SWATCH_COLORS[mode];
 
   return (

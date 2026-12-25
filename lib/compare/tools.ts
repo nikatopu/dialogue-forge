@@ -82,18 +82,19 @@ export const TOOLS: CompareTool[] = [
     freePlan: `The whole editor, no cap on nodes, unlimited local projects; signing in adds ${FREE.cloudProjects} cloud projects of up to ${formatBytes(FREE.projectBytes)}`,
     commercial: "yes",
     commercialNote: "Commercial use is included on the free plan, and your dialogue is yours",
-    engines: "Any engine that reads JSON, with notes for Unity, Godot and Unreal. Godot and Unity plugins are in progress (v1.7)",
-    output: "One plain JSON file (.forge.json); no runtime library required",
+    engines: "Free MIT runtimes for Godot 4 (GDScript addon), Unity (C# package) and JavaScript and React (npm); any other engine reads the JSON",
+    output: "One plain JSON file (.forge.json) with a JSON Schema; play it with a runtime or read it yourself",
     licence: "Source-available (FSL-1.1-MIT): each version becomes MIT after two years",
     collaboration: "Not yet (shared workspaces are planned for v1.8); files diff cleanly in Git",
-    status: "Active: v1.6.4, 24 Dec 2026",
-    bestFor: "Seeing branching dialogue as a graph, testing it with variables in the editor, and loading plain JSON into your own engine code, for free",
+    status: "Active: v1.7.0, 25 Dec 2026",
+    bestFor: "Seeing branching dialogue as a graph, testing it with variables in the editor, then playing it in Godot, Unity or the web with a free runtime, or loading the JSON yourself",
     visual: true,
     browser: true,
     sources: [
       { label: "dialogueforge.org/pricing", href: "https://dialogueforge.org/pricing" },
       { label: "Roadmap and changelog", href: "https://dialogueforge.org/roadmap" },
       { label: "Source on GitHub", href: "https://github.com/nikatopu/dialogue-forge" },
+      { label: "Engine guides", href: "https://dialogueforge.org/guides" },
     ],
   },
   {
@@ -496,7 +497,7 @@ export const SUMMARY_ROWS: { label: string; values: Record<string, string> }[] =
   {
     label: "Into your engine",
     values: {
-      "dialogue-forge": "Plain JSON, any engine",
+      "dialogue-forge": "Runtimes: Godot, Unity, web; JSON for any engine",
       twine: "Web page; no engine path",
       ink: "Runtime: Unity, Unreal, web",
       "yarn-spinner": "Runtime: Unity, Godot, Unreal",

@@ -168,6 +168,15 @@
   margin-top: -0.25rem;
 }
 
+.inlineLink {
+  color: var(--primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 /* ─── FAQ groups ──────────────────────────────────────── */
 
 .groups {

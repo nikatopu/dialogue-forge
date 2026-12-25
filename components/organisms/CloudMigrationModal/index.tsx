@@ -11,6 +11,7 @@ import { clearProjectContent, readProjectContent } from "@/store/projectContent"
 import { toast } from "@/lib/toast";
 import cn from "classnames";
 import style from "./CloudMigrationModal.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 interface CloudMigrationModalProps {
   open: boolean;
@@ -22,8 +23,26 @@ export function CloudMigrationModal({ open, onClose, onSuccess }: CloudMigration
   const [keepLocal, setKeepLocal] = useState(true);
   const [phase, setPhase] = useState<"idle" | "saving" | "done">("idle");
   const nodeCount = useGraphStore((s) => s.nodes.length);
-  const { projectName, setCurrentProjectId } = useEditorStore();
-  const { canCreateCloudProject, cloudProjectCount, loadProjects } = useProjectStore();
+  const {
+    projectName,
+    setCurrentProjectId,
+  } = useEditorStore(
+    useShallow((s) => ({
+      projectName: s.projectName,
+      setCurrentProjectId: s.setCurrentProjectId,
+    })),
+  );
+  const {
+    canCreateCloudProject,
+    cloudProjectCount,
+    loadProjects,
+  } = useProjectStore(
+    useShallow((s) => ({
+      canCreateCloudProject: s.canCreateCloudProject,
+      cloudProjectCount: s.cloudProjectCount,
+      loadProjects: s.loadProjects,
+    })),
+  );
   const atLimit = !canCreateCloudProject();
 
   async function handleImport() {

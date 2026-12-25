@@ -15,11 +15,30 @@ import { ActionProperties } from "./ActionProperties";
 import { AddChoiceSection } from "./AddChoiceSection";
 import fields from "./fields.module.scss";
 import style from "./NodeInspector.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 export function NodeInspector({ node }: { node: ForgeNode }) {
   const [activeTab, setActiveTab] = useState<TabId>("properties");
-  const { updateNodeData, removeNode, duplicateNode } = useGraphStore();
-  const { setSelectedNodeId, setMobileInspectorOpen } = useEditorStore();
+  const {
+    updateNodeData,
+    removeNode,
+    duplicateNode,
+  } = useGraphStore(
+    useShallow((s) => ({
+      updateNodeData: s.updateNodeData,
+      removeNode: s.removeNode,
+      duplicateNode: s.duplicateNode,
+    })),
+  );
+  const {
+    setSelectedNodeId,
+    setMobileInspectorOpen,
+  } = useEditorStore(
+    useShallow((s) => ({
+      setSelectedNodeId: s.setSelectedNodeId,
+      setMobileInspectorOpen: s.setMobileInspectorOpen,
+    })),
+  );
 
   const isStart = node.type === "start";
   const isCharacter = node.type === "character";

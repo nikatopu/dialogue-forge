@@ -19,6 +19,64 @@ export interface ChangelogRelease {
 /** Every shipped release, newest first. Mirrors the GitHub release notes. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    version: "v1.7.0",
+    previousVersion: "v1.6.4",
+    title: "Runtime Ecosystem",
+    date: "Dec 25, 2026",
+    summary:
+      "Your dialogue now plays in your engine. Free, MIT-licensed runtimes for Godot 4, Unity and JavaScript and React play an export as you wrote it: lines, choices with their conditions, variables, quests and triggers. All three follow one runtime spec and pass the same shared test cases. Adding a first choice is quicker too, and the editor responds faster in big projects.",
+    sections: [
+      {
+        heading: "Play it in your engine",
+        items: [
+          "Dialogue Forge for Godot: a GDScript addon for Godot 4.3 and later. A DialogueForgeRunner node plays a .forge.json and emits signals for lines, choices, triggers, variables and quests",
+          "Dialogue Forge for Unity: a Package Manager package for Unity 2022.3 and later, with a Dialogue Forge Player component and a plain C# runner that raise C# events",
+          "dialogue-forge on npm: a runner for JavaScript with no dependencies, plus a useDialogue hook and a ready-made player for React",
+          "Each one handles choices whose conditions fail (listed, so you can show them locked), trigger timing, {variable} text, jumps, several Start nodes, and saving and loading the dialogue's state with your game",
+          "None of them draws a dialogue box: your game shows the line and the choices however it likes. The Godot and Unity sample scenes play the demo project",
+          "New engine guides at /guides, with the code for Godot, Unity and React, and a live player on the React guide that can play your own export without uploading it",
+        ],
+      },
+      {
+        heading: "One set of rules",
+        items: [
+          "A written runtime spec says exactly how a graph plays: which edges are choices, what happens when every choice is locked, when a trigger fires, and how values compare",
+          "367 shared test cases, some generated from the editor's own code, so the editor and the runtimes can't quietly disagree. All three runtimes run them in their CI",
+          "The runtimes and the spec are MIT, so you can ship and change them in any game. The editor stays FSL-1.1-MIT",
+        ],
+      },
+      {
+        heading: "Export format",
+        items: [
+          "A JSON Schema for the export format (1.6.0), published at dialogueforge.org/schema, with how to use it in VS Code in How to use",
+          "How to use's runtime section now points to the runtimes, replacing the old copy-paste runner, which ignored conditions",
+        ],
+      },
+      {
+        heading: "Your first choice",
+        items: [
+          "Branch is in the desktop node list",
+          "Add a choice on a line or a Start node makes it a choice point with two replies in one step, and Add option adds a reply to a Branch. Both are in the inspector and the right-click menu, and undo in one step",
+          "Dropping a connection on empty canvas opens a menu to add the next node, already connected",
+        ],
+      },
+      {
+        heading: "A faster editor",
+        items: [
+          "Selecting a node and typing respond faster in big projects: edges and panels no longer redraw on every change. With 300 nodes, selecting a node takes about a third less time",
+        ],
+      },
+      {
+        heading: "Site",
+        items: [
+          "The home page shows the real editor, a Runs in your engine section with GDScript and C#, and who makes Dialogue Forge, with the source and licence",
+          "An Engines link in the top bar, the YouTube channel in the footer, and GitHub Discussions for questions and showing what you made, linked from Support",
+          "The compare page and the answers for Godot and Unity users now cover the runtimes",
+        ],
+      },
+    ],
+  },
+  {
     version: "v1.6.4",
     previousVersion: "v1.6.3",
     title: "Runs Without a Backend",
@@ -781,7 +839,6 @@ export interface RoadmapItem {
 }
 
 export const ROADMAP: RoadmapItem[] = [
-  { version: "v1.7", title: "Runtime Ecosystem", status: "planned" },
   { version: "v1.8", title: "Collaboration Workspace", status: "planned" },
   { version: "v1.9", title: "Analytics & QA", status: "planned" },
   { version: "v2.0", title: "Write It Your Way", status: "future" },

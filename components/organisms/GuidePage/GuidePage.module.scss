@@ -1,0 +1,491 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.main {
+  flex: 1;
+}
+
+/* ─── Hero ──────────────────────────────────────────── */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 1.5rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -20rem auto;
+    height: 20rem;
+    z-index: -1;
+    background: radial-gradient(40% 80% at 40% 0%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 100%);
+    pointer-events: none;
+  }
+
+  @media (min-width: 1024px) {
+    padding: 4.5rem 2rem 2rem;
+  }
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+
+  li + li::before {
+    content: "/";
+    margin-right: 0.375rem;
+    opacity: 0.6;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 2.875rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 1rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.875rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+
+  a {
+    color: var(--foreground);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+/* ─── Body ──────────────────────────────────────────── */
+
+.body {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 3rem;
+
+  @media (min-width: 1024px) {
+    padding: 0 2rem 4rem;
+  }
+}
+
+.toc {
+  margin: 1rem 0 0.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: color-mix(in oklch, var(--card) 55%, var(--background));
+
+  p {
+    margin: 0 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  ol {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: 0.875rem;
+
+    @media (min-width: 640px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  a {
+    color: var(--foreground);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--primary);
+    }
+  }
+}
+
+.section {
+  padding-top: 2.5rem;
+  scroll-margin-top: 3.5rem;
+}
+
+.sectionTitle {
+  margin: 0 0 1rem;
+  font-size: clamp(1.375rem, 3vw, 1.625rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.prose {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: color-mix(in oklch, var(--foreground) 88%, var(--muted-foreground));
+
+  > * + * {
+    margin-top: 0.875rem;
+  }
+
+  p,
+  ul,
+  ol {
+    margin-bottom: 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.25rem;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  li + li {
+    margin-top: 0.375rem;
+  }
+
+  li::marker {
+    color: var(--muted-foreground);
+  }
+
+  strong {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  a {
+    color: var(--primary);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  h3 {
+    margin: 1.75rem 0 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  :not(pre) > code {
+    padding: 0.0625rem 0.3125rem;
+    border-radius: 0.3125rem;
+    background-color: color-mix(in oklch, var(--muted) 70%, transparent);
+    font-size: 0.85em;
+    color: var(--foreground);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  th,
+  td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+}
+
+.tableScroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+/* ─── Code ──────────────────────────────────────────── */
+
+.code {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in oklch, var(--card) 70%, var(--background));
+}
+
+.codeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 2.25rem;
+  padding: 0 0.5rem 0 0.875rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.codeBody {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78125rem;
+  line-height: 1.65;
+  color: color-mix(in oklch, var(--foreground) 90%, transparent);
+  tab-size: 4;
+  white-space: pre;
+}
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  height: 1.625rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--muted);
+    color: var(--foreground);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+}
+
+/* ─── Callout and cards ─────────────────────────────── */
+
+.callout {
+  padding: 0.875rem 1rem;
+  border: 1px solid color-mix(in oklch, var(--primary) 30%, var(--border));
+  border-radius: var(--radius-lg);
+  background-color: color-mix(in oklch, var(--primary) 6%, transparent);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.cards {
+  display: grid;
+  gap: 0.75rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: color-mix(in oklch, var(--card) 55%, var(--background));
+  color: var(--foreground);
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+
+  &:hover {
+    border-color: color-mix(in oklch, var(--primary) 50%, var(--border));
+  }
+
+  strong {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--muted-foreground);
+  }
+}
+
+.prose .card {
+  color: var(--foreground);
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+/* ─── Live demo (React guide) ───────────────────────── */
+
+.demo {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: color-mix(in oklch, var(--card) 40%, var(--background));
+}
+
+.demoBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+.demoButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.demoSelect {
+  height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.demoFile {
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demoError {
+  color: var(--destructive, #f87171);
+}
+
+.demoPlayer {
+  --df-bg: var(--card);
+  --df-surface: color-mix(in oklch, var(--muted) 80%, var(--card));
+  --df-border: var(--border);
+  --df-text: var(--foreground);
+
+  max-width: none !important;
+}
+
+/* .demo raises it above .prose ol, which would number the log. */
+.demo .demoLog {
+  overflow: auto;
+  max-height: 14rem;
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--background);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.71875rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  list-style: none;
+
+  li + li {
+    margin-top: 0.125rem;
+  }
+
+  b {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+}
+
+.demoLogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: -0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}

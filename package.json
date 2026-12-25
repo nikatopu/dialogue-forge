@@ -1,6 +1,6 @@
 {
   "name": "dialogue-forge",
-  "version": "1.6.4",
+  "version": "1.7.0",
   "private": true,
   "license": "FSL-1.1-MIT",
   "scripts": {
@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:schema": "tsx scripts/check-export-schema.ts"
+    "check:schema": "tsx scripts/check-export-schema.ts",
+    "check:runtime": "tsx scripts/check-runtime.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

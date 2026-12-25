@@ -12,13 +12,22 @@ import { openCloudProjectContent, restoreLocalDraft } from "@/store/projectConte
 import { useEditorStore } from "@/store/useEditorStore";
 import { useProjectStore } from "@/store/useProjectStore";
 import style from "./ProjectEditorPage.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 export default function ProjectEditorPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const { setProjectName, setCurrentProjectId } = useEditorStore();
-  const { user } = useProjectStore();
+  const {
+    setProjectName,
+    setCurrentProjectId,
+  } = useEditorStore(
+    useShallow((s) => ({
+      setProjectName: s.setProjectName,
+      setCurrentProjectId: s.setCurrentProjectId,
+    })),
+  );
+  const { user } = useProjectStore(useShallow((s) => ({ user: s.user })));
 
   useEffect(() => {
     if (!id) return;

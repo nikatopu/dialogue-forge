@@ -18,7 +18,9 @@
         ╚═╝      ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚══════╝            
 ```
 
-**Build branching dialogue the way stories actually work: visually, node by node.**
+**A free visual editor for branching game dialogue. Write it as a graph, test it in your browser, then play it in Godot, Unity or the web.**
+
+No account, no install, commercial use included on the free plan.
 
 <br />
 
@@ -31,14 +33,14 @@
 
 <br />
 
-[**Live Demo**](https://dialogueforge.org) · [**Roadmap**](https://dialogueforge.org/roadmap) · [**How to Use**](https://dialogueforge.org/how-to-use) · [**Compare Tools**](https://dialogueforge.org/compare) · [**Support**](https://dialogueforge.org/support) · [**Report a Bug**](https://github.com/nikatopu/dialogue-forge/issues)
+[**Open the editor**](https://dialogueforge.org/editor) · [**Engine guides**](https://dialogueforge.org/guides) · [**Roadmap**](https://dialogueforge.org/roadmap) · [**How to Use**](https://dialogueforge.org/how-to-use) · [**Compare Tools**](https://dialogueforge.org/compare) · [**Support**](https://dialogueforge.org/support) · [**Report a Bug**](https://github.com/nikatopu/dialogue-forge/issues)
 
 <br />
 
 </div>
 
 <p align="center">
-  <img src="./public/preview.jpg" alt="Dialogue Forge — Visual Dialogue Tree Editor" width="100%" style="border-radius: 12px" />
+  <img src="./public/landing/editor-2026-12.png" alt="The Dialogue Forge editor: two branching conversations as a node graph, with the inspector open on a character's line" width="100%" style="border-radius: 12px" />
 </p>
 
 <br />
@@ -49,9 +51,27 @@
 
 ## What is Dialogue Forge?
 
-Dialogue Forge is a **visual branching dialogue editor** built for game developers, narrative designers, and interactive fiction writers. Design complex conversation graphs with a drag-and-drop canvas, preview every branch without leaving the editor, and export structured JSON ready for Unity, Godot, Unreal, or any custom runtime.
+Dialogue Forge is a **visual branching dialogue editor** built for game developers, narrative designers, and interactive fiction writers. Design complex conversation graphs with a drag-and-drop canvas, preview every branch without leaving the editor, and export structured JSON. Free runtimes play that JSON in Godot, Unity and the web; any other engine can read it directly.
 
 No code required to design. No guesswork required to preview. No friction between idea and export.
+
+<br />
+
+---
+
+<br />
+
+## Play It in Your Engine
+
+Export a `.forge.json` and play it with a free, MIT-licensed runtime. Each one plays lines, choices with their conditions, variables, `{interpolation}`, quests and triggers with their timing, and leaves the dialogue box to your game.
+
+| Runtime | For | Install | Guide |
+| --- | --- | --- | --- |
+| [Dialogue Forge for Godot](https://github.com/nikatopu/dialogue-forge-godot) | Godot 4.3+, GDScript | Copy `addons/dialogue_forge` into your project | [dialogueforge.org/guides/godot](https://dialogueforge.org/guides/godot) |
+| [Dialogue Forge for Unity](https://github.com/nikatopu/dialogue-forge-unity) | Unity 2022.3+, C# | Package Manager → Add package from git URL | [dialogueforge.org/guides/unity](https://dialogueforge.org/guides/unity) |
+| [`dialogue-forge` on npm](./packages/dialogue-forge) | JavaScript and React 18+ | `npm install dialogue-forge` | [dialogueforge.org/guides/react](https://dialogueforge.org/guides/react) (with a live demo) |
+
+All three follow one [runtime spec](./runtime-spec/README.md) and pass the same shared test cases in [`runtime-spec/cases`](./runtime-spec/cases), so a dialogue plays the same in each. The npm package is the reference runtime and lives in this repository; the engine plugins have their own repositories.
 
 <br />
 
@@ -327,6 +347,14 @@ npm run check:schema
 
 Validates the `.forge.json` JSON Schema in `public/schema/` against the export of every template and the demo, and against the sample files already published. It also checks that the schema rejects broken exports, and that there's a schema for the current graph format. Run it after changing the export format, a template or a schema.
 
+**5. Check the runtimes**
+
+```bash
+npm run check:runtime
+```
+
+Checks that the generated parts of `runtime-spec/` (the condition, interpolation and operation tables, and the demo fixture) still match the editor's own code, then runs every shared case on `packages/dialogue-forge`. Run it after changing how the editor evaluates conditions, fills in `{variables}` or applies Set Variable, and after changing the runtime spec or the npm package. To refresh the generated files after a deliberate change: `npx tsx scripts/build-runtime-cases.ts`. The Godot and Unity repositories keep a copy of `runtime-spec/cases` and run it in their own CI.
+
 <br />
 
 ---
@@ -402,6 +430,7 @@ dialogue-forge/
 │   ├── roadmap/              # Public roadmap
 │   ├── how-to-use/           # Documentation
 │   ├── compare/              # Compare 16 dialogue tools (data: lib/compare/tools.ts)
+│   ├── guides/               # Engine guides: Godot, Unity, web and React (with a live demo)
 │   ├── auth/                 # Auth callback
 │   ├── pricing/              # Plans and prices (Pro and Premium: coming soon)
 │   ├── privacy/              # Privacy policy
@@ -423,6 +452,11 @@ dialogue-forge/
 │   ├── useGraphStore.ts      # Nodes, edges, undo/redo
 │   ├── useEditorStore.ts     # UI state, theme, project ID
 │   └── useProjectStore.ts    # Cloud projects, auth user
+│
+├── packages/
+│   └── dialogue-forge/       # The npm runtime and React player (MIT), the reference runtime
+│
+├── runtime-spec/             # Runtime spec and shared test cases (MIT)
 │
 └── lib/
     ├── analytics.ts          # Typed activation-funnel wrapper (track)
@@ -667,6 +701,7 @@ Dialogue Forge is source-available under the [Functional Source License, Version
 - **Two years after each release**, that version also becomes available under the MIT License.
 - **Your work stays yours.** The license covers the editor's code, not the dialogue you write or the JSON you export. The `.forge.json` format is free to use in any project or runtime.
 - **The name and logo** aren't covered by the license.
+- **The runtimes are MIT now.** [`packages/dialogue-forge`](./packages/dialogue-forge) and [`runtime-spec`](./runtime-spec) carry their own MIT licence, like the [Godot](https://github.com/nikatopu/dialogue-forge-godot) and [Unity](https://github.com/nikatopu/dialogue-forge-unity) plugins, so you can ship them in any game.
 
 This is a summary; [LICENSE.md](./LICENSE.md) is the license.
 

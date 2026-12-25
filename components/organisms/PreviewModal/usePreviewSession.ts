@@ -12,9 +12,20 @@ import {
   findStartNodes, findFallbackRoot, formatConditionGroup, formatQuestValue,
   type Phase, type PreviewHistory,
 } from "./previewHelpers";
+import { useShallow } from "zustand/react/shallow";
 
 export function usePreviewSession(open: boolean, onClose: () => void) {
-  const { nodes, edges, quests } = useGraphStore();
+  const {
+    nodes,
+    edges,
+    quests,
+  } = useGraphStore(
+    useShallow((s) => ({
+      nodes: s.nodes,
+      edges: s.edges,
+      quests: s.quests,
+    })),
+  );
   const variables = useVariableStore((s) => s.variables);
   const startNodes = findStartNodes(nodes);
   /** Variables or quests to set up before playing and to show in the state panel. */

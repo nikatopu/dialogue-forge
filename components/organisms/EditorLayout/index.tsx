@@ -31,14 +31,13 @@ import { useActivationTracking } from "./useActivationTracking";
 import { useDemoLaunch } from "./useDemoLaunch";
 import { useProjectStore } from "@/store/useProjectStore";
 import style from "./EditorLayout.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 export function EditorLayout() {
   const setIssues = useValidationStore((s) => s.setIssues);
   const {
     previewOpen,
     setPreviewOpen,
-    selectedNodeId,
-    selectedEdgeId,
     setMobileInspectorOpen,
     sidebarOpen,
     toggleSidebar,
@@ -51,10 +50,27 @@ export function EditorLayout() {
     setCharactersPanelOpen,
     questsPanelOpen,
     setQuestsPanelOpen,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      previewOpen: s.previewOpen,
+      setPreviewOpen: s.setPreviewOpen,
+      setMobileInspectorOpen: s.setMobileInspectorOpen,
+      sidebarOpen: s.sidebarOpen,
+      toggleSidebar: s.toggleSidebar,
+      inspectorOpen: s.inspectorOpen,
+      toggleInspector: s.toggleInspector,
+      setInspectorOpen: s.setInspectorOpen,
+      variablesPanelOpen: s.variablesPanelOpen,
+      setVariablesPanelOpen: s.setVariablesPanelOpen,
+      charactersPanelOpen: s.charactersPanelOpen,
+      setCharactersPanelOpen: s.setCharactersPanelOpen,
+      questsPanelOpen: s.questsPanelOpen,
+      setQuestsPanelOpen: s.setQuestsPanelOpen,
+    })),
+  );
   const variables = useVariableStore((s) => s.variables);
   const isMobile = useIsMobile();
-  const { initAuth } = useProjectStore();
+  const { initAuth } = useProjectStore(useShallow((s) => ({ initAuth: s.initAuth })));
 
   useEffect(() => {
     initAuth();
@@ -71,22 +87,27 @@ export function EditorLayout() {
     return useGraphStore.subscribe(run);
   }, [setIssues, variables]);
 
-  useEffect(() => {
-    if (isMobile && selectedNodeId) {
-      setMobileInspectorOpen(true);
-    }
-  }, [isMobile, selectedNodeId, setMobileInspectorOpen]);
-
   /*
-   * Desktop: picking something to inspect pulls the inspector open.
-   * Keyed only on the selection — adding `inspectorOpen` to the deps would
-   * fight the user, snapping the panel back open the moment they closed it
-   * with a node still selected.
+   * Picking something to inspect pulls the inspector open: the sheet on a
+   * phone (nodes only), the panel on desktop. Keyed only on the selection —
+   * reacting to `inspectorOpen` too would fight the user, snapping the panel
+   * back open the moment they closed it with a node still selected. A store
+   * subscription rather than a selector, so a new selection doesn't
+   * re-render the whole editor from here.
    */
   useEffect(() => {
-    if (isMobile) return;
-    if (selectedNodeId || selectedEdgeId) setInspectorOpen(true);
-  }, [isMobile, selectedNodeId, selectedEdgeId, setInspectorOpen]);
+    const open = ({ selectedNodeId, selectedEdgeId }: ReturnType<typeof useEditorStore.getState>) => {
+      if (isMobile) {
+        if (selectedNodeId) setMobileInspectorOpen(true);
+      } else if (selectedNodeId || selectedEdgeId) {
+        setInspectorOpen(true);
+      }
+    };
+    open(useEditorStore.getState());
+    return useEditorStore.subscribe((state, prev) => {
+      if (state.selectedNodeId !== prev.selectedNodeId || state.selectedEdgeId !== prev.selectedEdgeId) open(state);
+    });
+  }, [isMobile, setMobileInspectorOpen, setInspectorOpen]);
 
   return (
     <div className={style.container}>

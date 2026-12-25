@@ -12,8 +12,16 @@ import style from "./JumpTargetSection.module.scss";
 export function JumpTargetSection({ nodeId }: { nodeId: string }) {
   const outEdge = useGraphStore(useShallow((s) => s.edges.find((e) => e.source === nodeId) ?? null));
   const nodes = useGraphStore(useShallow((s) => s.nodes));
-  const { setJumpTarget } = useGraphStore();
-  const { pickingJumpFor, setPickingJumpFor } = useEditorStore();
+  const { setJumpTarget } = useGraphStore(useShallow((s) => ({ setJumpTarget: s.setJumpTarget })));
+  const {
+    pickingJumpFor,
+    setPickingJumpFor,
+  } = useEditorStore(
+    useShallow((s) => ({
+      pickingJumpFor: s.pickingJumpFor,
+      setPickingJumpFor: s.setPickingJumpFor,
+    })),
+  );
   const isPicking = pickingJumpFor === nodeId;
 
   // A speaker usually has many lines, so a character node shows the start of

@@ -19,6 +19,7 @@ import { EmptyCanvasState } from "./EmptyCanvasState";
 import { CanvasTools } from "./CanvasTools";
 import { ConnectMenu } from "./ConnectMenu";
 import style from "./GraphCanvas.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 export function GraphCanvas() {
   return (
@@ -32,8 +33,34 @@ export function GraphCanvas() {
 export { SearchOverlay };
 
 function FlowEditor() {
-  const { pickingJumpFor, mode, setChapterFilter } = useEditorStore();
-  const { nodes, edges, chapters, onNodesChange, onEdgesChange, onConnect } = useGraphStore();
+  const {
+    pickingJumpFor,
+    mode,
+    setChapterFilter,
+  } = useEditorStore(
+    useShallow((s) => ({
+      pickingJumpFor: s.pickingJumpFor,
+      mode: s.mode,
+      setChapterFilter: s.setChapterFilter,
+    })),
+  );
+  const {
+    nodes,
+    edges,
+    chapters,
+    onNodesChange,
+    onEdgesChange,
+    onConnect,
+  } = useGraphStore(
+    useShallow((s) => ({
+      nodes: s.nodes,
+      edges: s.edges,
+      chapters: s.chapters,
+      onNodesChange: s.onNodesChange,
+      onEdgesChange: s.onEdgesChange,
+      onConnect: s.onConnect,
+    })),
+  );
   const { filter, shownNodes, shownEdges, visibleCount } = useChapterView(nodes, edges, chapters);
   const filterIndex = filter ? chapters.findIndex((c) => c.id === filter) : -1;
   const filterLabel = filter === NO_CHAPTER

@@ -10,6 +10,7 @@ import { choiceAfterMode } from "@/lib/choiceShortcuts";
 import type { ActionNodeData } from "@/types";
 import cn from "classnames";
 import style from "./ContextMenu.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 interface MenuItem {
   icon: LucideIcon;
@@ -20,8 +21,28 @@ interface MenuItem {
 }
 
 export function ContextMenu() {
-  const { contextMenu, setContextMenu, setSelectedNodeId } = useEditorStore();
-  const { removeNode, duplicateNode, copySelected } = useGraphStore();
+  const {
+    contextMenu,
+    setContextMenu,
+    setSelectedNodeId,
+  } = useEditorStore(
+    useShallow((s) => ({
+      contextMenu: s.contextMenu,
+      setContextMenu: s.setContextMenu,
+      setSelectedNodeId: s.setSelectedNodeId,
+    })),
+  );
+  const {
+    removeNode,
+    duplicateNode,
+    copySelected,
+  } = useGraphStore(
+    useShallow((s) => ({
+      removeNode: s.removeNode,
+      duplicateNode: s.duplicateNode,
+      copySelected: s.copySelected,
+    })),
+  );
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

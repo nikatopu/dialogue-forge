@@ -20,6 +20,7 @@ import { SignInModal } from "@/components/organisms/SignInModal";
 import { ConfirmModal } from "@/components/organisms/ConfirmModal";
 import cn from "classnames";
 import style from "./SettingsModal.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 const SHORTCUTS = [
   { keys: ["Ctrl", "Z"], label: "Undo" }, { keys: ["Ctrl", "Y"], label: "Redo" },
@@ -31,9 +32,33 @@ const SHORTCUTS = [
 ];
 
 export function SettingsModal() {
-  const { settingsOpen, setSettingsOpen, currentProjectId } = useEditorStore();
-  const { clearGraph, nodes } = useGraphStore();
-  const { user, signOut, cloudProjectCount, canCreateCloudProject, loadProjects } = useProjectStore();
+  const {
+    settingsOpen,
+    setSettingsOpen,
+    currentProjectId,
+  } = useEditorStore(
+    useShallow((s) => ({
+      settingsOpen: s.settingsOpen,
+      setSettingsOpen: s.setSettingsOpen,
+      currentProjectId: s.currentProjectId,
+    })),
+  );
+  const { clearGraph, nodes } = useGraphStore(useShallow((s) => ({ clearGraph: s.clearGraph, nodes: s.nodes })));
+  const {
+    user,
+    signOut,
+    cloudProjectCount,
+    canCreateCloudProject,
+    loadProjects,
+  } = useProjectStore(
+    useShallow((s) => ({
+      user: s.user,
+      signOut: s.signOut,
+      cloudProjectCount: s.cloudProjectCount,
+      canCreateCloudProject: s.canCreateCloudProject,
+      loadProjects: s.loadProjects,
+    })),
+  );
   const [confirmClear, setConfirmClear] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);

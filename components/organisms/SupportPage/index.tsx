@@ -4,9 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft, Workflow, LifeBuoy, Mail, BookOpen, Map, GitCompareArrows,
+  ArrowLeft, Workflow, LifeBuoy, Mail, BookOpen, Map, GitCompareArrows, Gamepad2, MessagesSquare,
 } from "lucide-react";
 import { FAQ_GROUPS } from "@/lib/support/faq";
+import { DISCUSSIONS_URL } from "@/lib/runtimes";
 import { useBackDestination, withOrigin } from "@/lib/backDestination";
 import { childVariant, containerVariant } from "@/lib/motionVariants";
 import { FaqItem } from "./FaqItem";
@@ -45,9 +46,15 @@ export function SupportPage() {
             <Link href={withOrigin("/roadmap", back)} className={style.heroLink}>
               <Map size={13} />Roadmap
             </Link>
+            <Link href="/guides" className={style.heroLink}>
+              <Gamepad2 size={13} />Engine guides
+            </Link>
             <Link href="/compare" className={style.heroLink}>
               <GitCompareArrows size={13} />Compare tools
             </Link>
+            <a href={DISCUSSIONS_URL} className={style.heroLink} target="_blank" rel="noopener noreferrer">
+              <MessagesSquare size={13} />Community Q&amp;A
+            </a>
           </div>
         </motion.section>
 
@@ -88,7 +95,12 @@ export function SupportPage() {
           </h2>
           <p className={style.sectionLead}>
             Describe the problem in as much detail as you can — the more context,
-            the faster we can help.
+            the faster we can help. A question about your engine, or something
+            you made? Ask on{" "}
+            <a href={DISCUSSIONS_URL} target="_blank" rel="noopener noreferrer" className={style.inlineLink}>
+              GitHub Discussions
+            </a>
+            , where the answer helps the next person too.
           </p>
           <div className={style.formCard}>
             <div className={style.formCardHeader}>

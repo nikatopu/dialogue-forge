@@ -7,11 +7,22 @@ import { useProjectStore } from "@/store/useProjectStore";
 import { FREE_PLAN_CLOUD_LIMIT } from "@/lib/services/projectService";
 import cn from "classnames";
 import style from "./ProfileSheet.module.scss";
+import { useShallow } from "zustand/react/shallow";
 
 interface ProfileSheetProps { open: boolean; onClose: () => void; onSettings: () => void; onSignIn: () => void; }
 
 export function ProfileSheet({ open, onClose, onSettings, onSignIn }: ProfileSheetProps) {
-  const { user, signOut, cloudProjectCount } = useProjectStore();
+  const {
+    user,
+    signOut,
+    cloudProjectCount,
+  } = useProjectStore(
+    useShallow((s) => ({
+      user: s.user,
+      signOut: s.signOut,
+      cloudProjectCount: s.cloudProjectCount,
+    })),
+  );
   if (!user) {
     return (
       <BottomSheet open={open} onClose={onClose} title="Account">
