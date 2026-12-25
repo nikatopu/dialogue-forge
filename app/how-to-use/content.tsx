@@ -36,6 +36,10 @@ import { cn } from "@/lib/utils";
 import { useBackDestination } from "@/lib/backDestination";
 import { CompareCta } from "@/components/organisms/CompareCta";
 import { childVariant } from "@/lib/motionVariants";
+import { CURRENT_VERSION } from "@/types/migrations";
+
+/** The export's JSON Schema, one file per format version (public/schema). */
+const SCHEMA_URL = `https://dialogueforge.org/schema/forge-${CURRENT_VERSION}.schema.json`;
 
 /* ─── TOC definition ────────────────────────────────────────── */
 
@@ -1282,7 +1286,7 @@ export function HowToUseContent() {
   "type": "action",
   "position": { "x": 240, "y": 0 },
   "data": {
-    "actionType": "branch",   // "branch" | "trigger" | "jump" | "end" | "setVariable"
+    "actionType": "branch",   // "branch" | "trigger" | "jump" | "end" | "setVariable" | "custom"
     "label": "Player Choice",
     "attributeSchema": [],
     "attributes": {}
@@ -1363,10 +1367,51 @@ export function HowToUseContent() {
   "type": "dialogue",
   "data": {
     "optionText": "I'm a traveler.",   // player-facing choice label (branch edges)
-    "conditions": {},                  // reserved for runtime conditions
+    "conditionGroup": {                // null or absent: the choice is always available
+      "logic": "AND",                  // "AND" | "OR"; groups can nest
+      "conditions": [
+        { "variableId": "var-gold", "operator": ">=", "value": 10 }
+      ]
+    },
+    "conditions": {},                  // legacy, always {}; read conditionGroup
     "metadata": {}                     // reserved for custom data
   }
 }`}</CodeBlock>
+
+              <div id="json-schema" className="scroll-mt-24">
+                <p className="text-sm text-muted-foreground mt-6 mb-3">
+                  The format is also published as a{" "}
+                  <strong className="text-foreground">JSON Schema</strong>{" "}
+                  (draft 2020-12), one file per format version:{" "}
+                  <a
+                    href={SCHEMA_URL}
+                    className="text-primary hover:underline break-all"
+                  >
+                    {SCHEMA_URL.replace("https://", "")}
+                  </a>
+                  . Point your editor at it for autocomplete and checks while
+                  you read or edit a file, or validate exports in your build
+                  with any 2020-12 validator, such as ajv in JavaScript or
+                  jsonschema in Python.
+                </p>
+                <CodeBlock>{`// VS Code: settings.json
+"json.schemas": [
+  {
+    "fileMatch": ["*.forge.json"],
+    "url": "${SCHEMA_URL}"
+  }
+]`}</CodeBlock>
+                <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
+                  The schema checks structure only. Whether the graph makes
+                  sense, such as a jump with no target or a condition on a
+                  deleted variable, is the editor&apos;s validation. Objects
+                  can carry fields the schema doesn&apos;t list: ignore what
+                  you don&apos;t know. A file&apos;s{" "}
+                  <code className="text-[11px] bg-muted/60 px-1 rounded">version</code>{" "}
+                  says which schema it follows; refuse a major version you
+                  don&apos;t know.
+                </p>
+              </div>
             </motion.section>
 
             {/* 8. Runtime integration */}

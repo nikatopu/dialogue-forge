@@ -318,6 +318,14 @@ Returning users can skip the landing page entirely via **Settings â†’ General â†
 
 Load one of the built-in templates from the toolbar to hit the ground running, or start with an empty canvas.
 
+**4. Check the export schema**
+
+```bash
+npm run check:schema
+```
+
+Validates the `.forge.json` JSON Schema in `public/schema/` against the export of every template and the demo, and against the sample files already published. It also checks that the schema rejects broken exports, and that there's a schema for the current graph format. Run it after changing the export format, a template or a schema.
+
 <br />
 
 ---
