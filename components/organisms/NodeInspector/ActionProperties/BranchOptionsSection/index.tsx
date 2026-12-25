@@ -1,7 +1,8 @@
 "use client";
 
-import { GitBranch, X } from "lucide-react";
+import { GitBranch, Plus, X } from "lucide-react";
 import { useGraphStore } from "@/store/useGraphStore";
+import { addBranchOption } from "@/store/choiceActions";
 import { useShallow } from "zustand/react/shallow";
 import type { CharacterNodeData, ActionNodeData } from "@/types";
 import { InlineInput } from "../../InlineInput";
@@ -26,7 +27,7 @@ export function BranchOptionsSection({ nodeId }: { nodeId: string }) {
         <p className={fields.fieldLabel}>Branch Options</p>
       </div>
       {edges.length === 0
-        ? <p className={fields.emptyNote}>Draw edges from this node to add branch options.</p>
+        ? <p className={fields.emptyNote}>Each option is an edge from this node: add one below, or draw one to another node.</p>
         : edges.map((edge, i) => (
           <div key={edge.id} className={style.branchEdge}>
             <div className={style.branchEdgeHeader}>
@@ -40,6 +41,10 @@ export function BranchOptionsSection({ nodeId }: { nodeId: string }) {
           </div>
         ))
       }
+      <button type="button" onClick={() => addBranchOption(nodeId)} className={style.addOptionBtn}>
+        <Plus size={12} strokeWidth={2.5} />
+        Add option
+      </button>
     </div>
   );
 }

@@ -11,6 +11,7 @@ export function NodeTypeCard({ node }: { node: NodeTemplate }) {
 
   function onDragStart(e: React.DragEvent) {
     e.dataTransfer.setData("application/forge-node-type", node.type);
+    if (node.actionType) e.dataTransfer.setData("application/forge-action-type", node.actionType);
     e.dataTransfer.effectAllowed = "move";
   }
 
@@ -26,7 +27,7 @@ export function NodeTypeCard({ node }: { node: NodeTemplate }) {
       <button
         type="button"
         draggable={false}
-        onClick={() => setPendingNodeAdd(node.type)}
+        onClick={() => setPendingNodeAdd({ type: node.type, actionType: node.actionType })}
         className={style.addBtn}
         aria-label={`Add ${node.label} node`}
         title={`Add ${node.label} node to canvas`}

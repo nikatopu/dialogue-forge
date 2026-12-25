@@ -147,7 +147,7 @@ export function Sidebar() {
             <div className={style.contentPad}>
               <Section label="Node Types" open={openSections.nodes} onToggle={() => toggle("nodes")}>
                 {filteredTemplates.length > 0
-                  ? filteredTemplates.map((node) => <NodeTypeCard key={node.type} node={node} />)
+                  ? filteredTemplates.map((node) => <NodeTypeCard key={node.id} node={node} />)
                   : <p className={style.emptySearch}>No nodes match &ldquo;{search}&rdquo;</p>
                 }
               </Section>

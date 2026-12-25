@@ -1,5 +1,6 @@
 import type { CSSProperties, ComponentType } from "react";
-import { User, Zap, Flag } from "lucide-react";
+import { User, Zap, Flag, GitBranch } from "lucide-react";
+import type { ActionType } from "@/types";
 
 export const TAG_COLORS: Record<string, string> = {
   start:        "bg-teal-500/15 text-teal-400 border-teal-500/25",
@@ -18,7 +19,10 @@ export const TAG_COLORS: Record<string, string> = {
 };
 
 export type NodeTemplate = {
+  id: string;
   type: "character" | "action" | "start";
+  /** Action nodes only: the action it starts as. Absent: Trigger. */
+  actionType?: ActionType;
   label: string;
   description: string;
   icon: ComponentType<{ size?: number; style?: CSSProperties }>;
@@ -28,6 +32,7 @@ export type NodeTemplate = {
 
 export const NODE_TEMPLATES: NodeTemplate[] = [
   {
+    id: "character",
     type: "character",
     label: "Character",
     description: "Dialogue node",
@@ -36,14 +41,26 @@ export const NODE_TEMPLATES: NodeTemplate[] = [
     iconBg: { backgroundColor: "oklch(0.52 0.255 262 / 12%)" },
   },
   {
+    id: "branch",
+    type: "action",
+    actionType: "branch",
+    label: "Branch",
+    description: "Player choices",
+    icon: GitBranch,
+    iconColor: { color: "var(--accent-orange)" },
+    iconBg: { backgroundColor: "oklch(0.52 0.18 50 / 12%)" },
+  },
+  {
+    id: "action",
     type: "action",
     label: "Action",
-    description: "Trigger / branch / jump",
+    description: "Trigger / jump / end",
     icon: Zap,
     iconColor: { color: "var(--accent-green)" },
     iconBg: { backgroundColor: "oklch(0.52 0.18 155 / 12%)" },
   },
   {
+    id: "start",
     type: "start",
     label: "Start",
     description: "Entry point",

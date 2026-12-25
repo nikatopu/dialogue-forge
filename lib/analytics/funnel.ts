@@ -37,6 +37,63 @@ export function trackNodeAdded(options: {
 }
 
 /**
+ * How a project's choices are built, for `preview_run` and `export_clicked`.
+ * Preview offers the outgoing edges of any node as choices, but only a Branch
+ * counts for `first_branch_created`; the second number shows how many people
+ * build choices the other way (a line wired straight to two replies).
+ */
+export interface ChoiceCounts {
+  /** Branch nodes with two or more outgoing edges. */
+  branches: number;
+  /** Other nodes (lines, Starts, other actions) with two or more outgoing edges. */
+  other_choice_points: number;
+}
+
+export function choiceCounts(nodes: ForgeNode[], edges: DialogueEdge[]): ChoiceCounts {
+  const branches = qualifyingBranches(nodes, edges);
+  const outgoing = new Map<string, number>();
+  for (const edge of edges) outgoing.set(edge.source, (outgoing.get(edge.source) ?? 0) + 1);
+  let other = 0;
+  for (const node of nodes) {
+    if (!isBranchNode(node) && (outgoing.get(node.id) ?? 0) >= 2) other++;
+  }
+  return { branches: branches.size, other_choice_points: other };
+}
+
+const isBranchNode = (node: ForgeNode) =>
+  node.type === "action" && (node.data as ActionNodeData).actionType === "branch";
+
+/**
+ * What built a branch, for `first_branch_created`. A shortcut calls
+ * `noteBranchVia` right before the one store change it makes; the activation
+ * tracker reads it back with `takeBranchVia` on that change, and on every
+ * other change, so a note never carries over to a later edit.
+ */
+export type BranchVia = "manual" | "add_choice" | "add_option" | "connect_menu";
+
+let pendingVia: BranchVia | null = null;
+
+export function noteBranchVia(via: BranchVia): void {
+  pendingVia = via;
+}
+
+export function takeBranchVia(): BranchVia {
+  const via = pendingVia ?? "manual";
+  pendingVia = null;
+  return via;
+}
+
+/** Runs a shortcut's store change with its note, and drops the note if nothing changed. */
+export function withBranchVia<T>(via: BranchVia, change: () => T): T {
+  noteBranchVia(via);
+  try {
+    return change();
+  } finally {
+    takeBranchVia();
+  }
+}
+
+/**
  * A branch is "created" once a Branch action node has somewhere to branch to:
  * two or more outgoing edges. One outgoing edge is just a link.
  *

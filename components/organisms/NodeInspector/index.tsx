@@ -12,6 +12,7 @@ import { NodeTabs } from "./NodeTabs";
 import { StartNodeProperties } from "./StartNodeProperties";
 import { CharacterProperties } from "./CharacterProperties";
 import { ActionProperties } from "./ActionProperties";
+import { AddChoiceSection } from "./AddChoiceSection";
 import fields from "./fields.module.scss";
 import style from "./NodeInspector.module.scss";
 
@@ -43,6 +44,7 @@ export function NodeInspector({ node }: { node: ForgeNode }) {
               ? <CharacterProperties nodeId={node.id} data={data as CharacterNodeData} onUpdate={(p) => updateNodeData(node.id, p)} />
               : <ActionProperties nodeId={node.id} data={data as ActionNodeData} onUpdate={(p) => updateNodeData(node.id, p)} />
             }
+            {isStart && <AddChoiceSection nodeId={node.id} isStart />}
             <Separator className={style.metaSeparator} />
             <div className={fields.field}>
               <p className={fields.fieldLabel}>Node ID</p>

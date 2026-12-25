@@ -427,7 +427,7 @@ export function HowToUseContent() {
                 {[
                   {
                     n: "1",
-                    text: "Drag a Character or Action node from the sidebar onto the canvas.",
+                    text: "Drag a Character, Branch or Action node from the sidebar onto the canvas, or click its +.",
                   },
                   {
                     n: "2",
@@ -435,11 +435,11 @@ export function HowToUseContent() {
                   },
                   {
                     n: "3",
-                    text: "Connect nodes by hovering over a node's right handle until the cursor changes, then drag to another node's left handle.",
+                    text: "Connect nodes by dragging from a node's bottom handle to another node's top handle. Drop the line on empty canvas instead to pick a new node there, already connected.",
                   },
                   {
                     n: "4",
-                    text: "For Branch nodes, double-click each outgoing edge label to type the player choice text.",
+                    text: "To give the player a choice, select a line and click Add a choice: it adds a Branch with two replies. Type each choice's text in the Branch's options, or double-click an edge label. Add option adds another.",
                   },
                   {
                     n: "5",

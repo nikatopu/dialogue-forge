@@ -25,6 +25,7 @@ import { UserMenu, SignInButton } from "@/components/organisms/UserMenu";
 import { ProfileSheet } from "@/components/organisms/ProfileSheet";
 import { clearProjectContent } from "@/store/projectContent";
 import { track } from "@/lib/analytics";
+import { choiceCounts } from "@/lib/analytics/funnel";
 import cn from "classnames";
 import { useTopBarActions } from "./useTopBarActions";
 import { ToolbarButton } from "./ToolbarButton";
@@ -58,7 +59,7 @@ export function TopBar() {
   } = useTopBarActions();
 
   function openPreview() {
-    track("preview_run", { surface: "toolbar", node_count: nodes.length });
+    track("preview_run", { surface: "toolbar", node_count: nodes.length, ...choiceCounts(nodes, useGraphStore.getState().edges) });
     setPreviewOpen(true);
   }
 

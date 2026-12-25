@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useGraphStore } from "@/store/useGraphStore";
 import { useEditorStore } from "@/store/useEditorStore";
 import { trackOnce, trackSessionOnce } from "@/lib/analytics";
-import { qualifyingBranches } from "@/lib/analytics/funnel";
+import { qualifyingBranches, takeBranchVia } from "@/lib/analytics/funnel";
 
 /**
  * The two funnel events that describe reaching the editor, rather than
@@ -41,6 +41,8 @@ export function useActivationTracking() {
     // `trackOnce` is a no-op after the milestone is claimed, so leaving the
     // subscription in place for the session costs one cheap scan per change.
     return useGraphStore.subscribe((state) => {
+      // Read on every change, so a shortcut's note applies to its own change only.
+      const via = takeBranchVia();
       const branches = qualifyingBranches(state.nodes, state.edges);
 
       if (state.graphLoads !== loads) {
@@ -57,7 +59,7 @@ export function useActivationTracking() {
       }
 
       if (widestNew >= 2) {
-        trackOnce("first_branch_created", { outgoing_edges: widestNew });
+        trackOnce("first_branch_created", { outgoing_edges: widestNew, via });
       }
     });
   }, []);

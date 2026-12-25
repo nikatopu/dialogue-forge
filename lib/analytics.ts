@@ -24,6 +24,7 @@
 
 import type { ForgeNodeType } from "@/types";
 import type { ExportEngine } from "./enginePreference";
+import type { BranchVia, ChoiceCounts } from "./analytics/funnel";
 import { getAnonymousId } from "./analytics/anonymousId";
 import { captureAttribution } from "./analytics/attribution";
 import { recordEvent } from "./analytics/devCapture";
@@ -88,12 +89,14 @@ export interface AnalyticsEventProps {
   first_branch_created: {
     /** Choices hanging off the branch at the moment it qualified. */
     outgoing_edges: number;
+    /** What built it: by hand, or one of the shortcuts (1.8-10). */
+    via: BranchVia;
   };
   /** The in-editor preview was opened. */
   preview_run: {
     surface: "toolbar" | "mobile";
     node_count: number;
-  };
+  } & ChoiceCounts;
   /** A save or export was triggered. */
   export_clicked: {
     /** Target engine picked in the engine popup (or remembered from a prior pick). */
@@ -102,7 +105,7 @@ export interface AnalyticsEventProps {
     other_engine?: string;
     trigger: "menu" | "toolbar_save";
     node_count: number;
-  };
+  } & ChoiceCounts;
   /** A session that follows an earlier one. */
   return_visit: {
     days_since_last: number;

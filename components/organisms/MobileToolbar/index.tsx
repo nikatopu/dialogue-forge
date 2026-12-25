@@ -15,6 +15,7 @@ import { motion } from "framer-motion";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useGraphStore } from "@/store/useGraphStore";
 import { track } from "@/lib/analytics";
+import { choiceCounts } from "@/lib/analytics/funnel";
 import cn from "classnames";
 import style from "./MobileToolbar.module.scss";
 
@@ -69,9 +70,11 @@ export function MobileToolbar() {
       icon: Play,
       label: "Preview",
       onClick: () => {
+        const { nodes, edges } = useGraphStore.getState();
         track("preview_run", {
           surface: "mobile",
-          node_count: useGraphStore.getState().nodes.length,
+          node_count: nodes.length,
+          ...choiceCounts(nodes, edges),
         });
         setPreviewOpen(true);
       },

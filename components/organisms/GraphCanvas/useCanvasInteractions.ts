@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useRef } from "react";
-import { useReactFlow, type NodeMouseHandler } from "@xyflow/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useReactFlow, type NodeMouseHandler, type OnConnectEnd } from "@xyflow/react";
 import { useIsMobile } from "@/hooks/useBreakpoint";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useGraphStore } from "@/store/useGraphStore";
 import { computeAutoLayout } from "@/lib/autoLayout";
-import { trackNodeAdded } from "@/lib/analytics/funnel";
-import type { ForgeNodeType, ForgeNode } from "@/types";
+import { trackNodeAdded, withBranchVia } from "@/lib/analytics/funnel";
+import { optionData, type NodeOption } from "@/components/nodes/nodeOptions";
+import type { ConnectMenuState } from "./ConnectMenu";
+import { ACTION_STRIP } from "@/components/organisms/NodeInspector/nodeInspectorConfig";
+import type { ForgeNodeType, ForgeNode, ActionType } from "@/types";
 
 /** Rough footprint of a freshly created node, before React Flow measures it. */
 const NEW_NODE_SIZE = { width: 220, height: 120 };
@@ -17,9 +20,10 @@ export function useCanvasInteractions() {
     setSelectedNodeId, setContextMenu, setSearchOpen, setPickingJumpFor, setMobileInspectorOpen,
   } = useEditorStore();
   const {
-    nodes, addNode, duplicateNode, removeNodes, copySelected, pasteSelected,
+    nodes, addNode, addConnectedNode, duplicateNode, removeNodes, copySelected, pasteSelected,
     setJumpTarget, undo, redo, saveSnapshot, setNodePositions,
   } = useGraphStore();
+  const [connectMenu, setConnectMenu] = useState<ConnectMenuState | null>(null);
 
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const lastTapRef = useRef<{ nodeId: string; time: number } | null>(null);
@@ -29,9 +33,13 @@ export function useCanvasInteractions() {
     e.dataTransfer.dropEffect = "move";
   }, []);
 
-  const placeNode = useCallback((nodeType: ForgeNodeType, position: { x: number; y: number }) => {
+  const placeNode = useCallback((nodeType: ForgeNodeType, position: { x: number; y: number }, actionType?: ActionType) => {
     const previousNodeCount = useGraphStore.getState().nodes.length;
-    const id = addNode(nodeType, position);
+    const id = addNode(
+      nodeType,
+      position,
+      nodeType === "action" && actionType ? { actionType, label: `New ${ACTION_STRIP[actionType].label}` } : undefined,
+    );
     setSelectedNodeId(id);
     trackNodeAdded({
       nodeType,
@@ -44,7 +52,8 @@ export function useCanvasInteractions() {
     e.preventDefault();
     const nodeType = e.dataTransfer.getData("application/forge-node-type") as ForgeNodeType;
     if (!nodeType) return;
-    placeNode(nodeType, screenToFlowPosition({ x: e.clientX, y: e.clientY }));
+    const actionType = (e.dataTransfer.getData("application/forge-action-type") || undefined) as ActionType | undefined;
+    placeNode(nodeType, screenToFlowPosition({ x: e.clientX, y: e.clientY }), actionType);
   }, [screenToFlowPosition, placeNode]);
 
   /*
@@ -72,7 +81,7 @@ export function useCanvasInteractions() {
       if (!hit) break;
       position.y = hit.position.y + (hit.measured?.height ?? NEW_NODE_SIZE.height) + 24;
     }
-    placeNode(pendingNodeAdd, position);
+    placeNode(pendingNodeAdd.type, position, pendingNodeAdd.actionType);
   }, [pendingNodeAdd, screenToFlowPosition, placeNode]);
 
   /* A request from outside the canvas (the validation bar) to show a node. */
@@ -142,6 +151,46 @@ export function useCanvasInteractions() {
     return target?.type !== "start";
   }, [nodes]);
 
+  /*
+   * A connection dropped on empty canvas opens a menu there to pick the node
+   * it leads to (1.8-10). Dropped on a handle, or on a node, it's an ordinary
+   * connection attempt, and React Flow handles it.
+   */
+  const onConnectEnd = useCallback<OnConnectEnd>((event, state) => {
+    if (state.isValid || state.toNode || !state.fromNode || !state.fromHandle) return;
+    if (useEditorStore.getState().pickingJumpFor) return;
+    const point = "changedTouches" in event ? event.changedTouches[0] : event;
+    if (!point) return;
+    if (document.elementFromPoint(point.clientX, point.clientY)?.closest(".react-flow__node")) return;
+    setConnectMenu({ x: point.clientX, y: point.clientY, fromNodeId: state.fromNode.id, handle: state.fromHandle.type });
+  }, []);
+
+  const closeConnectMenu = useCallback(() => setConnectMenu(null), []);
+
+  const onConnectPick = useCallback((option: NodeOption) => {
+    if (!connectMenu) return;
+    setConnectMenu(null);
+    const drop = screenToFlowPosition({ x: connectMenu.x, y: connectMenu.y });
+    // The new node's input (top) or output (bottom) lands where the line was dropped.
+    const position = {
+      x: drop.x - NEW_NODE_SIZE.width / 2,
+      y: connectMenu.handle === "source" ? drop.y : drop.y - NEW_NODE_SIZE.height,
+    };
+    const previousNodeCount = useGraphStore.getState().nodes.length;
+    const id = withBranchVia("connect_menu", () => addConnectedNode(
+      { nodeId: connectMenu.fromNodeId, handle: connectMenu.handle },
+      option.nodeType,
+      position,
+      optionData(option),
+    ));
+    setSelectedNodeId(id);
+    trackNodeAdded({
+      nodeType: option.nodeType,
+      previousNodeCount,
+      projectId: useEditorStore.getState().currentProjectId,
+    });
+  }, [connectMenu, screenToFlowPosition, addConnectedNode, setSelectedNodeId]);
+
   const onNodeDragStart = useCallback(() => { saveSnapshot(); }, [saveSnapshot]);
 
   const onKeyDown = useCallback((e: React.KeyboardEvent) => {
@@ -199,5 +248,6 @@ export function useCanvasInteractions() {
     reactFlowWrapper, isMobile,
     onDragOver, onDrop, onNodeClick, onPaneClick, onNodeContextMenu,
     isValidConnection, onNodeDragStart, onKeyDown,
+    connectMenu, onConnectEnd, onConnectPick, closeConnectMenu,
   };
 }

@@ -3,7 +3,13 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { heldDraftName } from "./localDraft";
-import type { Theme, ThemeMode, AutosaveStatus, ForgeNodeType } from "@/types";
+import type { Theme, ThemeMode, AutosaveStatus, ForgeNodeType, ActionType } from "@/types";
+
+/** A kind of node to add: a type, and for an action node which action. */
+export interface NodeKind {
+  type: ForgeNodeType;
+  actionType?: ActionType;
+}
 
 interface ContextMenuState {
   x: number;
@@ -68,7 +74,7 @@ interface EditorStore {
    * add a node. The canvas owns the React Flow viewport, so it consumes the
    * request, places the node in view, and clears it.
    */
-  pendingNodeAdd: ForgeNodeType | null;
+  pendingNodeAdd: NodeKind | null;
 
   /* Actions */
   setSidebarOpen: (open: boolean) => void;
@@ -106,7 +112,7 @@ interface EditorStore {
   closeTimeline: () => void;
   setTimelineStartId: (id: string | null) => void;
   setFocusNodeId: (id: string | null) => void;
-  setPendingNodeAdd: (type: ForgeNodeType | null) => void;
+  setPendingNodeAdd: (kind: NodeKind | null) => void;
 }
 
 export const useEditorStore = create<EditorStore>()(
@@ -174,7 +180,7 @@ export const useEditorStore = create<EditorStore>()(
       closeTimeline: () => set({ timelineOpen: false }),
       setTimelineStartId: (id) => set({ timelineStartId: id }),
       setFocusNodeId: (id) => set({ focusNodeId: id }),
-      setPendingNodeAdd: (type) => set({ pendingNodeAdd: type }),
+      setPendingNodeAdd: (kind) => set({ pendingNodeAdd: kind }),
     }),
     {
       name: "dialogue-forge-ui",

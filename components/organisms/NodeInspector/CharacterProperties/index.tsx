@@ -11,6 +11,7 @@ import { COMMON_EMOTIONS, emotionKey, suggestVoLineId } from "@/lib/characters/l
 import type { CharacterNodeData } from "@/types";
 import { InlineInput } from "../InlineInput";
 import { CharacterPicker } from "./CharacterPicker";
+import { AddChoiceSection } from "../AddChoiceSection";
 import fields from "../fields.module.scss";
 import style from "./CharacterProperties.module.scss";
 
@@ -98,6 +99,8 @@ export function CharacterProperties({ nodeId, data, onUpdate }: CharacterPropert
           onCommit={(v) => onUpdate({ emotion: v })}
         />
       </div>
+      {/* High up, where a new line's inspector shows it without scrolling (1.8-10). */}
+      <AddChoiceSection nodeId={nodeId} isStart={false} />
       <div className={fields.field}>
         <p className={fields.fieldLabel}>Portrait for this line</p>
         <PortraitField

@@ -7,6 +7,7 @@ import { parseGraphJson, readFileAsText } from "@/lib/importGraph";
 import { storePortraitsLocally } from "@/lib/characters/portraits";
 import { toast } from "@/lib/toast";
 import { track } from "@/lib/analytics";
+import { choiceCounts } from "@/lib/analytics/funnel";
 import {
   getLastEngineChoice,
   setEnginePreference,
@@ -16,6 +17,12 @@ import {
 import type { ProjectContent } from "@/types";
 
 type PendingImport = (ProjectContent & { name?: string }) | null;
+
+/** Choice counts of the graph on the canvas, for `export_clicked`. */
+function currentChoiceCounts() {
+  const { nodes, edges } = useGraphStore.getState();
+  return choiceCounts(nodes, edges);
+}
 
 /** Which toolbar action the engine picker is currently gating. */
 type PendingEngineAction = "export" | "save" | null;
@@ -41,6 +48,7 @@ export function useTopBarActions() {
       other_engine: choice.otherEngine,
       trigger: "menu",
       node_count: content.nodes.length,
+      ...currentChoiceCounts(),
     });
   }, [projectName]);
 
@@ -54,6 +62,7 @@ export function useTopBarActions() {
         other_engine: choice.otherEngine,
         trigger: "toolbar_save",
         node_count: content.nodes.length,
+        ...currentChoiceCounts(),
       });
     } catch {
       setSaveFlash("error");

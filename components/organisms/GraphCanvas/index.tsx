@@ -17,6 +17,7 @@ import { useCanvasInteractions } from "./useCanvasInteractions";
 import { useChapterView } from "./useChapterView";
 import { EmptyCanvasState } from "./EmptyCanvasState";
 import { CanvasTools } from "./CanvasTools";
+import { ConnectMenu } from "./ConnectMenu";
 import style from "./GraphCanvas.module.scss";
 
 export function GraphCanvas() {
@@ -41,6 +42,7 @@ function FlowEditor() {
   const {
     reactFlowWrapper, isMobile, onDragOver, onDrop, onNodeClick, onPaneClick,
     onNodeContextMenu, isValidConnection, onNodeDragStart, onKeyDown,
+    connectMenu, onConnectEnd, onConnectPick, closeConnectMenu,
   } = useCanvasInteractions();
 
   return (
@@ -61,6 +63,7 @@ function FlowEditor() {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        onConnectEnd={onConnectEnd}
         onNodeClick={onNodeClick}
         onPaneClick={onPaneClick}
         onNodeContextMenu={onNodeContextMenu}
@@ -124,6 +127,8 @@ function FlowEditor() {
       )}
 
       <SearchOverlay />
+
+      {connectMenu && <ConnectMenu state={connectMenu} onPick={onConnectPick} onClose={closeConnectMenu} />}
 
       {nodes.length === 0 && <EmptyCanvasState />}
     </div>

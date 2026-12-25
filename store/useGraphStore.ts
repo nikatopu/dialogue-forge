@@ -36,6 +36,7 @@ import {
 } from "@/lib/characters/library";
 import { createQuest } from "@/lib/quests";
 import { createChapter } from "@/lib/chapters";
+import { newEdge, planBranchOption, planChoiceAfter } from "@/lib/choiceShortcuts";
 
 function uid(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -62,6 +63,15 @@ function defaultActionData(): ActionNodeData {
 
 function defaultStartData(): StartNodeData {
   return { name: "Entry Point" };
+}
+
+function makeNode(type: ForgeNodeType, position: { x: number; y: number }, initialData?: Partial<ActionNodeData>): ForgeNode {
+  const id = uid(type);
+  return type === "character"
+    ? { id, type: "character", position, data: defaultCharacterData() }
+    : type === "start"
+    ? { id, type: "start", position, data: defaultStartData() }
+    : { id, type: "action", position, data: { ...defaultActionData(), ...initialData } };
 }
 
 interface GraphSnapshot {
@@ -151,6 +161,21 @@ interface GraphStore {
 
   /* Node CRUD */
   addNode: (type: ForgeNodeType, position: { x: number; y: number }, initialData?: Partial<ActionNodeData>) => string;
+  /**
+   * A node at the end of a connection dropped on empty canvas, connected to
+   * the node the drag started from: below it from an output, above it from an
+   * input. One undo step.
+   */
+  addConnectedNode: (
+    from: { nodeId: string; handle: "source" | "target" },
+    type: ForgeNodeType,
+    position: { x: number; y: number },
+    initialData?: Partial<ActionNodeData>,
+  ) => string;
+  /** "Add a choice" after a line or Start (lib/choiceShortcuts). Returns the new Branch's id, or null. One undo step. */
+  addChoiceAfter: (nodeId: string) => string | null;
+  /** "Add option" on a Branch: a new reply as its next option. Returns the reply's id, or null. One undo step. */
+  addBranchOption: (branchId: string) => string | null;
   updateNodeData: (
     id: string,
     patch: Partial<CharacterNodeData | ActionNodeData>,
@@ -435,18 +460,37 @@ export const useGraphStore = create<GraphStore>()(
       /* ── Node CRUD ── */
 
       addNode: (type, position, initialData?) => {
-        const id = uid(type);
-        const node: ForgeNode =
-          type === "character"
-            ? { id, type: "character", position, data: defaultCharacterData() }
-            : type === "start"
-            ? { id, type: "start", position, data: defaultStartData() }
-            : { id, type: "action", position, data: { ...defaultActionData(), ...initialData } };
+        const node = makeNode(type, position, initialData);
         set((s) => ({
           ...snap(s),
           nodes: [...s.nodes, node],
         }));
-        return id;
+        return node.id;
+      },
+
+      addConnectedNode: (from, type, position, initialData?) => {
+        const node = makeNode(type, position, initialData);
+        const edge = from.handle === "source" ? newEdge(uid, from.nodeId, node.id) : newEdge(uid, node.id, from.nodeId);
+        set((s) => ({
+          ...snap(s),
+          nodes: [...s.nodes, node],
+          edges: [...s.edges, edge],
+        }));
+        return node.id;
+      },
+
+      addChoiceAfter: (nodeId) => {
+        const plan = planChoiceAfter(get().nodes, get().edges, nodeId, uid);
+        if (!plan) return null;
+        set((s) => ({ ...snap(s), nodes: plan.nodes, edges: plan.edges }));
+        return plan.focusId;
+      },
+
+      addBranchOption: (branchId) => {
+        const plan = planBranchOption(get().nodes, get().edges, branchId, uid);
+        if (!plan) return null;
+        set((s) => ({ ...snap(s), nodes: plan.nodes, edges: plan.edges }));
+        return plan.focusId;
       },
 
       updateNodeData: (id, patch) =>

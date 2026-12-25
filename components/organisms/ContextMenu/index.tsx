@@ -2,11 +2,22 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Copy, Trash2, Layers, ClipboardCopy } from "lucide-react";
+import { Copy, Trash2, Layers, ClipboardCopy, GitBranch, Plus, type LucideIcon } from "lucide-react";
 import { useEditorStore } from "@/store/useEditorStore";
 import { useGraphStore } from "@/store/useGraphStore";
+import { addBranchOption, addChoiceAfter } from "@/store/choiceActions";
+import { choiceAfterMode } from "@/lib/choiceShortcuts";
+import type { ActionNodeData } from "@/types";
 import cn from "classnames";
 import style from "./ContextMenu.module.scss";
+
+interface MenuItem {
+  icon: LucideIcon;
+  label: string;
+  shortcut: string | null;
+  danger?: boolean;
+  action: () => void;
+}
 
 export function ContextMenu() {
   const { contextMenu, setContextMenu, setSelectedNodeId } = useEditorStore();
@@ -35,12 +46,31 @@ export function ContextMenu() {
   if (!contextMenu) return null;
 
   const { x, y, nodeId } = contextMenu;
+  const { nodes, edges } = useGraphStore.getState();
+  const node = nodes.find((n) => n.id === nodeId);
+  const isBranch = node?.type === "action" && (node.data as ActionNodeData).actionType === "branch";
 
-  const items = [
+  // The choice shortcuts (1.8-10), where they apply.
+  const choiceItems: MenuItem[] = [];
+  if (choiceAfterMode(nodes, edges, nodeId)) {
+    choiceItems.push({
+      icon: GitBranch, label: "Add a choice", shortcut: null,
+      action() { setContextMenu(null); addChoiceAfter(nodeId); },
+    });
+  }
+  if (isBranch) {
+    choiceItems.push({
+      icon: Plus, label: "Add option", shortcut: null,
+      action() { setContextMenu(null); setSelectedNodeId(nodeId); addBranchOption(nodeId); },
+    });
+  }
+
+  const items: (MenuItem | null)[] = [
     {
       icon: Layers, label: "Inspect", shortcut: null,
       action() { setSelectedNodeId(nodeId); setContextMenu(null); },
     },
+    ...choiceItems,
     {
       icon: Copy, label: "Duplicate", shortcut: "Ctrl+D",
       action() { duplicateNode(nodeId); setContextMenu(null); },
@@ -54,7 +84,7 @@ export function ContextMenu() {
       icon: Trash2, label: "Delete", shortcut: "Del", danger: true,
       action() { removeNode(nodeId); setSelectedNodeId(null); setContextMenu(null); },
     },
-  ] as const;
+  ];
 
   return createPortal(
     <div ref={ref} style={{ top: y, left: x }} className={style.menu}>
@@ -66,7 +96,7 @@ export function ContextMenu() {
             key={item.label}
             type="button"
             onClick={item.action}
-            className={cn(style.item, "danger" in item && item.danger && style.itemDanger)}
+            className={cn(style.item, item.danger && style.itemDanger)}
           >
             <item.icon size={14} className={style.itemIcon} />
             <span style={{ flex: 1 }}>{item.label}</span>
