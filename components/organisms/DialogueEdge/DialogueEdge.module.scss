@@ -1,3 +1,9 @@
+// Beats `.react-flow__edge-path { stroke: … !important }` in react-flow.css.
+path.pathActive {
+  stroke: var(--primary) !important;
+  opacity: 1;
+}
+
 .labelInput {
   width: 8rem;
   padding: 0.125rem 0.5rem;
@@ -42,8 +48,21 @@
   border-color: var(--border);
 }
 
+// A line without choice text, while it's hovered or selected: a quiet
+// dashed chip, so there's something visible to click.
 .labelBtnEmpty {
-  opacity: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  border-style: dashed;
+  border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+  background-color: var(--card);
+  color: var(--muted-foreground);
+
+  &:hover {
+    border-color: var(--primary);
+    color: var(--foreground);
+  }
 }
 
 .labelWrap {

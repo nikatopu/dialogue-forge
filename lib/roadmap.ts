@@ -19,6 +19,27 @@ export interface ChangelogRelease {
 /** Every shipped release, newest first. Mirrors the GitHub release notes. */
 export const CHANGELOG: ChangelogRelease[] = [
   {
+    version: "v1.6.5",
+    previousVersion: "v1.6.4",
+    title: "Lines You Can Click",
+    date: "Dec 28, 2026",
+    summary:
+      "The lines between nodes now do what you'd expect. Click one to open it in the inspector, or double-click anywhere along it to type its choice text. Before, only a small label in the middle of the line responded, and on a line without text that label was invisible.",
+    sections: [
+      {
+        heading: "Connections",
+        items: [
+          "Clicking a line between two nodes opens it in the inspector, where you set its choice text and conditions. Before, the line lit up but nothing opened",
+          "Double-click anywhere along a line to type its choice text right on the canvas. Enter saves, Escape cancels",
+          "Hover a line without text and a “+ Add choice text” tag appears in its middle. One click on it starts typing",
+          "Lines are a little easier to hit: a click just beside one still counts",
+          "Clicking a selected line again keeps it selected instead of deselecting it, so a double-click no longer selects and deselects it at once. Click the canvas, click a node or press Escape to let go of it",
+          "A line stays highlighted while you hover its label or have it open in the inspector",
+        ],
+      },
+    ],
+  },
+  {
     version: "v1.6.4",
     previousVersion: "v1.6.3",
     title: "Runs Without a Backend",
