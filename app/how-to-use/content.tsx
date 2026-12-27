@@ -312,7 +312,7 @@ export function HowToUseContent() {
                   color="emerald"
                   icon={GitBranch}
                   title="Branch"
-                  desc="Presents outgoing edges as labelled player choices. Each edge label (double-click to edit) becomes a selectable option in your game UI."
+                  desc="Presents outgoing edges as labelled player choices. Each edge's text (double-click anywhere on the edge to edit it) becomes a selectable option in your game UI."
                 />
                 <NodeCard
                   color="emerald"
@@ -440,7 +440,7 @@ export function HowToUseContent() {
                   },
                   {
                     n: "4",
-                    text: "To give the player a choice, select a line and click Add a choice: it adds a Branch with two replies. Type each choice's text in the Branch's options, or double-click an edge label. Add option adds another.",
+                    text: "To give the player a choice, select a line and click Add a choice: it adds a Branch with two replies. Type each choice's text in the Branch's options, or double-click anywhere on the edge that leads to it. Add option adds another.",
                   },
                   {
                     n: "5",

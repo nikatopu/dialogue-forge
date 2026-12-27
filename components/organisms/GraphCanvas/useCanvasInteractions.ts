@@ -19,6 +19,7 @@ export function useCanvasInteractions() {
   const isMobile = useIsMobile();
   const {
     setSelectedNodeId,
+    setSelectedEdgeId,
     setContextMenu,
     setSearchOpen,
     setPickingJumpFor,
@@ -26,6 +27,7 @@ export function useCanvasInteractions() {
   } = useEditorStore(
     useShallow((s) => ({
       setSelectedNodeId: s.setSelectedNodeId,
+      setSelectedEdgeId: s.setSelectedEdgeId,
       setContextMenu: s.setContextMenu,
       setSearchOpen: s.setSearchOpen,
       setPickingJumpFor: s.setPickingJumpFor,
@@ -159,6 +161,7 @@ export function useCanvasInteractions() {
       return;
     }
     setSelectedNodeId(node.id);
+    setSelectedEdgeId(null);
     setContextMenu(null);
     if (isMobile) {
       const now = Date.now();
@@ -170,13 +173,16 @@ export function useCanvasInteractions() {
         lastTapRef.current = { nodeId: node.id, time: now };
       }
     }
-  }, [isMobile, setSelectedNodeId, setContextMenu, setJumpTarget, setPickingJumpFor, setMobileInspectorOpen]);
+  }, [isMobile, setSelectedNodeId, setSelectedEdgeId, setContextMenu, setJumpTarget, setPickingJumpFor, setMobileInspectorOpen]);
 
   const onPaneClick = useCallback(() => {
     if (useEditorStore.getState().pickingJumpFor) { setPickingJumpFor(null); return; }
+    // An edge stays selected (and in the inspector) until something else is: clicking
+    // it again no longer toggles it off.
     setSelectedNodeId(null);
+    setSelectedEdgeId(null);
     setContextMenu(null);
-  }, [setSelectedNodeId, setContextMenu, setPickingJumpFor]);
+  }, [setSelectedNodeId, setSelectedEdgeId, setContextMenu, setPickingJumpFor]);
 
   const onNodeContextMenu = useCallback<NodeMouseHandler>((e, node) => {
     e.preventDefault();
@@ -267,7 +273,7 @@ export function useCanvasInteractions() {
       return;
     }
     if (e.key === "Escape") {
-      setPickingJumpFor(null); setSelectedNodeId(null); setContextMenu(null);
+      setPickingJumpFor(null); setSelectedNodeId(null); setSelectedEdgeId(null); setContextMenu(null);
       useGraphStore.getState().selectOnlyNode(null);
       return;
     }
@@ -278,9 +284,10 @@ export function useCanvasInteractions() {
       if (selectedNodeIds.length > 0 || selectedEdgeIds.length > 0) {
         removeNodes(selectedNodeIds, selectedEdgeIds);
         setSelectedNodeId(null);
+        setSelectedEdgeId(null);
       }
     }
-  }, [undo, redo, duplicateNode, copySelected, pasteSelected, removeNodes, setSelectedNodeId, setContextMenu, setSearchOpen, setNodePositions, setPickingJumpFor, fitView, getNode, getEdge]);
+  }, [undo, redo, duplicateNode, copySelected, pasteSelected, removeNodes, setSelectedNodeId, setSelectedEdgeId, setContextMenu, setSearchOpen, setNodePositions, setPickingJumpFor, fitView, getNode, getEdge]);
 
   return {
     reactFlowWrapper, isMobile,
